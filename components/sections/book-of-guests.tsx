@@ -486,73 +486,73 @@ export function BookOfGuests() {
               </p>
             </div>
             {/* Compact cards; each new set crossfades in one after another */}
-            <div className="relative min-h-[8rem]">
-              <AnimatePresence mode="popLayout" initial={false}>
+            <div className="relative min-h-[15rem] sm:min-h-[8.5rem]">
+              <AnimatePresence mode="wait" initial={false}>
                 <motion.div
                   key={currentIndex}
-                  className="grid grid-cols-1 gap-2 sm:grid-cols-2 sm:gap-3"
+                  className="grid grid-cols-1 gap-1.5 sm:grid-cols-2 sm:gap-2.5"
                   initial="hidden"
                   animate="shown"
                   exit="gone"
                   variants={{
                     hidden: {},
-                    shown: { transition: { staggerChildren: 0.09 } },
-                    gone: { transition: { staggerChildren: 0.04 } },
+                    shown: { transition: { staggerChildren: 0.08, delayChildren: 0.05 } },
+                    gone: { transition: { staggerChildren: 0.03, staggerDirection: -1 } },
                   }}
                 >
                   {getVisibleGuests().map((guest, index) => (
                     <motion.div
                       key={`${guest.id}-${index}`}
-                      className="relative overflow-hidden rounded-xl border px-3 py-2.5 backdrop-blur-xl sm:px-3.5 sm:py-3"
+                      className="relative overflow-hidden rounded-lg border px-2.5 py-2 backdrop-blur-xl sm:px-3"
                       style={cardStyle}
                       variants={{
-                        hidden: { opacity: 0, y: 14, filter: "blur(4px)" },
-                        shown: { opacity: 1, y: 0, filter: "blur(0px)", transition: { duration: 0.6, ease: EASE } },
-                        gone: { opacity: 0, y: -10, filter: "blur(3px)", transition: { duration: 0.35, ease: [0.4, 0, 1, 1] } },
+                        hidden: { opacity: 0, y: 12, scale: 0.98 },
+                        shown: { opacity: 1, y: 0, scale: 1, transition: { duration: 0.55, ease: EASE } },
+                        gone: { opacity: 0, y: -6, scale: 0.98, transition: { duration: 0.28, ease: [0.4, 0, 1, 1] } },
                       }}
                     >
-                      <div className="flex items-center gap-2.5 sm:gap-3">
+                      <div className="flex items-center gap-2.5">
                         <div
-                          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full ring-2 ring-white/80 sm:h-10 sm:w-10"
+                          className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full ring-2 ring-white/80"
                           style={{ background: "var(--color-motif-deep)" }}
                         >
-                          <span className={`${cinzel.className} text-[0.7rem] font-semibold text-white sm:text-xs`}>{getInitials(guest.name)}</span>
+                          <span className={`${cinzel.className} font-semibold text-white`} style={{ fontSize: "0.62rem" }}>{getInitials(guest.name)}</span>
                         </div>
 
                         <div className="min-w-0 flex-1">
                           <div className="flex items-center gap-1.5">
                             <h3
-                              className={`font-goudy-italic truncate text-[0.95rem] font-semibold leading-tight sm:text-base`}
-                              style={{ color: palette.heading }}
+                              className="font-goudy-italic truncate font-semibold leading-tight"
+                              style={{ color: palette.heading, fontSize: "0.88rem" }}
                               title={nameCase(guest.name)}
                             >
                               {nameCase(guest.name)}
                             </h3>
                             {guest.isVip && (
                               <span
-                                className={`${cinzel.className} shrink-0 rounded-full px-1.5 py-px text-[0.55rem] font-bold uppercase tracking-[0.12em] text-white`}
-                                style={{ backgroundColor: "var(--color-welcome-green)" }}
+                                className={`${cinzel.className} shrink-0 rounded-full px-1.5 font-bold uppercase leading-[1.5] tracking-[0.12em] text-white`}
+                                style={{ backgroundColor: "var(--color-welcome-green)", fontSize: "0.5rem" }}
                               >
                                 VIP
                               </span>
                             )}
                           </div>
-                          <div className="mt-1 flex flex-wrap items-center gap-1">
+                          <div className="mt-0.5 flex flex-wrap items-center gap-1">
                             {guest.role && (
-                              <span className={`${cinzel.className} mr-0.5 text-[0.6rem] font-medium uppercase tracking-wide`} style={{ color: palette.label }}>
+                              <span className={`${cinzel.className} mr-0.5 font-medium uppercase tracking-wide`} style={{ color: palette.label, fontSize: "0.55rem" }}>
                                 {guest.role}
                               </span>
                             )}
                             <span
-                              className={`${cinzel.className} rounded-full border px-1.5 py-px text-[0.58rem] font-semibold uppercase tracking-[0.08em]`}
-                              style={chipPrimaryStyle}
+                              className={`${cinzel.className} rounded-full border px-1.5 font-semibold uppercase leading-[1.5] tracking-[0.08em]`}
+                              style={{ ...chipPrimaryStyle, fontSize: "0.52rem" }}
                             >
                               {guest.allowedGuests} {guest.allowedGuests === 1 ? "Guest" : "Guests"}
                             </span>
                             {guest.tableNumber && guest.tableNumber.trim() !== "" && (
                               <span
-                                className={`${cinzel.className} rounded-full border px-1.5 py-px text-[0.58rem] font-semibold uppercase tracking-[0.08em]`}
-                                style={chipSecondaryStyle}
+                                className={`${cinzel.className} rounded-full border px-1.5 font-semibold uppercase leading-[1.5] tracking-[0.08em]`}
+                                style={{ ...chipSecondaryStyle, fontSize: "0.52rem" }}
                               >
                                 {guest.tableNumber}
                               </span>
@@ -562,7 +562,7 @@ export function BookOfGuests() {
                       </div>
 
                       {guest.companions && guest.companions.length > 0 && (
-                        <p className="font-goudy-italic mt-1.5 line-clamp-1 pl-[2.875rem] text-[0.8rem] sm:pl-[3.25rem]" style={{ color: palette.body }}>
+                        <p className="font-goudy-italic mt-1 line-clamp-1 pl-[2.625rem]" style={{ color: palette.body, fontSize: "0.76rem" }}>
                           with{" "}
                           {guest.companions
                             .map((c) => nameCase(c.name) + (c.relationship?.trim() ? ` (${c.relationship.trim()})` : ""))
@@ -575,21 +575,6 @@ export function BookOfGuests() {
               </AnimatePresence>
             </div>
 
-            {confirmedGuests.length > CARDS_PER_VIEW && (
-              <div className="mt-4 flex justify-center gap-1.5" aria-hidden>
-                {Array.from({ length: Math.ceil(confirmedGuests.length / CARDS_PER_VIEW) }).map((_, i) => (
-                  <span
-                    key={i}
-                    className="h-1 rounded-full transition-all duration-500"
-                    style={{
-                      width: Math.floor(currentIndex / CARDS_PER_VIEW) === i ? "1.25rem" : "0.35rem",
-                      backgroundColor:
-                        Math.floor(currentIndex / CARDS_PER_VIEW) === i ? palette.accent : "color-mix(in srgb, var(--color-motif-deep) 30%, transparent)",
-                    }}
-                  />
-                ))}
-              </div>
-            )}
           </div>
         )}
 

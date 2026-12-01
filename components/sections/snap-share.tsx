@@ -9,11 +9,8 @@ import {
   Download,
   Facebook,
   Gift,
-  Hash,
   Heart,
   Instagram,
-  Lightbulb,
-  ListOrdered,
   Music,
   QrCode,
   Share2,
@@ -72,7 +69,7 @@ const SOCIALS = [
 type Platform = (typeof SOCIALS)[number]["platform"]
 
 /** One column of the info card. */
-const INFO_COL = "flex min-w-0 flex-col gap-2 py-3 first:pt-0 last:pb-0 md:px-5 md:py-0 md:first:pl-0 md:last:pr-0"
+const INFO_COL = "flex min-w-0 flex-col gap-2 py-2.5 first:pt-0 last:pb-0 md:px-6 md:py-0 md:first:pl-0 md:last:pr-0"
 
 /** Small square button: label under the icon on phones, icon only on desktop. */
 const ICON_BTN =
@@ -95,15 +92,29 @@ function useCopy() {
   return { copied, copy }
 }
 
-function InfoHeading({ icon: Icon, children }: { icon: LucideIcon; children: ReactNode }) {
+const HAIRLINE = "color-mix(in srgb, var(--color-motif-deep) 30%, transparent)"
+
+/** Elegant heading: fine spaced capitals between hairlines (left-aligned, no lines, on desktop) */
+function InfoHeading({ children }: { children: ReactNode }) {
   return (
-    <h3
-      className={`${cinzel.className} ${ct.label} flex items-center justify-center gap-1.5 font-semibold uppercase tracking-[0.16em] md:justify-start`}
-      style={{ color: palette.heading }}
-    >
-      <Icon className="h-3.5 w-3.5" style={{ color: palette.accent }} />
-      {children}
+    <h3 className="flex items-center justify-center gap-2.5 md:justify-start">
+      <span className="h-px w-6 md:hidden" style={{ background: `linear-gradient(to right, transparent, ${HAIRLINE})` }} aria-hidden />
+      <span className={`${cinzel.className} text-[0.62rem] font-semibold uppercase tracking-[0.24em] sm:text-[0.66rem]`} style={{ color: palette.heading }}>
+        {children}
+      </span>
+      <span className="h-px w-6 md:hidden" style={{ background: `linear-gradient(to left, transparent, ${HAIRLINE})` }} aria-hidden />
     </h3>
+  )
+}
+
+/** Hairline · diamond · hairline, between the blocks on phones */
+function Ornament() {
+  return (
+    <span className="mb-1 flex items-center justify-center gap-2 md:hidden" aria-hidden>
+      <span className="h-px w-8" style={{ background: `linear-gradient(to right, transparent, ${HAIRLINE})` }} />
+      <span className="h-1.5 w-1.5 rotate-45 border" style={{ borderColor: palette.accent }} />
+      <span className="h-px w-8" style={{ background: `linear-gradient(to left, transparent, ${HAIRLINE})` }} />
+    </span>
   )
 }
 
@@ -209,10 +220,10 @@ export function SnapShare() {
         {/* Hashtag · how it works · tips — one card; columns on desktop, stacked on phones */}
         {infoCount > 0 && (
           <ContentCard className="mt-3 sm:mt-4">
-            <div className={`grid grid-cols-1 divide-y divide-motif-deep/10 md:divide-x md:divide-y-0 ${INFO_COLS[infoCount]}`}>
+            <div className={`grid grid-cols-1 md:divide-x md:divide-motif-deep/10 ${INFO_COLS[infoCount]}`}>
               {c.hashtagCard.show && (
                 <div className={INFO_COL}>
-                  <InfoHeading icon={Hash}>{c.hashtagCard.title}</InfoHeading>
+                  <InfoHeading>{c.hashtagCard.title}</InfoHeading>
                   {hashtags.length > 0 ? (
                     <>
                       <div className="flex flex-wrap justify-center gap-1.5 md:justify-start">
@@ -262,13 +273,14 @@ export function SnapShare() {
 
               {c.steps.show && c.steps.items.length > 0 && (
                 <div className={INFO_COL}>
-                  <InfoHeading icon={ListOrdered}>{c.steps.title}</InfoHeading>
+                  {c.hashtagCard.show && <Ornament />}
+                  <InfoHeading>{c.steps.title}</InfoHeading>
                   <ol className="mx-auto w-full max-w-sm space-y-1.5 md:max-w-none">
                     {c.steps.items.map((step, i) => (
                       <li key={`${step}-${i}`} className="flex items-start gap-2.5">
                         <span
-                          className={`${cinzel.className} mt-0.5 flex h-[1.125rem] w-[1.125rem] shrink-0 items-center justify-center rounded-full text-[0.6rem] font-bold text-[var(--color-welcome-bg)]`}
-                          style={{ background: palette.accent }}
+                          className="font-goudy-italic mt-px flex h-[1.15rem] w-[1.15rem] shrink-0 items-center justify-center rounded-full border text-[0.7rem] leading-none"
+                          style={{ borderColor: "color-mix(in srgb, var(--color-welcome-green) 55%, transparent)", color: palette.accent }}
                         >
                           {i + 1}
                         </span>
@@ -283,17 +295,15 @@ export function SnapShare() {
 
               {c.tips.show && c.tips.items.length > 0 && (
                 <div className={INFO_COL}>
-                  <InfoHeading icon={Lightbulb}>{c.tips.title}</InfoHeading>
-                  {/* phones: 2-column tiles · desktop: a tight list */}
-                  <ul className="grid grid-cols-2 gap-2 md:grid-cols-1 md:gap-1.5">
+                  {(c.hashtagCard.show || (c.steps.show && c.steps.items.length > 0)) && <Ornament />}
+                  <InfoHeading>{c.tips.title}</InfoHeading>
+                  {/* a compact list on every screen */}
+                  <ul className="mx-auto w-full max-w-sm space-y-1.5 md:max-w-none">
                     {c.tips.items.map(({ icon, text }, i) => {
                       const Icon = TIP_ICON[icon] ?? Heart
                       return (
-                        <li
-                          key={`${text}-${i}`}
-                          className="flex flex-col items-center gap-1.5 rounded-lg bg-white/60 p-2.5 text-center ring-1 ring-motif-deep/10 md:flex-row md:items-start md:gap-2.5 md:bg-transparent md:p-0 md:text-left md:ring-0"
-                        >
-                          <Icon className="h-3.5 w-3.5 shrink-0 md:mt-1" style={{ color: palette.accent }} />
+                        <li key={`${text}-${i}`} className="flex items-start gap-2.5 text-left">
+                          <Icon className="mt-[0.2rem] h-3.5 w-3.5 shrink-0" strokeWidth={1.5} style={{ color: palette.accent }} />
                           <span className={`font-goudy-italic ${ct.body} leading-snug`} style={{ color: palette.body }}>
                             {text}
                           </span>
