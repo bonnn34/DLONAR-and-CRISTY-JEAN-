@@ -9,6 +9,7 @@ import {
 } from "react"
 import { siteConfig as defaultSiteConfig } from "@/content/site"
 import type { SiteConfig } from "@/lib/site-config"
+import { fillPlaceholders } from "@/lib/placeholders"
 
 interface SiteConfigContextValue {
   siteConfig: SiteConfig
@@ -19,7 +20,7 @@ interface SiteConfigContextValue {
 const SiteConfigContext = createContext<SiteConfigContextValue | null>(null)
 
 export function SiteConfigProvider({ children }: { children: ReactNode }) {
-  const [siteConfig, setSiteConfig] = useState<SiteConfig>(defaultSiteConfig)
+  const [siteConfig, setSiteConfig] = useState<SiteConfig>(() => fillPlaceholders(defaultSiteConfig))
   const [isLoading, setIsLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
 
@@ -35,7 +36,7 @@ export function SiteConfigProvider({ children }: { children: ReactNode }) {
 
         const data = await response.json()
         if (!cancelled && data.siteConfig) {
-          setSiteConfig(data.siteConfig)
+          setSiteConfig(fillPlaceholders(data.siteConfig as SiteConfig))
         }
       } catch (err) {
         if (!cancelled) {

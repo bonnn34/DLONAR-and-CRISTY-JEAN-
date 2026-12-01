@@ -1,88 +1,92 @@
 import type React from "react"
 import type { Metadata, Viewport } from "next"
-import { Great_Vibes, Inter, Imperial_Script, Cinzel } from "next/font/google"
-import localFont from "next/font/local"
+import { Great_Vibes, Inter } from "next/font/google"
 import { Analytics } from "@vercel/analytics/next"
 import "./globals.css"
-import { siteConfig } from "@/content/site"
+import { getCachedSiteConfig, type SiteConfig } from "@/lib/site-config"
+import { themeToCss } from "@/lib/theme"
 import { ClientLayout } from "@/components/client-layout"
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://gilbert-and-kameel.weddinginvitationrsvp.com/"
 const canonicalUrl = siteUrl.replace(/\/$/, "")
-  const desktopHero = "/Details/newLinkPreview.png"
-const mobileHero = "/Details/newLinkPreview.png"
-const eventImageUrl = `${canonicalUrl}${desktopHero}`
-const OG_IMAGE_FALLBACK = `${canonicalUrl}${desktopHero}`
+const DEFAULT_PREVIEW = "/Details/newLinkPreview.png"
 
-const coupleNames = `${siteConfig.couple.groomNickname} & ${siteConfig.couple.brideNickname}`
-const eventTitle = `${coupleNames} - Wedding Invitation`
-const eventDescription = `Celebrate the wedding of ${siteConfig.couple.groomNickname} and ${siteConfig.couple.brideNickname} on ${siteConfig.wedding.date} at ${siteConfig.ceremony.venue}. RSVP, explore their story, and find everything you need to join the celebration.`
+/** Absolute URL for a preview image (paths in /public are encoded so spaces work). */
+function absoluteImage(src: string | undefined): string {
+  const value = src?.trim() || DEFAULT_PREVIEW
+  if (/^https?:\/\//.test(value)) return value
+  return `${canonicalUrl}${value.split("/").map((p) => (p ? encodeURIComponent(p) : p)).join("/")}`
+}
 
-const jsonLd = {
-  "@context": "https://schema.org",
-  "@type": "Event",
-  name: `${siteConfig.couple.groomNickname} & ${siteConfig.couple.brideNickname} Wedding`,
-  startDate: "2026-04-18T14:00:00+08:00",
-  endDate: "2026-04-18T22:00:00+08:00",
-  eventStatus: "https://schema.org/EventScheduled",
-  eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode",
-  location: [
-    {
-      "@type": "Place",
-      name: siteConfig.ceremony.venue,
-      address: {
-        "@type": "PostalAddress",
-        streetAddress: siteConfig.ceremony.venue,
-        addressLocality: siteConfig.ceremony.location,
-        addressRegion: siteConfig.ceremony.location,
-        addressCountry: "PH",
+/** Everything shown when the link is shared, from the dashboard's Couple → Link Preview. */
+function linkPreview(siteConfig: SiteConfig) {
+  const coupleNames = `${siteConfig.couple.groomNickname} & ${siteConfig.couple.brideNickname}`
+  const meta = siteConfig.couple.meta
+  const title = meta?.title?.trim() || `${coupleNames} - Wedding Invitation`
+  const description =
+    meta?.description?.trim() ||
+    `Celebrate the wedding of ${siteConfig.couple.groomNickname} and ${siteConfig.couple.brideNickname} on ${siteConfig.wedding.date} at ${siteConfig.ceremony.venue}. RSVP, explore their story, and find everything you need to join the celebration.`
+  const image = absoluteImage(meta?.previewImage)
+  const imageAlt = meta?.previewImageAlt?.trim() || `${coupleNames} Wedding Invitation - ${siteConfig.wedding.date}`
+  return { coupleNames, title, description, image, imageAlt }
+}
+
+function buildJsonLd(siteConfig: SiteConfig) {
+  const { coupleNames, description, image } = linkPreview(siteConfig)
+  return {
+    "@context": "https://schema.org",
+    "@type": "Event",
+    name: `${coupleNames} Wedding`,
+    startDate: "2026-04-18T14:00:00+08:00",
+    endDate: "2026-04-18T22:00:00+08:00",
+    eventStatus: "https://schema.org/EventScheduled",
+    eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode",
+    location: [
+      {
+        "@type": "Place",
+        name: siteConfig.ceremony.venue,
+        address: {
+          "@type": "PostalAddress",
+          streetAddress: siteConfig.ceremony.venue,
+          addressLocality: siteConfig.ceremony.location,
+          addressRegion: siteConfig.ceremony.location,
+          addressCountry: "PH",
+        },
       },
-    },
-    {
-      "@type": "Place",
-      name: siteConfig.reception.venue,
-      address: {
-        "@type": "PostalAddress",
-        streetAddress: siteConfig.reception.location,
-        addressLocality: siteConfig.reception.location,
-        addressRegion: siteConfig.reception.location,
-        addressCountry: "PH",
+      {
+        "@type": "Place",
+        name: siteConfig.reception.venue,
+        address: {
+          "@type": "PostalAddress",
+          streetAddress: siteConfig.reception.location,
+          addressLocality: siteConfig.reception.location,
+          addressRegion: siteConfig.reception.location,
+          addressCountry: "PH",
+        },
       },
-    },
-  ],
-  image: [OG_IMAGE_FALLBACK],
-  description:
-    `You're invited to celebrate the wedding of ${siteConfig.couple.groomNickname} & ${siteConfig.couple.brideNickname}. Discover ceremony and reception details, RSVP, and explore their story.`,
-  organizer: {
-    "@type": "Person",
-    name: coupleNames,
-  },
-  eventHashtag: `#${siteConfig.couple.groomNickname}And${siteConfig.couple.brideNickname}SayIDo`,
+    ],
+    image: [image],
+    description,
+    organizer: { "@type": "Person", name: coupleNames },
+    eventHashtag: `#${siteConfig.couple.groomNickname}And${siteConfig.couple.brideNickname}SayIDo`,
+  }
 }
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter" })
 const greatVibes = Great_Vibes({ subsets: ["latin"], weight: "400", variable: "--font-serif" })
-const imperialScript = Imperial_Script({ subsets: ["latin"], weight: "400", variable: "--font-imperial-script" })
-const cinzel = Cinzel({ subsets: ["latin"], weight: ["400", "500", "600", "700"], variable: "--font-cinzel" })
-const brittany = localFont({
-  src: "../Font/brittany-signature-script/BrittanySignatureScript.ttf",
-  variable: "--font-brittany",
-  display: "swap",
-})
 
-const playlistScript = localFont({
-  src: "../Font/playlist-script/Playlist Script.otf",
-  variable: "--font-playlist-script",
-  display: "swap",
-})
+export async function generateMetadata(): Promise<Metadata> {
+  const siteConfig = await getCachedSiteConfig()
+  const { coupleNames, title, description, image, imageAlt } = linkPreview(siteConfig)
+  const ogImage = { url: image, secureUrl: image, width: 1200, height: 630, alt: imageAlt }
 
-export const metadata: Metadata = {
+  return {
   metadataBase: new URL(canonicalUrl),
   title: {
-    default: eventTitle,
+    default: title,
     template: `%s | ${coupleNames}`,
   },
-  description: eventDescription,
+  description,
   keywords:
     `${siteConfig.couple.groomNickname} ${siteConfig.couple.brideNickname} wedding, ${siteConfig.ceremony.venue} wedding, ${siteConfig.reception.venue} wedding, wedding invitation, RSVP, wedding gallery, message wall, love story, #${siteConfig.couple.groomNickname}And${siteConfig.couple.brideNickname}SayIDo`,
   applicationName: `${coupleNames} Wedding Invitation`,
@@ -115,38 +119,19 @@ export const metadata: Metadata = {
   },
   manifest: "/favicon_io/site.webmanifest",
   openGraph: {
-    title: `${coupleNames} | ${siteConfig.wedding.date}`,
-    description:
-      `Celebrate the union of ${siteConfig.couple.groomNickname} & ${siteConfig.couple.brideNickname} on ${siteConfig.wedding.date}. Discover their story, RSVP, and find important details for the ceremony and reception.`,
+    title,
+    description,
     url: canonicalUrl,
     siteName: `${coupleNames} Wedding`,
     locale: "en_PH",
     type: "website",
-    images: [
-      {
-        url: OG_IMAGE_FALLBACK,
-        secureUrl: OG_IMAGE_FALLBACK,
-        width: 1200,
-        height: 630,
-        type: "image/jpeg",
-        alt: `${coupleNames} Wedding Invitation - ${siteConfig.wedding.date}`,
-      },
-      {
-        url: OG_IMAGE_FALLBACK,
-        secureUrl: OG_IMAGE_FALLBACK,
-        width: 1200,
-        height: 630,
-        type: "image/png",
-        alt: `${coupleNames} Wedding Invitation - ${siteConfig.wedding.date}`,
-      },
-    ],
+    images: [ogImage],
   },
   twitter: {
     card: "summary_large_image",
-    title: `${coupleNames} Wedding Invitation`,
-    description:
-      `You're invited to the wedding of ${siteConfig.couple.groomNickname} & ${siteConfig.couple.brideNickname} on ${siteConfig.wedding.date}. RSVP, explore their story, and get all the details for the big day! #${siteConfig.couple.groomNickname}And${siteConfig.couple.brideNickname}SayIDo`,
-    images: [OG_IMAGE_FALLBACK, eventImageUrl ],
+    title,
+    description,
+    images: [image],
     creator: `@${siteConfig.couple.groomNickname}And${siteConfig.couple.brideNickname}`,
     site: `@${siteConfig.couple.groomNickname}And${siteConfig.couple.brideNickname}`,
   },
@@ -166,6 +151,7 @@ export const metadata: Metadata = {
     statusBarStyle: "default",
     capable: true,
   },
+  }
 }
 
 export const viewport: Viewport = {
@@ -176,11 +162,14 @@ export const viewport: Viewport = {
   themeColor: "#D2A4A4",
 }
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode
 }>) {
+  const siteConfig = await getCachedSiteConfig()
+  const jsonLd = buildJsonLd(siteConfig)
+  const themeCss = themeToCss(siteConfig.theme)
   return (
     <html lang="en" suppressHydrationWarning>
       <head>
@@ -191,18 +180,12 @@ export default function RootLayout({
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400..900&display=swap" rel="stylesheet" />
-        <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&display=swap" rel="stylesheet" />
-        <link href="https://fonts.googleapis.com/css2?family=Lavishly+Yours&display=swap" rel="stylesheet" />
-        <link href="https://fonts.googleapis.com/css2?family=Style+Script&display=swap" rel="stylesheet" />
-        <link href="https://fonts.googleapis.com/css2?family=Crimson+Text:ital,wght@0,400;0,600;0,700;1,400;1,600;1,700&display=swap" rel="stylesheet" />
-        <link rel="preload" as="image" href={mobileHero} media="(max-width: 767px)" />
-        <link rel="preload" as="image" href={desktopHero} media="(min-width: 768px)" />
-        <link rel="preload" as="image" href="/Details/ceremony.png" />
-        <link rel="preload" as="image" href="/Details/reception.png" />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+        {/* Theme & Colours from the dashboard (values are validated hex colours / numbers) */}
+        {themeCss && <style id="site-theme" dangerouslySetInnerHTML={{ __html: themeCss }} />}
       </head>
       <body
-        className={`${inter.variable} ${greatVibes.variable} ${imperialScript.variable} ${cinzel.variable} ${brittany.variable} ${playlistScript.variable} font-inter antialiased text-foreground`}
+        className={`${inter.variable} ${greatVibes.variable} font-inter antialiased text-foreground`}
       >
         <ClientLayout>
           {children}

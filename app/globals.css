@@ -42,6 +42,8 @@
   font-weight: normal;
   font-style: normal;
   font-display: swap;
+  /* Demo font: letters only — punctuation/digits show a demo glyph, so they fall back to the next font */
+  unicode-range: U+0020, U+0041-005A, U+0061-007A;
 }
 @font-face {
   font-family: 'Above the Beyond';
@@ -132,11 +134,9 @@
   --sidebar-ring: #AFC8E6;
 }
 
-@theme inline {
-  --font-sans: "Inter", "Inter Fallback";
-  /* Updated serif font to Great Vibes */
-  --font-serif: "Great Vibes", "Great Vibes Fallback";
-  
+/* Palette lives in a non-inline @theme: utilities like bg-motif-deep read var(--color-motif-deep),
+   so the dashboard's Theme & Colours (lib/theme.ts) can change every colour at runtime. */
+@theme {
   /* ─── Motif palette — edit here, affects every component ─── */
 /* ==========================================
    MOTIF COLORS
@@ -182,7 +182,13 @@
 
 /* Buttons / Decorative Lines / Icons */
 --color-welcome-green:     #E76A32;
-  /* ─────────────────────────────────────────────────────────── */
+}
+
+@theme inline {
+  --font-sans: "Inter", "Inter Fallback";
+  /* Updated serif font to Great Vibes */
+  --font-serif: "Great Vibes", "Great Vibes Fallback";
+  
   --font-imperial-script: "Imperial Script", cursive;
   --font-beautiful-malera: "Beautiful Malera", cursive;
   --font-the-seasons: "The Seasons", serif;
@@ -674,5 +680,179 @@ html {
 
   .album-flipbook-back {
     display: none;
+  }
+}
+
+/* Dashboard tab content: compact, readable type scale on phones.
+   Only applies below the sm breakpoint, so sm:/md:/lg: sizes are untouched. */
+@media (max-width: 639.98px) {
+  .dashboard-content .text-3xl { font-size: 1.375rem; }   /* 22px */
+  .dashboard-content .text-2xl { font-size: 1.25rem; }    /* 20px */
+  .dashboard-content .text-xl  { font-size: 1.0625rem; }  /* 17px */
+  .dashboard-content .text-lg  { font-size: 0.9375rem; }  /* 15px */
+  .dashboard-content .text-base { font-size: 0.875rem; }  /* 14px */
+  .dashboard-content .text-sm  { font-size: 0.8125rem; }  /* 13px */
+  /* Never go below 11px — tiny labels are hard to read on phones */
+  .dashboard-content .text-\[9px\],
+  .dashboard-content .text-\[10px\] { font-size: 11px; }
+  /* Unstyled body copy (paragraphs/cells without a size class) */
+  .dashboard-content { font-size: 0.875rem; line-height: 1.5; }
+}
+
+/* Dashboard: iOS Safari zooms into inputs smaller than 16px — keep fields at 16px on phones */
+@media (max-width: 640px) {
+  .dashboard-root input:not([type="checkbox"]):not([type="radio"]),
+  .dashboard-root select,
+  .dashboard-root textarea {
+    font-size: 16px;
+  }
+}
+
+/* RSVP modal scroll area: thin accent scrollbar + soft fades that only show when there's more to scroll */
+.rsvp-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--color-welcome-green) 45%, transparent) transparent;
+  scrollbar-gutter: stable;
+  background:
+    linear-gradient(var(--color-welcome-bg) 35%, transparent) top / 100% 28px no-repeat local,
+    linear-gradient(transparent, var(--color-welcome-bg) 65%) bottom / 100% 28px no-repeat local,
+    radial-gradient(farthest-side at 50% 0, color-mix(in srgb, var(--color-motif-deep) 14%, transparent), transparent) top / 100% 10px no-repeat scroll,
+    radial-gradient(farthest-side at 50% 100%, color-mix(in srgb, var(--color-motif-deep) 14%, transparent), transparent) bottom / 100% 10px no-repeat scroll;
+  background-color: var(--color-welcome-bg);
+}
+.rsvp-scroll::-webkit-scrollbar {
+  width: 4px;
+}
+.rsvp-scroll::-webkit-scrollbar-track {
+  background: transparent;
+  margin: 8px 0;
+}
+.rsvp-scroll::-webkit-scrollbar-thumb {
+  background: color-mix(in srgb, var(--color-welcome-green) 45%, transparent);
+  border-radius: 999px;
+}
+
+/* Dashboard modal scroll area: thin scrollbar + soft edge fades when there's more content */
+.dashboard-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: #d4b5a0 transparent;
+  background:
+    linear-gradient(#fff 35%, rgba(255, 255, 255, 0)) top / 100% 24px no-repeat local,
+    linear-gradient(rgba(255, 255, 255, 0), #fff 65%) bottom / 100% 24px no-repeat local,
+    radial-gradient(farthest-side at 50% 0, rgba(0, 0, 0, 0.08), transparent) top / 100% 8px no-repeat scroll,
+    radial-gradient(farthest-side at 50% 100%, rgba(0, 0, 0, 0.08), transparent) bottom / 100% 8px no-repeat scroll;
+  background-color: #fff;
+}
+.dashboard-scroll::-webkit-scrollbar { width: 4px; }
+.dashboard-scroll::-webkit-scrollbar-track { background: transparent; margin: 6px 0; }
+.dashboard-scroll::-webkit-scrollbar-thumb { background: #d4b5a0; border-radius: 999px; }
+
+/* Menu links land below the fixed navbar (h-12 / sm:h-14 / md:h-16) */
+html {
+  scroll-padding-top: 3.5rem;
+}
+@media (min-width: 768px) {
+  html {
+    scroll-padding-top: 4.5rem;
+  }
+}
+
+/* Section backgrounds chosen in the dashboard (components/section-background.tsx):
+   the chosen layer sits behind the section, and the section's own background is cleared */
+.section-bg {
+  position: relative;
+  isolation: isolate;
+}
+.section-bg__layer {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+.section-bg > :not(.section-bg__layer),
+.section-bg > :not(.section-bg__layer) > section:first-child,
+.section-bg > :not(.section-bg__layer) > div:first-child:not([class*="absolute"]) {
+  background: transparent !important;
+  background-color: transparent !important;
+}
+
+/* Nothing may widen the page sideways (e.g. a card flung off-screen): keeps the fixed navbar steady on phones.
+   `clip` (not `hidden`) so sticky elements keep working. */
+html,
+body {
+  overflow-x: clip;
+}
+
+/* ═══ Dashboard → Page Content: compact, phone-friendly editor ═══
+   Applies to every tab (they share the same fields, panels and row buttons). */
+.content-editor input:not([type="checkbox"]):not([type="radio"]):not([type="color"]):not([type="range"]):not([type="file"]),
+.content-editor textarea,
+.content-editor select {
+  font-size: 13px;
+  line-height: 1.4;
+  padding-top: 0.3rem;
+  padding-bottom: 0.3rem;
+}
+.content-editor .font-mono {
+  font-size: 12px;
+}
+
+@media (max-width: 640px) {
+  /* nothing wider than the screen: every flex/grid child may shrink */
+  .content-editor {
+    overflow-x: hidden;
+  }
+  .content-editor .flex > *,
+  .content-editor .grid > * {
+    min-width: 0;
+  }
+  .content-editor input:not([type="checkbox"]):not([type="radio"]):not([type="color"]):not([type="range"]):not([type="file"]),
+  .content-editor textarea,
+  .content-editor select {
+    font-size: 13px;
+    padding: 0.28rem 0.5rem;
+    border-radius: 0.4rem;
+  }
+  .content-editor input[type="color"] {
+    width: 2.25rem;
+    height: 2rem;
+  }
+  /* labels a touch smaller */
+  .content-editor label > span:first-child,
+  .content-editor .text-\[11px\].font-semibold {
+    font-size: 10.5px;
+  }
+  /* panel and card padding */
+  .content-editor details > div.p-3,
+  .content-editor .p-2\.5 {
+    padding: 0.5rem;
+  }
+  .content-editor .rounded-xl.p-3 {
+    padding: 0.5rem;
+  }
+  /* row action buttons (eye, up, down, delete): slimmer so long titles keep room */
+  .content-editor button.h-7.w-7 {
+    width: 1.45rem;
+    height: 1.65rem;
+  }
+  .content-editor button.h-7.w-7 svg {
+    width: 0.8rem;
+    height: 0.8rem;
+  }
+  /* row thumbnails a little smaller */
+  .content-editor .h-9.w-14,
+  .content-editor .h-10.w-16 {
+    width: 2.75rem;
+    height: 2rem;
+  }
+  /* option chips wrap tighter */
+  .content-editor .flex-wrap.gap-1 > button,
+  .content-editor .flex-wrap.gap-1\.5 > button {
+    padding-left: 0.5rem;
+    padding-right: 0.5rem;
+  }
+  /* text never forces a row wider */
+  .content-editor .truncate {
+    max-width: 100%;
   }
 }

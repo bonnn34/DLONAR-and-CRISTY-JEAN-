@@ -1,9 +1,13 @@
+import { unstable_cache } from "next/cache"
 import { siteConfig as baseSiteConfig } from "@/content/site"
+import { fillPlaceholders } from "@/lib/placeholders"
+import { scriptFetch } from "@/lib/backend"
 import {
   type WeddingDetails,
   emptyWeddingDetails,
 } from "@/lib/wedding-details-types"
 import { normalizeWeddingDateString, parseWeddingDate } from "@/lib/wedding-date"
+import { applySiteOverrides, getSiteOverrides } from "@/lib/site-overrides"
 
 export type SiteConfig = typeof baseSiteConfig
 
@@ -60,13 +64,6 @@ export function mergeWeddingDetailsIntoSiteConfig(
     date: ceremonyDate || merged.reception.date,
   }
 
-  merged.narratives = {
-    ...merged.narratives,
-    bride: pick(details.narratives.bride, merged.narratives.bride),
-    groom: pick(details.narratives.groom, merged.narratives.groom),
-    ourStory: pick(details.narratives.shared, merged.narratives.ourStory),
-  }
-
   merged.dressCode = {
     ...merged.dressCode,
     theme: pick(details.dressCode.theme, merged.dressCode.theme),
@@ -101,8 +98,9 @@ export function mergeWeddingDetailsIntoSiteConfig(
 }
 
 async function fetchWeddingDetailsFromGoogle(): Promise<WeddingDetails> {
-  const response = await fetch(baseSiteConfig.googleAPI.weddingDetails, {
+  const response = await scriptFetch("weddingDetails", {
     method: "GET",
+    readAction: "get",
     headers: {
       "Content-Type": "application/json",
     },
@@ -123,10 +121,20 @@ async function fetchWeddingDetailsFromGoogle(): Promise<WeddingDetails> {
 }
 
 export async function getSiteConfig(): Promise<SiteConfig> {
+  const overrides = await getSiteOverrides()
   try {
     const details = await fetchWeddingDetailsFromGoogle()
-    return mergeWeddingDetailsIntoSiteConfig(details)
+    return fillPlaceholders(applySiteOverrides(mergeWeddingDetailsIntoSiteConfig(details), overrides))
   } catch {
-    return baseSiteConfig
+    return fillPlaceholders(applySiteOverrides(baseSiteConfig, overrides))
   }
 }
+
+/** Cache tag cleared when Page Content is saved in the dashboard. */
+export const SITE_CONTENT_TAG = "site-content"
+
+/** Site config for server rendering (metadata), cached for 5 minutes or until the dashboard saves. */
+export const getCachedSiteConfig = unstable_cache(getSiteConfig, ["site-config"], {
+  revalidate: 300,
+  tags: [SITE_CONTENT_TAG],
+})

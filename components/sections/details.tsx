@@ -4,7 +4,9 @@ import { Section } from "@/components/section"
 import { useState, useEffect, type ReactNode } from "react"
 import { QRCodeSVG } from "qrcode.react"
 import { useSiteConfig } from "@/hooks/use-site-config"
+import { useCornerDecorations } from "@/hooks/use-corner-decorations"
 import Image from "next/image"
+import { DEFAULT_DETAILS_SECTION, type DetailsSectionContent, type PaletteColor } from "@/lib/details-content"
 import localFont from "next/font/local"
 import { Cinzel } from "next/font/google"
 import {
@@ -27,6 +29,10 @@ const cinzel = Cinzel({
 
 const theSeasons = localFont({
   src: "../../Font/Fontspring-DEMO-theseasons-reg.otf",
+  // Demo font: only use it for letters — punctuation/digits render as a demo glyph, so let them fall back
+  declarations: [{ prop: "unicode-range", value: "U+0020, U+0041-005A, U+0061-007A" }],
+  fallback: ["Georgia", "Times New Roman", "serif"],
+  adjustFontFallback: "Times New Roman",
   display: "swap",
   variable: "--font-the-seasons",
 })
@@ -144,147 +150,7 @@ const ct = {
   reminderBody: "text-xs sm:text-sm md:text-base lg:text-lg",
 } as const
 
-const attireGuide = {
-  sponsors: {
-    image: "/Details/entourage.png",
-imageAspect: "500/400",
-
-ladies: {
-  colors: [
-    "#9A52A6", // Orchid Purple
-    "#DF6B90", // Warm Rose Pink
-    "#F8C353", // Marigold Yellow
-    "#E76A32", // Tangerine Orange
-    "#ABC3DB", // Soft Sky Blue
-    "#988C38", // Olive Gold
-  ] as const,
-
-  description:
-    "Elegant floor-length formal gowns in a vibrant True Spring palette. Dresses may vary in style while maintaining a sophisticated and coordinated formal look.",
-},
-
-gentlemen: {
-  colors: [
-    "#F6F1E7", // Cream Barong
-    "#000000", // Black Trousers
-    "#1E1E1E", // Black Formal Shoes
-  ] as const,
-
-  description:
-    "Traditional long-sleeved Cream Barong Tagalog paired with tailored black trousers and polished black formal shoes for a timeless and elegant Filipino formal ensemble.",
-},
-  },
-  entourage: {
-    image: "/Details/guest (2).png",
-    imageAspect: "500/400",
-    
-    ladies: {
-      colors: [
-        "#F8F3E8", // Champagne
-        "#F7E6C4", // Warm Beige
-        "#F8DFAE", // Soft Apricot
-        "#ABC3DB", // Soft Sky Blue (optional accent)
-      ] as const,
-    
-      description:
-        "Any style of elegant formal or semi-formal long gown in warm neutrals such as Champagne, Warm Beige, Soft Apricot, or Soft Sky Blue. Floral prints and subtle textures are welcome while keeping the overall look refined and sophisticated.",
-    },
-    
-    gentlemen: {
-      colors: [
-        "#000000", // Black Suit
-        "#FFFFFF", // White Dress Shirt
-        "#988C38", // Olive Gold Tie
-        "#DF6B90", // Warm Rose Tie (optional)
-      ] as const,
-    
-      description:
-        "Black or charcoal suit with a white long-sleeved dress shirt, paired with an Olive Gold or Warm Rose Pink necktie or bow tie and black formal shoes.",
-    },
-  },
-  guests: {
-    image: "/Details/guestattire.png",
-    imageAspect: "500/400",
-    ladies: {
-      colors: [
-        "#F6D6DE", // Blush Pink
-        "#EEC3CF", // Soft Rose
-        "#DFA8B8", // Dusty Pink
-        "#CD857D", // Light Blush
-      ] as const,
-      description:
-        "Any style of elegant formal dress or long gown in shades of blush pink. Pants, trousers, and jumpsuits are not permitted.",
-    },
-    
-    gentlemen: {
-      colors: [
-        "#000000", // Black Coat & Pants
-        "#FFFFFF", // White Long Sleeve
-      ] as const,
-      description:
-        "Black suit coat, white long-sleeve dress shirt, black necktie, black dress pants, and black leather shoes. Only black suits and black pants are permitted.",
-    },
-  },
-  guests2: {
-    image: "/Details/guest (5).png",
-    imageAspect: "677/369",
-    ladies: {
-      colors: ["#C3878C", "#ECB4BC", "#EBA7B3", "#E8B3A7"] as const,
-      description: "Burgundy, Maroon, Dark Brown",
-    },
-    gentlemen: {
-      colors: ["#C3878C", "#ECB4BC", "#EBA7B3", "#E8B3A7"] as const,
-      description: "Burgundy, Maroon, Dark Brown",
-    },
-  },
-} as const
-
-const dressCodePalette = [
-  {
-    name: "PURPLE ORCHID",
-    pantone: "18-3531 TCX",
-    hex: "#9B4CB5",
-    rgb: "(155, 76, 181)",
-  },
-  {
-    name: "GOLDEN CYPRESS",
-    pantone: "18-0537 TCX",
-    hex: "#8A8D3B",
-    rgb: "(138, 141, 59)",
-  },
-  {
-    name: "SANGRIA SUNSET",
-    pantone: "17-2233 TCX",
-    hex: "#E06C9A",
-    rgb: "(224, 108, 154)",
-  },
-  {
-    name: "LEMON DROP",
-    pantone: "13-0757 TCX",
-    hex: "#F2C94C",
-    rgb: "(242, 201, 76)",
-  },
-  {
-    name: "GOLDEN POPPY",
-    pantone: "16-1462 TCX",
-    hex: "#E9703A",
-    rgb: "(233, 112, 58)",
-  },
-  {
-    name: "NANTUCKET BREEZE",
-    pantone: "14-4005 TCX",
-    hex: "#A9C6DF",
-    rgb: "(169, 198, 223)",
-  },
-] as const
-
-function DressCodePaletteSwatch({
-  name,
-  pantone,
-  hex,
-  rgb,
-  isLast = false,
-}: (typeof dressCodePalette)[number] & { isLast?: boolean }) {
+function DressCodePaletteSwatch({ name, hex, isLast = false }: PaletteColor & { isLast?: boolean }) {
   return (
     <div
       className={`flex min-w-0 flex-1 flex-col ${isLast ? "" : "border-r border-white"}`}
@@ -294,7 +160,7 @@ function DressCodePaletteSwatch({
         style={{ backgroundColor: hex }}
       >
         <span
-          className="text-[6px] font-semibold uppercase tracking-[0.08em] text-white sm:text-[7px] md:text-[8px] lg:text-[9px]"
+          className="text-[6px] font-semibold uppercase tracking-[0.08em] text-white [text-shadow:0_1px_2px_rgba(0,0,0,.35)] sm:text-[7px] md:text-[8px] lg:text-[9px]"
           style={{ writingMode: "vertical-rl", textOrientation: "mixed" }}
         >
           {name}
@@ -310,7 +176,7 @@ const dressCodePalettePanelStyle = {
   color: "#3D3429",
 } as const
 
-function DressCodePaletteHeader() {
+function DressCodePaletteHeader({ title, subtitle, note }: { title: string; subtitle: string; note: string }) {
   return (
     <div
       className="border-t px-3 py-5 sm:px-4 sm:py-6 md:px-5 md:py-7"
@@ -320,13 +186,13 @@ function DressCodePaletteHeader() {
         <h5
           className={`${cinzel.className} text-sm font-semibold uppercase tracking-[0.14em] sm:text-base md:text-lg lg:text-xl`}
         >
-          Dress Code Palette
+          {title}
         </h5>
         <p
           className={`${aboveTheBeyond.className} mt-1 text-lg leading-none sm:mt-1.5 sm:text-xl md:text-2xl`}
           style={{ color: "var(--color-motif-accent)" }}
         >
-          Long Gown and Barong Tagalog
+          {subtitle}
         </p>
 
         <div className="mx-auto mt-3 flex max-w-xs items-center justify-center gap-2 sm:mt-4 sm:max-w-sm md:max-w-md">
@@ -340,15 +206,15 @@ function DressCodePaletteHeader() {
         >
           Color Guide
         </p>
-        <p className="font-goudy-italic mt-1.5 text-[10px] italic leading-relaxed sm:mt-2 sm:text-xs md:text-sm">
-          Please refer to the exact colors below for dress code.
-        </p>
+        {note && (
+          <p className="font-goudy-italic mt-1.5 text-[10px] italic leading-relaxed sm:mt-2 sm:text-xs md:text-sm">{note}</p>
+        )}
       </div>
     </div>
   )
 }
 
-function DressCodePaletteSwatches() {
+function DressCodePaletteSwatches({ palette }: { palette: PaletteColor[] }) {
   return (
     <div
       className="-mx-4 w-[calc(100%+2rem)] px-3 sm:-mx-5 sm:w-[calc(100%+2.5rem)] sm:px-4 md:-mx-6 md:w-[calc(100%+3rem)] md:px-5"
@@ -357,14 +223,10 @@ function DressCodePaletteSwatches() {
       <div
         className="flex w-full border border-white"
         role="img"
-        aria-label="Dress code color palette: Purple Orchid, Golden Cypress, Sangria Sunset, Lemon Drop, Golden Poppy, Nantucket Breeze"
+        aria-label={`Dress code color palette: ${palette.map((c) => c.name).join(", ")}`}
       >
-        {dressCodePalette.map((color, index) => (
-          <DressCodePaletteSwatch
-            key={color.hex}
-            {...color}
-            isLast={index === dressCodePalette.length - 1}
-          />
+        {palette.map((color, index) => (
+          <DressCodePaletteSwatch key={`${color.hex}-${index}`} {...color} isLast={index === palette.length - 1} />
         ))}
       </div>
     </div>
@@ -380,9 +242,9 @@ function ColorPalette({ colors }: { colors: readonly string[] }) {
       role="img"
       aria-label={`Color palette: ${colors.join(", ")}`}
     >
-      {colors.map((color) => (
+      {colors.map((color, i) => (
         <div
-          key={color}
+          key={`${color}-${i}`}
           className="min-w-0 flex-1"
           style={{ backgroundColor: color }}
           title={color}
@@ -415,7 +277,7 @@ function CoupleImagesCarousel({
 
         return (
           <div
-            key={image}
+            key={`${image}-${index}`}
             className={itemClass}
             style={{
               transform: `rotate(${currentRotation}deg) ${scale}`,
@@ -850,15 +712,23 @@ function EventVenueCard({
 
 // Colors sourced from globals.css @theme inline — edit there to update everywhere
 
-const COUPLE_IMAGES = [
-  "/envelope/box (1).jpg",
-  "/envelope/box (5).jpg",
-  "/envelope/box (6).jpg",
-  "/envelope/box (4).jpg",
-]
+/** Reminder text: {guestsTime}/{ceremonyTime} filled in, blank lines = new paragraph. */
+function reminderParagraphs(text: string, vars: Record<string, string>): string[] {
+  const filled = text.replace(/\{(\w+)\}/g, (m, k) => vars[k] ?? m)
+  return filled.split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean)
+}
 
 export function Details() {
   const siteConfig = useSiteConfig()
+  const content: DetailsSectionContent = (siteConfig.detailsSection as DetailsSectionContent) ?? DEFAULT_DETAILS_SECTION
+  // this section's own corner images, hidden when corner decorations are switched off
+  const corners = useCornerDecorations(content.decorations)
+  // items switched off with the eye in the dashboard
+  const attireCards = content.attire.cards
+    .filter((c) => !c.hidden)
+    .map((c) => ({ ...c, groups: c.groups.filter((g) => !g.hidden) }))
+  const reminderItems = content.reminders.items.filter((r) => !r.hidden)
+  const coupleImages = content.reminders.images.filter(Boolean)
   const [copiedItems, setCopiedItems] = useState<Set<string>>(new Set())
   const [currentCeremonyImageIndex, setCurrentCeremonyImageIndex] = useState(0)
   const [currentReceptionImageIndex, setCurrentReceptionImageIndex] = useState(0)
@@ -888,12 +758,12 @@ export function Details() {
   // Gentle reminders couple photos — subtle carousel + wobble animation
   useEffect(() => {
     const interval = setInterval(() => {
-      setCurrentImageIndex((prev) => (prev + 1) % COUPLE_IMAGES.length)
+      setCurrentImageIndex((prev) => (prev + 1) % Math.max(1, coupleImages.length))
       setRotationOffset((prev) => (prev + 10) % 360)
     }, 2600)
 
     return () => clearInterval(interval)
-  }, [])
+  }, [coupleImages.length])
 
   const copyToClipboard = async (text: string, itemId: string) => {
     try {
@@ -951,35 +821,43 @@ export function Details() {
         {/* Corner decorations */}
         <div className="pointer-events-none absolute left-0 top-0 z-10">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src="/decoration/deco/left-top-corner.png"
+          {corners.topLeft && <img
+            loading="lazy"
+            decoding="async"
+            src={corners.topLeft}
             alt=""
             className={CORNER_DECO_CLASS}
-          />
+          />}
         </div>
         <div className="pointer-events-none absolute right-0 top-0 z-10">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src="/decoration/deco/right-top-corner.png"
+          {corners.topRight && <img
+            loading="lazy"
+            decoding="async"
+            src={corners.topRight}
             alt=""
             className={CORNER_DECO_CLASS}
-          />
+          />}
         </div>
         <div className="pointer-events-none absolute bottom-0 left-0 z-10">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src="/decoration/deco/left-bottom-corner.png"
+          {corners.bottomLeft && <img
+            loading="lazy"
+            decoding="async"
+            src={corners.bottomLeft}
             alt=""
             className={CORNER_DECO_CLASS}
-          />
+          />}
         </div>
         <div className="pointer-events-none absolute bottom-0 right-0 z-10">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src="/decoration/deco/right-bottom-corner.png"
+          {corners.bottomRight && <img
+            loading="lazy"
+            decoding="async"
+            src={corners.bottomRight}
             alt=""
             className={CORNER_DECO_CLASS}
-          />
+          />}
         </div>
 
         {/* Header */}
@@ -988,7 +866,7 @@ export function Details() {
             className={`${cinzel.className} mb-2 text-[0.525rem] font-semibold uppercase tracking-[0.34em] min-[400px]:text-[0.55rem] min-[400px]:tracking-[0.38em] sm:text-[0.575rem] sm:tracking-[0.44em]`}
             style={{ color: "var(--color-welcome-green)" }}
           >
-            Our Celebration
+            {content.eyebrow}
           </p>
           <div className="my-4 sm:my-5 md:my-6">
             <DetailsTitle />
@@ -997,7 +875,7 @@ export function Details() {
             className="font-goudy-italic mx-auto max-w-2xl px-2 text-[0.75rem] leading-[1.62] sm:text-[0.8125rem] sm:leading-[1.65] md:text-[0.84375rem]"
             style={{ color: "var(--color-welcome-text)" }}
           >
-            Everything you need to know about our special day.
+            {content.intro}
           </p>
 
           <SectionIconDivider
@@ -1013,50 +891,55 @@ export function Details() {
 
       {/* Venue and Event Information */}
       <div className="relative z-20 max-w-5xl mx-auto px-4 sm:px-6 md:px-8 mb-8 sm:mb-10 md:mb-12 space-y-6 sm:space-y-10 md:space-y-14">
-        <EventVenueCard
-          badge="Ceremony & Reception"
-          images={ceremonyImages}
-          activeImageIndex={currentCeremonyImageIndex}
-          locationName={ceremonyVenueName}
-          venueAddress={ceremonyAddress}
-          venueDetail={ceremonyVenueDetail}
-          day={siteConfig.ceremony.day}
-          dateString={siteConfig.ceremony.date}
-          time={siteConfig.ceremony.time}
-          arrivalTime={siteConfig.ceremony.guestsTime}
-          venueSectionLabel="Ceremony & Reception"
-          mapsLink={ceremonyMapsLink}
-          copyId="ceremony & reception"
-          fullVenue={ceremonyVenue}
-          copiedItems={copiedItems}
-          onCopy={copyToClipboard}
-          onOpenMaps={openInMaps}
-        />
+        {content.layout !== "reception" && (
+          <EventVenueCard
+            badge={content.layout === "combined" ? content.combinedLabel : "Ceremony"}
+            images={ceremonyImages}
+            activeImageIndex={currentCeremonyImageIndex}
+            locationName={ceremonyVenueName}
+            venueAddress={ceremonyAddress}
+            venueDetail={ceremonyVenueDetail}
+            day={siteConfig.ceremony.day}
+            dateString={siteConfig.ceremony.date}
+            time={siteConfig.ceremony.time}
+            arrivalTime={siteConfig.ceremony.guestsTime}
+            venueSectionLabel={content.layout === "combined" ? content.combinedLabel : "Ceremony Venue"}
+            mapsLink={ceremonyMapsLink}
+            copyId="ceremony"
+            fullVenue={ceremonyVenue}
+            copiedItems={copiedItems}
+            onCopy={copyToClipboard}
+            onOpenMaps={openInMaps}
+          />
+        )}
 
-        {/* <EventVenueCard
-          badge="Reception"
-          images={receptionImages}
-          activeImageIndex={currentReceptionImageIndex}
-          locationName={receptionVenueName}
-          venueAddress={receptionAddress}
-          venueDetail={receptionVenueDetail}
-          day={siteConfig.reception.day}
-          dateString={siteConfig.reception.date}
-          time={siteConfig.reception.time}
-          showDateDetails={false}
-          venueSectionLabel="Reception Venue"
-          mapsLink={receptionMapsLink}
-          copyId="reception"
-          fullVenue={receptionVenue}
-          copiedItems={copiedItems}
-          onCopy={copyToClipboard}
-          onOpenMaps={openInMaps}
-        /> */}
-       
+        {(content.layout === "both" || content.layout === "reception") && (
+          <EventVenueCard
+            badge="Reception"
+            images={receptionImages}
+            activeImageIndex={currentReceptionImageIndex}
+            locationName={receptionVenueName}
+            venueAddress={receptionAddress}
+            venueDetail={receptionVenueDetail}
+            day={siteConfig.reception.day}
+            dateString={siteConfig.reception.date}
+            time={siteConfig.reception.time}
+            showDateDetails={content.layout === "reception" || siteConfig.reception.date !== siteConfig.ceremony.date}
+            venueSectionLabel="Reception Venue"
+            mapsLink={receptionMapsLink}
+            copyId="reception"
+            fullVenue={receptionVenue}
+            copiedItems={copiedItems}
+            onCopy={copyToClipboard}
+            onOpenMaps={openInMaps}
+          />
+        )}
       </div>
 
       {/* Attire Guidelines */}
       <div className="relative z-20 mx-auto max-w-7xl px-4 sm:px-6 md:px-8">
+        {content.attire.show && attireCards.length > 0 && (
+          <>
         <div className="text-center mb-8 sm:mb-10 md:mb-12">
           <SectionIconDivider
             icon={
@@ -1071,86 +954,52 @@ export function Details() {
             className={`${theSeasons.className} ${ct.sectionTitle} mt-3 uppercase font-semibold leading-tight tracking-[0.12em] sm:mt-4 md:tracking-[0.15em]`}
             style={{ color: "var(--color-welcome-navy)" }}
           >
-            Attire Guidelines
+            {content.attire.title}
           </h3>
-          <p
-            className={`font-goudy-italic ${ct.bodyLg} mt-3 leading-relaxed sm:mt-4`}
-            style={{ color: "var(--color-welcome-text)" }}
-          >
-            Please dress according to the guidelines below.
-          </p>
+          {content.attire.intro && (
+            <p
+              className={`font-goudy-italic ${ct.bodyLg} mt-3 leading-relaxed sm:mt-4`}
+              style={{ color: "var(--color-welcome-text)" }}
+            >
+              {content.attire.intro}
+            </p>
+          )}
         </div>
 
-        {/* Attire cards — Bridal Party, Principal Sponsors & Guests */}
         <div className="mb-6 grid grid-cols-1 items-start gap-6 sm:mb-8 sm:gap-8 md:mb-10">
-          <div className="mx-auto w-full max-w-5xl">
-          <AttireCard
-            title="Guests"
-            image={attireGuide.sponsors.image}
-            imageAspect={attireGuide.sponsors.imageAspect}
-            alt="Guests attire guide"
-            belowImage={<DressCodePaletteHeader />}
-          >
-            <div className="grid grid-cols-1 gap-5 sm:gap-6">
-              <AttirePaletteGroup
-                label="Ladies"
-                description={highlightAttirePhrase(
-                  attireGuide.sponsors.ladies.description,
-                  "Elegant floor-length formal gowns",
-                )}
-              />
-              <DressCodePaletteSwatches />
-              <AttirePaletteGroup
-                label="Gentlemen"
-                description={highlightAttirePhrase(
-                  attireGuide.sponsors.gentlemen.description,
-                  "Cream Barong Tagalog",
-                )}
-              />
+          {attireCards.map((card, ci) => (
+            <div key={`${card.title}-${ci}`} className="mx-auto w-full max-w-5xl">
+              <AttireCard
+                title={card.title}
+                image={card.image}
+                imageAspect={card.imageAspect || "500/400"}
+                alt={`${card.title} attire guide`}
+                belowImage={
+                  card.palette.length > 0 && (card.paletteTitle || card.paletteSubtitle) ? (
+                    <DressCodePaletteHeader title={card.paletteTitle} subtitle={card.paletteSubtitle} note={card.paletteNote} />
+                  ) : undefined
+                }
+              >
+                <div className="grid grid-cols-1 gap-5 sm:gap-6">
+                  {card.groups.map((group, gi) => (
+                    <div key={`${group.label}-${gi}`} className="contents">
+                      <AttirePaletteGroup
+                        label={group.label}
+                        colors={group.colors.length ? group.colors : undefined}
+                        description={group.highlight ? highlightAttirePhrase(group.description, group.highlight) : group.description}
+                      />
+                      {/* the palette sits after the first group, as in the original design */}
+                      {gi === 0 && card.palette.length > 0 && <DressCodePaletteSwatches palette={card.palette} />}
+                    </div>
+                  ))}
+                  {card.groups.length === 0 && card.palette.length > 0 && <DressCodePaletteSwatches palette={card.palette} />}
+                </div>
+              </AttireCard>
             </div>
-          </AttireCard>
-          </div>
-
-          {/* <AttireCard
-            title="Guests"
-            image={attireGuide.entourage.image}
-            imageAspect={attireGuide.entourage.imageAspect}
-            alt="Guests attire guide"
-          >
-            <div className="grid grid-cols-1 gap-5 sm:gap-6">
-              <AttirePaletteGroup
-                label="Ladies"
-                colors={attireGuide.entourage.ladies.colors}
-                description={attireGuide.entourage.ladies.description}
-              />
-              <AttirePaletteGroup
-                label="Gentlemen"
-                colors={attireGuide.entourage.gentlemen.colors}
-                description={attireGuide.entourage.gentlemen.description}
-              />
-            </div>
-          </AttireCard> */}
-
-          {/* <AttireCard
-            title="Guests"
-            image={attireGuide.guests.image}
-            imageAspect={attireGuide.guests.imageAspect}
-            alt="Guests attire guide"
-          >
-            <div className="grid grid-cols-1 gap-5 sm:gap-6">
-              <AttirePaletteGroup
-                label="Ladies"
-                colors={attireGuide.guests.ladies.colors}
-                description={attireGuide.guests.ladies.description}
-              />
-              <AttirePaletteGroup
-                label="Gentlemen"
-                colors={attireGuide.guests.gentlemen.colors}
-                description={attireGuide.guests.gentlemen.description}
-              />
-            </div>
-          </AttireCard> */}
+          ))}
         </div>
+          </>
+        )}
 
         {/* <div
           className="mb-8 sm:mb-10 md:mb-12 p-4 sm:p-5 md:p-6 rounded-xl sm:rounded-2xl border shadow-sm"
@@ -1173,69 +1022,61 @@ export function Details() {
         </div> */}
 
         {/* Gentle Reminders */}
+        {content.reminders.show && reminderItems.length > 0 && (
         <div className="relative mx-auto mt-6 max-w-4xl px-3 sm:mt-8 sm:px-5">
           <div
             className="relative overflow-hidden rounded-xl border sm:rounded-2xl"
             style={cardStyle}
           >
             <div className="relative z-10 px-4 py-5 text-center sm:px-6 sm:py-6">
-              <CoupleImagesCarousel
-                coupleImages={COUPLE_IMAGES}
-                currentImageIndex={currentImageIndex}
-                rotationOffset={rotationOffset}
-              />
+              {coupleImages.length > 0 && (
+                <CoupleImagesCarousel
+                  coupleImages={coupleImages}
+                  currentImageIndex={currentImageIndex % coupleImages.length}
+                  rotationOffset={rotationOffset}
+                />
+              )}
 
               <h3
                 className={`${cinzel.className} ${ct.sectionTitle} font-semibold tracking-[0.14em]`}
                 style={{ color: "var(--color-welcome-navy)" }}
               >
-                Gentle Reminders
+                {content.reminders.title}
               </h3>
-              <p
-                className={`font-goudy-italic ${ct.body} mx-auto mt-2 max-w-lg leading-relaxed`}
-                style={{ color: detailText.body }}
-              >
-                A few thoughtful notes to help everyone enjoy our celebration.
-              </p>
+              {content.reminders.intro && (
+                <p
+                  className={`font-goudy-italic ${ct.body} mx-auto mt-2 max-w-lg leading-relaxed`}
+                  style={{ color: detailText.body }}
+                >
+                  {content.reminders.intro}
+                </p>
+              )}
 
               <div className="mx-auto mt-4 max-w-2xl space-y-3 sm:mt-5 sm:space-y-4">
-                <ReminderCard title="Adults-Only Celebration" variant="accent">
-                  <p>
-                    We kindly request that our wedding be an adults-only occasion. We hope this allows
-                    everyone to relax and fully enjoy the celebration with us.
-                  </p>
-                </ReminderCard>
-
-                <ReminderCard title="Unplugged Ceremony">
-                  <p>
-                    We&apos;re having a mostly unplugged ceremony. Guests may take photos, but we kindly
-                    ask that it be kept minimal. Please avoid blocking or crowding our official
-                    photographers so they can capture the special moments. We&apos;d love for everyone
-                    to stay present and share the moment with us. Don&apos;t worry—professional photos
-                    will be shared with you after the event. Thank you for your understanding.
-                  </p>
-                </ReminderCard>
-
-                <ReminderCard title="Strictly Formal" variant="accent">
-                  <div className="space-y-2.5">
-                    <p>
-                      Kindly follow our suggested attire and color palette above to match our wedding
-                      theme.
-                    </p>
-                    <ColorPalette colors={attireGuide.sponsors.ladies.colors} />
-                    <p>Strictly no casual clothes, shoes, or white-colored attire.</p>
-                  </div>
-                </ReminderCard>
-
-                <ReminderCard title="Arrival">
-                <p>
-  To ensure everything runs smoothly, please arrive at {siteConfig.ceremony.guestsTime}. This will give you enough time to find your seat, settle in comfortably, and fully enjoy the beautiful ceremony before it begins at {siteConfig.ceremony.time}. We truly appreciate your punctuality and look forward to celebrating this special moment with you.
-</p>
-                </ReminderCard>
+                {reminderItems.map((item, i) => {
+                  const paragraphs = reminderParagraphs(item.text, {
+                    guestsTime: siteConfig.ceremony.guestsTime,
+                    ceremonyTime: siteConfig.ceremony.time,
+                  })
+                  return (
+                    <ReminderCard key={`${item.title}-${i}`} title={item.title} variant={item.style === "accent" ? "accent" : "soft"}>
+                      <div className="space-y-2.5">
+                        {paragraphs.map((p, pi) => (
+                          <div key={pi} className="space-y-2.5">
+                            <p>{p}</p>
+                            {pi === 0 && item.colors.length > 0 && <ColorPalette colors={item.colors} />}
+                          </div>
+                        ))}
+                        {paragraphs.length === 0 && item.colors.length > 0 && <ColorPalette colors={item.colors} />}
+                      </div>
+                    </ReminderCard>
+                  )
+                })}
               </div>
             </div>
           </div>
         </div>
+        )}
       </div>
       {/* Enhanced Image Modal */}
       {showImageModal && (

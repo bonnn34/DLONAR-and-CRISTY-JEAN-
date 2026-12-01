@@ -1,11 +1,8 @@
 import { type NextRequest, NextResponse } from "next/server"
-import { siteConfig } from "@/content/site"
-import { getProposalRoleById } from "@/lib/proposal-roles"
+import { scriptFetch } from "@/lib/backend"
+import { getLiveProposalRoleById } from "@/lib/proposal-roles-store"
 import type { ProposalResponse, ProposalSubmitPayload } from "@/lib/proposal-types"
 
-const PROPOSAL_SCRIPT_URL = siteConfig.googleAPI.proposalResponses
-const ENTOURAGE_SCRIPT_URL = siteConfig.googleAPI.entourage
-const SPONSORS_SCRIPT_URL = siteConfig.googleAPI.sponsors
 
 function normalizeResponse(row: Record<string, unknown>): ProposalResponse | null {
   const r = row as Record<string, string | undefined>
@@ -31,11 +28,11 @@ function normalizeResponse(row: Record<string, unknown>): ProposalResponse | nul
 }
 
 async function syncConfirmedToSheet(payload: ProposalSubmitPayload) {
-  const roleDef = getProposalRoleById(payload.role)
+  const roleDef = await getLiveProposalRoleById(payload.role)
   if (!roleDef || payload.status !== "Confirmed") return
 
   if (roleDef.type === "entourage") {
-    await fetch(ENTOURAGE_SCRIPT_URL, {
+    await scriptFetch("entourage", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
@@ -50,7 +47,7 @@ async function syncConfirmedToSheet(payload: ProposalSubmitPayload) {
   }
 
   if (roleDef.type === "sponsor-ninong") {
-    await fetch(SPONSORS_SCRIPT_URL, {
+    await scriptFetch("sponsors", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
@@ -64,7 +61,7 @@ async function syncConfirmedToSheet(payload: ProposalSubmitPayload) {
   }
 
   if (roleDef.type === "sponsor-ninang") {
-    await fetch(SPONSORS_SCRIPT_URL, {
+    await scriptFetch("sponsors", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
@@ -79,7 +76,7 @@ async function syncConfirmedToSheet(payload: ProposalSubmitPayload) {
 
 export async function GET() {
   try {
-    const response = await fetch(`${PROPOSAL_SCRIPT_URL}?action=proposals`, {
+    const response = await scriptFetch("proposals", {
       method: "GET",
       headers: { "Content-Type": "application/json" },
       cache: "no-store",
@@ -129,7 +126,7 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: "Invalid status" }, { status: 400 })
     }
 
-    const roleDef = getProposalRoleById(role)
+    const roleDef = await getLiveProposalRoleById(role)
     if (!roleDef) {
       return NextResponse.json({ error: "Invalid role" }, { status: 400 })
     }
@@ -143,7 +140,7 @@ export async function POST(request: NextRequest) {
 
     let logSaved = false
     try {
-      const response = await fetch(PROPOSAL_SCRIPT_URL, {
+      const response = await scriptFetch("proposals", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -195,7 +192,7 @@ export async function DELETE(request: NextRequest) {
       return NextResponse.json({ error: "id is required" }, { status: 400 })
     }
 
-    const response = await fetch(PROPOSAL_SCRIPT_URL, {
+    const response = await scriptFetch("proposals", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({

@@ -1,17 +1,18 @@
 import { type NextRequest, NextResponse } from "next/server"
+import { scriptFetch } from "@/lib/backend"
 import { siteConfig } from "@/content/site"
 import { mergeWeddingDetailsIntoSiteConfig } from "@/lib/site-config"
+import { applySiteOverrides, getSiteOverrides, type Overrides } from "@/lib/site-overrides"
 import {
   type WeddingDetails,
   emptyWeddingDetails,
 } from "@/lib/wedding-details-types"
 
-const GOOGLE_SCRIPT_URL = siteConfig.googleAPI.weddingDetails
 
 export type { WeddingDetails } from "@/lib/wedding-details-types"
 
 async function fetchWeddingDetailsFromGoogle(): Promise<WeddingDetails> {
-  const response = await fetch(GOOGLE_SCRIPT_URL, {
+  const response = await scriptFetch("weddingDetails", {
     method: "GET",
     headers: {
       "Content-Type": "application/json",
@@ -34,8 +35,9 @@ async function fetchWeddingDetailsFromGoogle(): Promise<WeddingDetails> {
   return data as WeddingDetails
 }
 
-function buildResponse(details: WeddingDetails) {
-  const siteConfigMerged = mergeWeddingDetailsIntoSiteConfig(details)
+function buildResponse(details: WeddingDetails, overrides: Overrides = {}) {
+  // Page Content edits from the dashboard win over the wedding-details sheet
+  const siteConfigMerged = applySiteOverrides(mergeWeddingDetailsIntoSiteConfig(details), overrides)
 
   return {
     ...details,
@@ -47,11 +49,11 @@ function buildResponse(details: WeddingDetails) {
 // GET: Fetch wedding details from Google Sheets (includes merged siteConfig)
 export async function GET() {
   try {
-    const details = await fetchWeddingDetailsFromGoogle()
-    return NextResponse.json(buildResponse(details), { status: 200 })
+    const [details, overrides] = await Promise.all([fetchWeddingDetailsFromGoogle(), getSiteOverrides()])
+    return NextResponse.json(buildResponse(details, overrides), { status: 200 })
   } catch (error) {
     console.error("Error fetching wedding details:", error)
-    return NextResponse.json(buildResponse(emptyWeddingDetails), { status: 200 })
+    return NextResponse.json(buildResponse(emptyWeddingDetails, await getSiteOverrides()), { status: 200 })
   }
 }
 
@@ -69,7 +71,7 @@ export async function PUT(request: NextRequest) {
       ...body,
     }
 
-    const response = await fetch(GOOGLE_SCRIPT_URL, {
+    const response = await scriptFetch("weddingDetails", {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
@@ -130,7 +132,7 @@ export async function PUT(request: NextRequest) {
 // DELETE: Clear all wedding details
 export async function DELETE() {
   try {
-    const response = await fetch(GOOGLE_SCRIPT_URL, {
+    const response = await scriptFetch("weddingDetails", {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
@@ -163,7 +165,7 @@ export async function POST(request: NextRequest) {
     const body = await request.json()
 
     if (body.action === "initialize") {
-      const response = await fetch(GOOGLE_SCRIPT_URL, {
+      const response = await scriptFetch("weddingDetails", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",

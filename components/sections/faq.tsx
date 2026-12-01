@@ -6,6 +6,7 @@ import { ChevronDown } from "lucide-react"
 import { Cinzel } from "next/font/google"
 import localFont from "next/font/local"
 import { useSiteConfig } from "@/hooks/use-site-config"
+import { useCornerDecorations } from "@/hooks/use-corner-decorations"
 import { layeredSectionTitleSize, sectionType } from "@/lib/section-typography"
 
 const cinzel = Cinzel({
@@ -15,6 +16,10 @@ const cinzel = Cinzel({
 
 const theSeasons = localFont({
   src: "../../Font/Fontspring-DEMO-theseasons-reg.otf",
+  // Demo font: only use it for letters — punctuation/digits render as a demo glyph, so let them fall back
+  declarations: [{ prop: "unicode-range", value: "U+0020, U+0041-005A, U+0061-007A" }],
+  fallback: ["Georgia", "Times New Roman", "serif"],
+  adjustFontFallback: "Times New Roman",
   display: "swap",
   variable: "--font-the-seasons",
 })
@@ -248,6 +253,7 @@ function FaqAnswer({ answer }: { answer: string | ReactNode }) {
 
 export function FAQ() {
   const siteConfig = useSiteConfig()
+  const corners = useCornerDecorations()
   const faqItems = useMemo(() => getFaqItems(siteConfig), [siteConfig])
   const [openIndex, setOpenIndex] = useState<number | null>(null)
 
@@ -264,35 +270,43 @@ export function FAQ() {
       {/* Corner decorations */}
       <div className="pointer-events-none absolute left-0 top-0 z-10">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src="/decoration/deco/left-top-corner.png"
+        {corners.topLeft && <img
+            loading="lazy"
+            decoding="async"
+          src={corners.topLeft}
           alt=""
           className={CORNER_DECO_CLASS}
-        />
+        />}
       </div>
       <div className="pointer-events-none absolute right-0 top-0 z-10">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src="/decoration/deco/right-top-corner.png"
+        {corners.topRight && <img
+            loading="lazy"
+            decoding="async"
+          src={corners.topRight}
           alt=""
           className={CORNER_DECO_CLASS}
-        />
+        />}
       </div>
       <div className="pointer-events-none absolute bottom-0 left-0 z-10">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src="/decoration/deco/left-bottom-corner.png"
+        {corners.bottomLeft && <img
+            loading="lazy"
+            decoding="async"
+          src={corners.bottomLeft}
           alt=""
           className={CORNER_DECO_CLASS}
-        />
+        />}
       </div>
       <div className="pointer-events-none absolute bottom-0 right-0 z-10">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src="/decoration/deco/right-bottom-corner.png"
+        {corners.bottomRight && <img
+            loading="lazy"
+            decoding="async"
+          src={corners.bottomRight}
           alt=""
           className={CORNER_DECO_CLASS}
-        />
+        />}
       </div>
 
       {/* Header */}
@@ -317,7 +331,7 @@ export function FAQ() {
       {/* FAQ accordion */}
       <div className="relative z-20 mx-auto my-6 mb-12 max-w-3xl px-4 sm:my-8 sm:px-6 md:my-10 md:mb-20 md:px-8">
         <div
-          className="relative overflow-hidden rounded-xl border backdrop-blur-xl sm:rounded-2xl sm:backdrop-blur-2xl"
+          className="relative overflow-hidden rounded-xl border backdrop-blur-xl sm:rounded-2xl"
           style={cardStyle}
         >
           <div

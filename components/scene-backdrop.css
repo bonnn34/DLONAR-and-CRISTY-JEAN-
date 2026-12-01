@@ -1,0 +1,169 @@
+/* Backgrounds for the Loading Screen, Envelope and Hero (components/scene-backdrop.tsx) */
+
+.scene-backdrop {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 0;
+  --sb-speed: 1; /* multiplier: slow 1.6 · normal 1 · fast 0.55 */
+}
+
+/* ── Marquee ── */
+.scene-backdrop__marquee {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: var(--sb-gap, 12px);
+}
+.scene-backdrop__marquee--tilt {
+  inset: -25% -15%;
+  transform: rotate(-8deg);
+}
+.scene-backdrop__row {
+  flex: 1 1 0;
+  min-height: 0;
+  overflow: hidden;
+}
+.scene-backdrop__track {
+  display: flex;
+  height: 100%;
+  width: max-content;
+  gap: var(--sb-gap, 12px);
+  animation: sb-marquee calc(var(--sb-row-dur, 40s) * var(--sb-speed)) linear infinite;
+  will-change: transform;
+}
+.scene-backdrop__row--reverse .scene-backdrop__track {
+  animation-direction: reverse;
+}
+.scene-backdrop__tile {
+  height: 100%;
+  aspect-ratio: 3 / 2;
+  flex-shrink: 0;
+  object-fit: cover;
+}
+.scene-backdrop--rounded .scene-backdrop__tile {
+  border-radius: 10px;
+}
+@keyframes sb-marquee {
+  from { transform: translateX(0); }
+  to   { transform: translateX(calc(-50% - var(--sb-gap, 12px) / 2)); }
+}
+
+/* ── Slideshow ── */
+.scene-backdrop__slide {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transition: opacity 1.4s ease-in-out, transform 1.4s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.scene-backdrop__slide.is-active {
+  opacity: 1;
+}
+/* zoom: slow Ken Burns push while the photo is shown */
+.scene-backdrop--zoom .scene-backdrop__slide {
+  transform: scale(1.02);
+  transition: opacity 1.4s ease-in-out, transform var(--sb-slide-dur, 6s) linear;
+}
+.scene-backdrop--zoom .scene-backdrop__slide.is-active {
+  transform: scale(1.12);
+}
+/* slide: the new photo glides in from the right */
+.scene-backdrop--slide .scene-backdrop__slide {
+  transform: translateX(6%);
+}
+.scene-backdrop--slide .scene-backdrop__slide.is-active {
+  transform: translateX(0);
+}
+
+/* ── Overlay (readability tint over photos) ── */
+.scene-backdrop__overlay {
+  position: absolute;
+  inset: 0;
+}
+
+/* ── Plain effects ── */
+.scene-backdrop__fx {
+  position: absolute;
+  inset: 0;
+}
+/* glow: a soft light breathing in the middle */
+.scene-backdrop__fx--glow {
+  background: radial-gradient(ellipse 55% 45% at 50% 45%, rgba(255, 255, 255, 0.75), rgba(255, 255, 255, 0) 70%);
+  animation: sb-glow calc(6s * var(--sb-speed)) ease-in-out infinite;
+}
+@keyframes sb-glow {
+  0%, 100% { opacity: 0.45; transform: scale(0.95); }
+  50%      { opacity: 1; transform: scale(1.08); }
+}
+/* shimmer: a band of light sweeps across now and then */
+.scene-backdrop__fx--shimmer {
+  inset: -20% -60%;
+  background: linear-gradient(105deg, transparent 40%, rgba(255, 255, 255, 0.55) 50%, transparent 60%);
+  animation: sb-shimmer calc(7s * var(--sb-speed)) ease-in-out infinite;
+}
+@keyframes sb-shimmer {
+  0%       { transform: translateX(-60%); }
+  55%, 100% { transform: translateX(60%); }
+}
+/* drift: the gradient itself slowly moves */
+.scene-backdrop--drift {
+  background-size: 220% 220% !important;
+  animation: sb-drift calc(16s * var(--sb-speed)) ease-in-out infinite alternate;
+}
+@keyframes sb-drift {
+  from { background-position: 0% 0%; }
+  to   { background-position: 100% 100%; }
+}
+/* bokeh: big soft circles floating up */
+.scene-backdrop__bokeh {
+  position: absolute;
+  bottom: -20%;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.7), rgba(255, 255, 255, 0) 70%);
+  animation: sb-float calc(var(--dur) * var(--sb-speed)) ease-in-out var(--delay) infinite;
+  opacity: 0;
+}
+@keyframes sb-float {
+  0%   { transform: translateY(0) scale(0.8); opacity: 0; }
+  15%  { opacity: 0.9; }
+  85%  { opacity: 0.7; }
+  100% { transform: translateY(-130vh) scale(1.1); opacity: 0; }
+}
+/* sparkles: tiny twinkles */
+.scene-backdrop__sparkle {
+  position: absolute;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0 6px 2px rgba(255, 245, 225, 0.9);
+  animation: sb-twinkle calc(var(--dur) * var(--sb-speed)) ease-in-out var(--delay) infinite;
+  opacity: 0;
+}
+@keyframes sb-twinkle {
+  0%, 100% { opacity: 0; transform: scale(0.4); }
+  50%      { opacity: 1; transform: scale(1.2); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scene-backdrop *,
+  .scene-backdrop {
+    animation: none !important;
+  }
+}
+
+/* One photo only + slow zoom: a gentle continuous push in and out */
+.scene-backdrop--zoom .scene-backdrop__slide:only-child {
+  transition: none;
+  animation: sb-kenburns 22s ease-in-out infinite alternate;
+}
+@keyframes sb-kenburns {
+  from { transform: scale(1.02); }
+  to   { transform: scale(1.14); }
+}

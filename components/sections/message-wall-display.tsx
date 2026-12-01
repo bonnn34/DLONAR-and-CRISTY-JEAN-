@@ -1,36 +1,9 @@
 "use client"
 
-import { Card, CardContent } from "@/components/ui/card"
-import { Skeleton } from "@/components/ui/skeleton"
-import { useState, useEffect } from "react"
-import { Cinzel } from "next/font/google"
-import { sectionType } from "@/lib/section-typography"
-
-const cinzel = Cinzel({
-  subsets: ["latin"],
-  weight: ["400", "600", "700"],
-})
-
-const OUTSIDE_TEXT = "#FFFFFF"
-const OUTSIDE_TEXT_MUTED = "rgba(255, 255, 255, 0.88)"
-
-const palette = {
-  body: "var(--color-welcome-text)",
-  heading: "var(--color-welcome-navy)",
-  label: "var(--color-welcome-heading)",
-  accent: "var(--color-welcome-green)",
-} as const
-
-const messageCardStyle = {
-  background: "var(--color-welcome-bg)",
-  borderWidth: "1px",
-  borderStyle: "solid",
-  borderColor: "color-mix(in srgb, var(--color-motif-deep) 14%, transparent)",
-  boxShadow:
-    "0 8px 28px color-mix(in srgb, var(--color-motif-deep) 7%, transparent), inset 0 1px 0 color-mix(in srgb, white 70%, transparent)",
-} as const
-
-const skeletonBg = "color-mix(in srgb, var(--color-motif-deep) 18%, white)"
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from "react"
+import { ChevronLeft, ChevronRight, Hand } from "lucide-react"
+import { cinzel, ct, palette } from "@/components/sections/snap-share-ui"
+import { useSiteConfig } from "@/hooks/use-site-config"
 
 interface Message {
   timestamp: string
@@ -39,176 +12,365 @@ interface Message {
 }
 
 interface MessageWallDisplayProps {
+  /** Newest first */
   messages: Message[]
   loading: boolean
 }
 
-export default function MessageWallDisplay({ messages, loading }: MessageWallDisplayProps) {
-  const [visibleMessages, setVisibleMessages] = useState<Message[]>([])
-  const [isAnimating, setIsAnimating] = useState(false)
+const AUTOPLAY_MS = 7000
+const SWIPE_THRESHOLD = 70
+/** Cards drawn behind the front one */
+const STACK_DEPTH = 2
 
-  useEffect(() => {
-    if (messages.length > 0) {
-      setIsAnimating(true)
-      const timer = setTimeout(() => {
-        setVisibleMessages(messages)
-        setIsAnimating(false)
-      }, 100)
-      return () => clearTimeout(timer)
+const cardStyle = {
+  background: "linear-gradient(165deg, #fffdf9 0%, var(--color-welcome-bg) 100%)",
+  border: "1px solid color-mix(in srgb, var(--color-motif-deep) 14%, transparent)",
+} as const
+
+/** Plain motif colour for the avatar (no gradient) */
+const AVATAR_BG = "var(--color-motif-deep)"
+
+function initials(name: string) {
+  return (
+    name
+      .split(/\s+/)
+      .filter(Boolean)
+      .map((n) => n[0])
+      .join("")
+      .toUpperCase()
+      .slice(0, 2) || "♥"
+  )
+}
+
+function relativeTime(timestamp: string) {
+  const date = new Date(timestamp)
+  if (Number.isNaN(date.getTime())) return ""
+  const minutes = Math.round((Date.now() - date.getTime()) / 60000)
+  if (minutes < 1) return "just now"
+  if (minutes < 60) return `${minutes} min ago`
+  const hours = Math.round(minutes / 60)
+  if (hours < 24) return `${hours} hr${hours > 1 ? "s" : ""} ago`
+  const days = Math.round(hours / 24)
+  if (days < 7) return `${days} day${days > 1 ? "s" : ""} ago`
+  return date.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })
+}
+
+/** Starting size by length: short notes read big, long ones start smaller. */
+function startSize(length: number) {
+  if (length <= 60) return 26
+  if (length <= 120) return 22
+  if (length <= 200) return 19
+  if (length <= 320) return 17
+  return 15.5
+}
+const MIN_SIZE = 11
+
+/**
+ * Note text that always fits its box (no scrolling): starts at a size based on length,
+ * then shrinks until it fits. Re-fits when the card is resized (rotation, window width).
+ */
+function FitText({ text }: { text: string }) {
+  const boxRef = useRef<HTMLDivElement>(null)
+  const textRef = useRef<HTMLParagraphElement>(null)
+
+  useLayoutEffect(() => {
+    const box = boxRef.current
+    const el = textRef.current
+    if (!box || !el) return
+    const fit = () => {
+      let size = startSize(text.length)
+      el.style.fontSize = `${size}px`
+      while (size > MIN_SIZE && el.scrollHeight > box.clientHeight) {
+        size -= 0.5
+        el.style.fontSize = `${size}px`
+      }
     }
-    setVisibleMessages([])
-  }, [messages])
-
-  if (loading) {
-    return (
-      <div className="space-y-2 sm:space-y-3 md:space-y-4">
-        {[1, 2, 3].map((i) => (
-          <Card key={i} className="rounded-xl border sm:rounded-2xl" style={messageCardStyle}>
-            <CardContent className="p-3 sm:p-4 md:p-5">
-              <div className="mb-3 flex items-start justify-between">
-                <div className="flex items-center space-x-3">
-                  <Skeleton className="h-8 w-8 rounded-full sm:h-9 sm:w-9" style={{ backgroundColor: skeletonBg }} />
-                  <div className="space-y-2">
-                    <Skeleton className="h-3 w-24 sm:w-32" style={{ backgroundColor: skeletonBg }} />
-                    <Skeleton className="h-2.5 w-20" style={{ backgroundColor: skeletonBg }} />
-                  </div>
-                </div>
-              </div>
-              <Skeleton className="h-14 w-full rounded-lg sm:h-16" style={{ backgroundColor: skeletonBg }} />
-            </CardContent>
-          </Card>
-        ))}
-      </div>
-    )
-  }
-
-  if (messages.length === 0) {
-    return (
-      <div className="px-4 py-8 text-center sm:py-12 md:py-16">
-        <h3
-          className={`${cinzel.className} mb-2 font-semibold sm:mb-3 ${sectionType.subheader}`}
-          style={{ color: OUTSIDE_TEXT }}
-        >
-          No messages yet
-        </h3>
-        <p
-          className={`font-goudy-italic mx-auto mb-5 max-w-md sm:mb-6 ${sectionType.textRelaxed}`}
-          style={{ color: OUTSIDE_TEXT_MUTED }}
-        >
-          Be the first to leave a note for the happy couple.
-        </p>
-        <div className="flex justify-center">
-          <span
-            className={`font-goudy-italic ${sectionType.label} rounded-sm border px-4 py-2`}
-            style={{
-              color: palette.heading,
-              backgroundColor: "var(--color-welcome-bg-soft)",
-              borderColor: "color-mix(in srgb, var(--color-motif-deep) 18%, transparent)",
-            }}
-          >
-            Your message will appear here
-          </span>
-        </div>
-      </div>
-    )
-  }
+    fit()
+    const ro = new ResizeObserver(fit)
+    ro.observe(box)
+    return () => ro.disconnect()
+  }, [text])
 
   return (
-    <div className="space-y-2.5 sm:space-y-3 md:space-y-4">
-      {visibleMessages.map((msg, index) => (
-        <Card
-          key={index}
-          className={`group relative transform overflow-hidden rounded-xl border transition-all duration-500 hover:scale-[1.01] sm:rounded-2xl ${
-            isAnimating ? "translate-y-4 opacity-0" : "translate-y-0 opacity-100"
-          }`}
+    <div ref={boxRef} className="relative mt-1 flex min-h-0 flex-1 items-center overflow-hidden">
+      <p
+        ref={textRef}
+        className="font-goudy-italic w-full whitespace-pre-line break-words text-center italic leading-[1.5]"
+        style={{ color: palette.body }}
+      >
+        {text}
+      </p>
+    </div>
+  )
+}
+
+function NoteCard({ msg, isLatest, monogram }: { msg: Message; isLatest: boolean; monogram: string }) {
+  return (
+    <article className="relative flex h-full min-h-0 flex-col overflow-hidden rounded-2xl px-6 pb-5 pt-6 shadow-[0_18px_40px_rgba(0,0,0,0.16)] sm:px-8 sm:pb-6 sm:pt-7" style={cardStyle}>
+      {/* ghost monogram watermark */}
+      {monogram && (
+        <span
+          aria-hidden
+          className="pointer-events-none absolute left-1/2 top-1/2 h-[62%] w-[62%] -translate-x-1/2 -translate-y-1/2"
           style={{
-            ...messageCardStyle,
-            transitionDelay: `${index * 100}ms`,
-            animation: isAnimating ? "none" : "fadeInUp 0.6s ease-out forwards",
+            backgroundColor: "var(--color-motif-deep)",
+            opacity: 0.07,
+            WebkitMask: `url("${monogram.replace(/"/g, "%22")}") center / contain no-repeat`,
+            mask: `url("${monogram.replace(/"/g, "%22")}") center / contain no-repeat`,
           }}
-          onMouseEnter={(e) => {
-            e.currentTarget.style.boxShadow =
-              "0 12px 32px color-mix(in srgb, var(--color-motif-deep) 12%, transparent), inset 0 1px 0 color-mix(in srgb, white 70%, transparent)"
-          }}
-          onMouseLeave={(e) => {
-            e.currentTarget.style.boxShadow = messageCardStyle.boxShadow as string
-          }}
+        />
+      )}
+      {/* fine inner frame, like a printed card */}
+      <span
+        aria-hidden
+        className="pointer-events-none absolute inset-2 rounded-xl border sm:inset-2.5"
+        style={{ borderColor: "color-mix(in srgb, var(--color-motif-deep) 16%, transparent)" }}
+      />
+      {isLatest && (
+        <span
+          className={`${cinzel.className} absolute right-5 top-5 rounded-full border px-2.5 py-0.5 text-[0.55rem] font-bold uppercase tracking-[0.16em]`}
+          style={{ color: palette.accent, borderColor: "color-mix(in srgb, var(--color-welcome-green) 45%, transparent)", background: "color-mix(in srgb, white 70%, transparent)" }}
         >
-          <div
-            className="pointer-events-none absolute inset-0 rounded-[inherit] bg-gradient-to-br from-white/35 via-white/8 to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100"
-            aria-hidden
-          />
-          <div
-            className="absolute left-0 top-0 h-0.5 w-full origin-left scale-x-0 transform transition-transform duration-500 group-hover:scale-x-100"
-            style={{ backgroundColor: palette.accent }}
-          />
+          Latest
+        </span>
+      )}
 
-          <CardContent className="relative p-3 sm:p-4 md:p-5">
-            <div className="mb-2 flex items-start justify-between sm:mb-3">
-              <div className="flex min-w-0 flex-1 items-center space-x-2 sm:space-x-3">
-                <div
-                  className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full shadow-md ring-2 ring-white transition-transform duration-300 group-hover:scale-110 sm:h-9 sm:w-9 md:h-10 md:w-10"
-                  style={{ backgroundColor: palette.accent }}
-                >
-                  <span className={`${cinzel.className} ${sectionType.label} font-semibold text-white`}>
-                    {msg.name
-                      .split(" ")
-                      .map((n) => n[0])
-                      .join("")
-                      .toUpperCase()
-                      .slice(0, 2)}
-                  </span>
-                </div>
-                <div className="min-w-0 flex-1">
-                  <h4
-                    className={`${cinzel.className} ${sectionType.text} truncate font-semibold`}
-                    style={{ color: palette.heading }}
-                  >
-                    {msg.name}
-                  </h4>
-                  <span className={sectionType.label} style={{ color: palette.label }}>
-                    {new Date(msg.timestamp).toLocaleDateString("en-US", {
-                      year: "numeric",
-                      month: "short",
-                      day: "numeric",
-                      hour: "2-digit",
-                      minute: "2-digit",
-                    })}
-                  </span>
-                </div>
-              </div>
-            </div>
+      <span className="font-goudy-italic relative block select-none text-5xl leading-[0.6] sm:text-6xl" style={{ color: palette.accent, opacity: 0.45 }} aria-hidden>
+        &ldquo;
+      </span>
+      <FitText text={msg.message} />
 
-            <div className="relative py-1 pl-5 pr-2 sm:py-2 sm:pl-6 sm:pr-4">
-              <span
-                className="font-goudy-italic absolute left-0 top-0 select-none text-2xl leading-none sm:text-3xl"
-                style={{ color: palette.accent, opacity: 0.45 }}
-              >
-                &ldquo;
-              </span>
-              <p
-                className={`font-goudy-italic relative z-10 italic ${sectionType.textRelaxed}`}
-                style={{ color: palette.body }}
-              >
-                {msg.message}
-              </p>
-            </div>
-          </CardContent>
-        </Card>
-      ))}
+      <div className="relative mt-4 flex shrink-0 items-center gap-3 border-t pt-3.5" style={{ borderColor: "color-mix(in srgb, var(--color-motif-deep) 12%, transparent)" }}>
+        <div
+          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-white shadow-sm ring-2 ring-white"
+          style={{ background: AVATAR_BG }}
+        >
+          <span className={`${cinzel.className} text-xs font-semibold`}>{initials(msg.name)}</span>
+        </div>
+        <div className="min-w-0">
+          <p className={`${cinzel.className} truncate text-sm font-semibold tracking-[0.04em]`} style={{ color: palette.heading }}>
+            {msg.name || "A loved one"}
+          </p>
+          <p className={`${ct.label} opacity-80`} style={{ color: palette.label }}>
+            {relativeTime(msg.timestamp)}
+          </p>
+        </div>
+      </div>
+    </article>
+  )
+}
 
-      <style jsx>{`
-        @keyframes fadeInUp {
-          from {
-            opacity: 0;
-            transform: translateY(20px);
-          }
-          to {
-            opacity: 1;
-            transform: translateY(0);
-          }
+export default function MessageWallDisplay({ messages, loading }: MessageWallDisplayProps) {
+  const monogram = useSiteConfig().couple.monogram
+  const [index, setIndex] = useState(0)
+  const [dragX, setDragX] = useState(0)
+  const [dragging, setDragging] = useState(false)
+  /** Card flying off after "next"; starts from wherever it was dropped */
+  const [leaving, setLeaving] = useState<{ key: number; fromX: number; id: number; dir: "left" | "right" } | null>(null)
+  /** (kept for older animation code paths; notes only move forward now) */
+  const [entering, setEntering] = useState<number | null>(null)
+  const [paused, setPaused] = useState(false)
+  const [inView, setInView] = useState(false)
+  const startX = useRef<number | null>(null)
+  const dragXRef = useRef(0)
+  const rootRef = useRef<HTMLDivElement>(null)
+  const count = messages.length
+
+  // New list (e.g. after sending a note) → jump back to the latest
+  useEffect(() => setIndex(0), [messages])
+
+  /** Always forward to the next note; the front card flies off the way it was flung (or the arrow pressed). */
+  const go = useCallback(
+    (flyTo: "left" | "right" = "left", fromX = 0) => {
+      if (count < 2) return
+      setLeaving({ key: index, fromX, id: Date.now(), dir: flyTo })
+      setEntering(null)
+      setIndex((i) => (i + 1) % count)
+    },
+    [count, index],
+  )
+
+  // Animations are one-shot: clear them so a later re-render can't replay them
+  useEffect(() => {
+    if (!leaving) return
+    const t = setTimeout(() => setLeaving(null), 500)
+    return () => clearTimeout(t)
+  }, [leaving])
+  useEffect(() => {
+    if (entering === null) return
+    const t = setTimeout(() => setEntering(null), 500)
+    return () => clearTimeout(t)
+  }, [entering])
+
+  // Only auto-advance while visible on screen
+  useEffect(() => {
+    const el = rootRef.current
+    if (!el) return
+    const io = new IntersectionObserver(([entry]) => setInView(entry.isIntersecting), { threshold: 0.4 })
+    io.observe(el)
+    return () => io.disconnect()
+  }, [count])
+
+  useEffect(() => {
+    if (count < 2 || paused || dragging || !inView) return
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return
+    const t = setTimeout(() => go("left"), AUTOPLAY_MS)
+    return () => clearTimeout(t)
+  }, [count, paused, dragging, inView, index, go])
+
+  const onPointerDown = (e: ReactPointerEvent<HTMLDivElement>) => {
+    if (count < 2 || e.button !== 0) return
+    if (e.pointerType === "mouse") e.preventDefault() // no text selection / native drag ghost
+    startX.current = e.clientX
+    dragXRef.current = 0
+    e.currentTarget.setPointerCapture(e.pointerId)
+  }
+  const onPointerMove = (e: ReactPointerEvent<HTMLDivElement>) => {
+    if (startX.current === null) return
+    const dx = e.clientX - startX.current
+    if (!dragging && Math.abs(dx) < 6) return // a tap isn't a drag
+    if (!dragging) setDragging(true)
+    dragXRef.current = dx
+    setDragX(dx)
+  }
+  const endDrag = () => {
+    if (startX.current === null) return
+    startX.current = null
+    const dx = dragXRef.current
+    dragXRef.current = 0
+    setDragging(false)
+    setDragX(0)
+    if (dx <= -SWIPE_THRESHOLD) go("left", dx)
+    else if (dx >= SWIPE_THRESHOLD) go("right", dx)
+  }
+
+  if (loading && count === 0) {
+    return (
+      <div className="mx-auto h-[340px] w-full max-w-md animate-pulse rounded-2xl sm:h-[360px]" style={{ background: "color-mix(in srgb, white 35%, transparent)" }} />
+    )
+  }
+
+  if (count === 0) {
+    return (
+      <div className="mx-auto w-full max-w-md rounded-2xl border border-dashed border-white/50 px-6 py-12 text-center">
+        <p className={`${cinzel.className} text-sm font-semibold uppercase tracking-[0.16em] text-white`}>No notes yet</p>
+        <p className={`font-goudy-italic mt-2 ${ct.body} text-white/85`}>Be the first to leave a note for the happy couple.</p>
+      </div>
+    )
+  }
+
+  const stack = Array.from({ length: Math.min(STACK_DEPTH + 1, count) }, (_, depth) => ({
+    depth,
+    key: (index + depth) % count,
+  }))
+
+  return (
+    <div
+      ref={rootRef}
+      className="mx-auto w-full max-w-md select-none [overscroll-behavior-x:contain]"
+      onMouseEnter={() => setPaused(true)}
+      onMouseLeave={() => setPaused(false)}
+      onKeyDown={(e) => {
+        if (e.key === "ArrowRight") go("right")
+        if (e.key === "ArrowLeft") go("left")
+      }}
+      tabIndex={0}
+      role="region"
+      aria-roledescription="carousel"
+      aria-label="Love notes from guests"
+    >
+      <style>{`
+        @keyframes note-fly-left {
+          from { transform: translateX(var(--from-x, 0px)) rotate(var(--from-rot, 0deg)) }
+          to { transform: translateX(-140%) rotate(-16deg); opacity: 0 }
         }
+        @keyframes note-fly-right {
+          from { transform: translateX(var(--from-x, 0px)) rotate(var(--from-rot, 0deg)) }
+          to { transform: translateX(140%) rotate(16deg); opacity: 0 }
+        }
+        @keyframes note-enter { from { transform: translateX(-40%) rotate(-6deg); opacity: 0 } }
+        @media (prefers-reduced-motion: reduce) { .note-card { transition: none !important; animation: none !important } }
       `}</style>
+
+      {/* Deck — every card sits in the same grid cell, so the deck takes the front card's height */}
+      <div className="relative grid h-[340px] pb-5 pt-1 sm:h-[360px]" aria-live="polite">
+        {[...stack].reverse().map(({ depth, key }) => {
+          const front = depth === 0
+          const transform = front
+            ? `translateX(${dragX}px) rotate(${dragX / 18}deg) scale(${dragging ? 1.02 : 1})`
+            : `translateY(${depth * 14}px) scale(${1 - depth * 0.05}) rotate(${depth % 2 ? 2.5 : -2.5}deg)`
+          return (
+            <div
+              key={key}
+              className={`note-card h-full min-h-0 [grid-area:1/1] ${front ? (dragging ? "cursor-grabbing" : "cursor-grab") + " touch-pan-y" : "pointer-events-none"}`}
+              style={{
+                transform,
+                opacity: front ? 1 - Math.min(Math.abs(dragX) / 500, 0.3) : 1 - depth * 0.22,
+                zIndex: 10 - depth,
+                transition: dragging && front ? "none" : "transform .5s cubic-bezier(.22,1,.36,1), opacity .5s",
+                animation: front && key === entering ? "note-enter .45s cubic-bezier(.22,1,.36,1)" : undefined,
+              }}
+              onPointerDown={front ? onPointerDown : undefined}
+              onPointerMove={front ? onPointerMove : undefined}
+              onPointerUp={front ? endDrag : undefined}
+              onPointerCancel={front ? endDrag : undefined}
+              aria-hidden={!front}
+            >
+              <NoteCard msg={messages[key]} isLatest={key === 0} monogram={monogram} />
+            </div>
+          )
+        })}
+
+        {leaving && !stack.some((c) => c.key === leaving.key) && (
+          <div
+            key={`leaving-${leaving.id}`}
+            className="note-card pointer-events-none h-full min-h-0 [grid-area:1/1]"
+            style={{
+              zIndex: 20,
+              ["--from-x" as string]: `${leaving.fromX}px`,
+              ["--from-rot" as string]: `${leaving.fromX / 18}deg`,
+              animation: `note-fly-${leaving.dir} .45s cubic-bezier(.4,0,.8,.4) forwards`,
+            }}
+            aria-hidden
+          >
+            <NoteCard msg={messages[leaving.key]} isLatest={leaving.key === 0} monogram={monogram} />
+          </div>
+        )}
+      </div>
+
+      {count > 1 && (
+        <div className="mt-2 flex items-center justify-between gap-3">
+          <button
+            type="button"
+            onClick={() => go("left")}
+            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-white/50 bg-white/15 text-white backdrop-blur-sm transition hover:bg-white/30"
+            aria-label="Next note"
+          >
+            <ChevronLeft className="h-5 w-5" />
+          </button>
+
+          <div className="flex min-w-0 flex-1 flex-col items-center gap-1.5">
+            <span className={`${cinzel.className} text-xs font-semibold tracking-[0.2em] text-white`}>
+              {String(index + 1).padStart(2, "0")} <span className="text-white/60">/ {String(count).padStart(2, "0")}</span>
+            </span>
+            <div className="h-0.5 w-full max-w-[10rem] overflow-hidden rounded-full bg-white/25">
+              <div className="h-full rounded-full bg-white transition-[width] duration-500" style={{ width: `${((index + 1) / count) * 100}%` }} />
+            </div>
+            <span className={`${ct.label} flex items-center gap-1 text-white/70`}>
+              <Hand className="h-3 w-3" /> Swipe either way for the next note
+            </span>
+          </div>
+
+          <button
+            type="button"
+            onClick={() => go("right")}
+            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-white/50 bg-white/15 text-white backdrop-blur-sm transition hover:bg-white/30"
+            aria-label="Next note"
+          >
+            <ChevronRight className="h-5 w-5" />
+          </button>
+        </div>
+      )}
     </div>
   )
 }

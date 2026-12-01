@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation"
 import type { Metadata } from "next"
 import { ProposalPage } from "@/components/proposal-page"
-import { getProposalRoleById } from "@/lib/proposal-roles"
+import { getLiveProposalRoleById } from "@/lib/proposal-roles-store"
 import { buildProposalMetadata } from "@/lib/proposal-metadata"
 
 interface PageProps {
@@ -10,7 +10,7 @@ interface PageProps {
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { roleId } = await params
-  const role = getProposalRoleById(roleId)
+  const role = await getLiveProposalRoleById(roleId)
 
   if (!role) {
     return {}
@@ -24,7 +24,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 
 export default async function WillYouBeProposalPage({ params }: PageProps) {
   const { roleId } = await params
-  const role = getProposalRoleById(roleId)
+  const role = await getLiveProposalRoleById(roleId)
 
   if (!role) {
     notFound()

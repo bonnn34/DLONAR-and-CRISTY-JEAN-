@@ -1,9 +1,6 @@
-import { siteConfig } from "@/content/site"
+import { scriptFetch } from "@/lib/backend"
 import { type NextRequest, NextResponse } from "next/server"
 
-// ⚠️ IMPORTANT: Replace this with your NEW Google Apps Script deployment URL
-// This should be the URL from deploying google-apps-script/guest-management.js
-const GOOGLE_SCRIPT_URL = siteConfig.googleAPI.guestList
 
 // New Guest interface matching the improved system
 export interface Guest {
@@ -35,7 +32,7 @@ export interface LegacyGuest {
 // GET: Fetch all guests from Google Sheets
 export async function GET() {
   try {
-    const response = await fetch(GOOGLE_SCRIPT_URL, {
+    const response = await scriptFetch("guests", {
       method: 'GET',
       headers: {
         'Content-Type': 'application/json',
@@ -81,10 +78,33 @@ export async function GET() {
   }
 }
 
+/**
+ * Google Sheets returns some cells as numbers (e.g. phone 09XX… → 9288988692), and the
+ * Apps Script calls .trim() on these fields. Coerce text fields to strings so it never throws.
+ */
+const TEXT_FIELDS = ['name', 'role', 'email', 'contact', 'message', 'tableNumber', 'addedBy', 'status'] as const
+function normalizeTextFields<T extends Record<string, any>>(data: T): T {
+  const out: Record<string, any> = { ...data }
+  for (const key of TEXT_FIELDS) {
+    if (out[key] !== undefined && out[key] !== null && typeof out[key] !== 'string') {
+      out[key] = String(out[key])
+    } else if (out[key] === null) {
+      out[key] = ''
+    }
+  }
+  if (Array.isArray(out.companions)) {
+    out.companions = out.companions.map((c: any) => ({
+      name: c?.name == null ? '' : String(c.name),
+      relationship: c?.relationship == null ? '' : String(c.relationship),
+    }))
+  }
+  return out as T
+}
+
 // POST: Add a new guest
 export async function POST(request: NextRequest) {
   try {
-    const body = await request.json()
+    const body = normalizeTextFields(await request.json())
 
     // Validation - Only Full Name and Attendance/RSVP Status are required
     if (!body.name || typeof body.name !== 'string' || body.name.trim() === '') {
@@ -125,7 +145,7 @@ export async function POST(request: NextRequest) {
       addedBy: body.addedBy?.trim() || '',
     }
 
-    const response = await fetch(GOOGLE_SCRIPT_URL, {
+    const response = await scriptFetch("guests", {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -159,20 +179,20 @@ export async function PUT(request: NextRequest) {
     const body = await request.json()
 
     // Validation
-    if (!body.id || typeof body.id !== 'string') {
+    if (body.id === undefined || body.id === null || String(body.id).trim() === '') {
       return NextResponse.json(
         { error: 'Guest ID is required' },
         { status: 400 }
       )
     }
 
-    const updateData = {
+    const updateData = normalizeTextFields({
+      ...body,
       action: 'update',
-      id: body.id,
-      ...body
-    }
+      id: String(body.id),
+    })
 
-    const response = await fetch(GOOGLE_SCRIPT_URL, {
+    const response = await scriptFetch("guests", {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -218,7 +238,7 @@ export async function DELETE(request: NextRequest) {
       id: body.id,
     }
 
-    const response = await fetch(GOOGLE_SCRIPT_URL, {
+    const response = await scriptFetch("guests", {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',

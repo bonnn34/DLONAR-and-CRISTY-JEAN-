@@ -1,27 +1,8 @@
-"use client"
-
-import { useEffect } from "react"
-
 export default function DashboardLayout({
   children,
 }: {
   children: React.ReactNode
 }) {
-  useEffect(() => {
-    // Hide the navbar on dashboard
-    const navbar = document.querySelector('nav')
-    if (navbar) {
-      navbar.style.display = 'none'
-    }
-    
-    return () => {
-      // Restore navbar when leaving dashboard
-      if (navbar) {
-        navbar.style.display = ''
-      }
-    }
-  }, [])
-
-  return <>{children}</>
+  // The public site navbar only renders on the home page, so nothing needs hiding here.
+  return <div className="dashboard-root">{children}</div>
 }
-

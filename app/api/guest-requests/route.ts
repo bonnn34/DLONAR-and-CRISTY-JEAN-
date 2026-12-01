@@ -1,8 +1,6 @@
-import { siteConfig } from "@/content/site"
+import { scriptFetch } from "@/lib/backend"
 import { type NextRequest, NextResponse } from "next/server"
 
-// You'll need to replace this with your GuestWish Google Apps Script URL
-const GUEST_WISH_SCRIPT_URL = siteConfig.googleAPI.guestRequest
 
 // Guest Request interface for WishGuest sheet
 export interface GuestRequest {
@@ -17,9 +15,8 @@ export interface GuestRequest {
 // GET: Fetch all guest requests
 export async function GET() {
   try {
-    console.log('Fetching guest requests from:', GUEST_WISH_SCRIPT_URL)
     
-    const response = await fetch(GUEST_WISH_SCRIPT_URL, {
+    const response = await scriptFetch("guestRequests", {
       method: 'GET',
       headers: {
         'Content-Type': 'application/json',
@@ -100,7 +97,7 @@ export async function POST(request: NextRequest) {
       Message: Message?.trim() || '',
     }
 
-    const response = await fetch(GUEST_WISH_SCRIPT_URL, {
+    const response = await scriptFetch("guestRequests", {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -147,7 +144,7 @@ export async function PUT(request: NextRequest) {
       Message: Message?.trim() || '',
     }
 
-    const response = await fetch(GUEST_WISH_SCRIPT_URL, {
+    const response = await scriptFetch("guestRequests", {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -189,7 +186,7 @@ export async function DELETE(request: NextRequest) {
       Name: Name.trim(),
     }
 
-    const response = await fetch(GUEST_WISH_SCRIPT_URL, {
+    const response = await scriptFetch("guestRequests", {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',

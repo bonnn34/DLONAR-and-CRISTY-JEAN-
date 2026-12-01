@@ -1,10 +1,13 @@
 "use client"
 
-import { useState, useEffect } from "react"
+import { useState, useEffect, useRef } from "react"
+import { AnimatePresence, motion } from "motion/react"
+import { nameCase } from "@/lib/name-case"
 import { RefreshCw } from "lucide-react"
 import localFont from "next/font/local"
 import { Cinzel } from "next/font/google"
 import { useSiteConfig } from "@/hooks/use-site-config"
+import { useCornerDecorations } from "@/hooks/use-corner-decorations"
 import { layeredSectionTitleSize, sectionType } from "@/lib/section-typography"
 
 const cinzel = Cinzel({
@@ -14,6 +17,10 @@ const cinzel = Cinzel({
 
 const theSeasons = localFont({
   src: "../../Font/Fontspring-DEMO-theseasons-reg.otf",
+  // Demo font: only use it for letters — punctuation/digits render as a demo glyph, so let them fall back
+  declarations: [{ prop: "unicode-range", value: "U+0020, U+0041-005A, U+0061-007A" }],
+  fallback: ["Georgia", "Times New Roman", "serif"],
+  adjustFontFallback: "Times New Roman",
   display: "swap",
   variable: "--font-the-seasons",
 })
@@ -173,37 +180,31 @@ interface Guest {
 }
 
 const CARDS_PER_VIEW = 4
+const ROTATE_MS = 6000
+const EASE = [0.22, 1, 0.36, 1] as const
 
 export function BookOfGuests() {
   const siteConfig = useSiteConfig()
+  const corners = useCornerDecorations()
   const groomName = siteConfig.couple.groomNickname || siteConfig.couple.groom
   const brideName = siteConfig.couple.brideNickname || siteConfig.couple.bride
 
   const [totalGuests, setTotalGuests] = useState(0)
+  const totalGuestsRef = useRef(0)
   const [rsvpCount, setRsvpCount] = useState(0)
   const [confirmedGuests, setConfirmedGuests] = useState<Guest[]>([])
   const [isRefreshing, setIsRefreshing] = useState(false)
   const [lastUpdate, setLastUpdate] = useState<Date>(new Date())
-  const [previousTotal, setPreviousTotal] = useState(0)
   const [showIncrease, setShowIncrease] = useState(false)
   const [currentIndex, setCurrentIndex] = useState(0)
-  const [isTransitioning, setIsTransitioning] = useState(false)
-  const [justEntered, setJustEntered] = useState(false)
 
   // Helper function to get initials from name
   const getInitials = (name: string): string => {
-    const words = name.trim().split(' ')
+    const words = name.trim().split(/\s+/)
     if (words.length >= 2) {
       return (words[0][0] + words[words.length - 1][0]).toUpperCase()
     }
     return name.substring(0, 2).toUpperCase()
-  }
-
-  // Helper function to format date
-  const formatDate = (dateString?: string): string => {
-    if (!dateString) return 'Recently'
-    const date = new Date(dateString)
-    return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
   }
 
   const formatLastUpdate = (date: Date): string =>
@@ -245,12 +246,13 @@ export function BookOfGuests() {
       }, 0)
       
       // Show increase animation if count went up
-      if (totalGuestCount > totalGuests && totalGuests > 0) {
-        setPreviousTotal(totalGuests)
+      const prevTotal = totalGuestsRef.current
+      if (totalGuestCount > prevTotal && prevTotal > 0) {
         setShowIncrease(true)
         setTimeout(() => setShowIncrease(false), 2000)
       }
-      
+
+      totalGuestsRef.current = totalGuestCount
       setTotalGuests(totalGuestCount)
       setRsvpCount(attendingGuests.length)
       setConfirmedGuests(sortedGuests)
@@ -281,7 +283,7 @@ export function BookOfGuests() {
 
     // Set up automatic polling every 30 seconds for real-time updates
     const pollInterval = setInterval(() => {
-      fetchGuests()
+      if (!document.hidden) fetchGuests()
     }, 30000) // 30 seconds
 
     // Set up event listener for RSVP updates
@@ -298,23 +300,18 @@ export function BookOfGuests() {
       clearInterval(pollInterval)
       window.removeEventListener("rsvpUpdated", handleRsvpUpdate)
     }
-  }, [totalGuests])
+  }, [])
 
-  // Auto-rotate carousel every 5 seconds when more than 4 guests
+  // Show the next set of guests every few seconds (crossfade, see below)
   useEffect(() => {
     if (confirmedGuests.length <= CARDS_PER_VIEW) return
     const interval = setInterval(() => {
-      setIsTransitioning(true)
-      setTimeout(() => {
-        setCurrentIndex((prev) => {
-          const next = prev + CARDS_PER_VIEW
-          return next >= confirmedGuests.length ? 0 : next
-        })
-        setIsTransitioning(false)
-        setJustEntered(true)
-        setTimeout(() => setJustEntered(false), 1100)
-      }, 600)
-    }, 5000)
+      if (document.hidden) return
+      setCurrentIndex((prev) => {
+        const next = prev + CARDS_PER_VIEW
+        return next >= confirmedGuests.length ? 0 : next
+      })
+    }, ROTATE_MS)
     return () => clearInterval(interval)
   }, [confirmedGuests.length])
 
@@ -327,35 +324,43 @@ export function BookOfGuests() {
       {/* Corner decorations */}
       <div className="pointer-events-none absolute left-0 top-0 z-10">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src="/decoration/deco/left-top-corner.png"
+        {corners.topLeft && <img
+            loading="lazy"
+            decoding="async"
+          src={corners.topLeft}
           alt=""
           className={CORNER_DECO_CLASS}
-        />
+        />}
       </div>
       <div className="pointer-events-none absolute right-0 top-0 z-10">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src="/decoration/deco/right-top-corner.png"
+        {corners.topRight && <img
+            loading="lazy"
+            decoding="async"
+          src={corners.topRight}
           alt=""
           className={CORNER_DECO_CLASS}
-        />
+        />}
       </div>
       <div className="pointer-events-none absolute bottom-0 left-0 z-10">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src="/decoration/deco/left-bottom-corner.png"
+        {corners.bottomLeft && <img
+            loading="lazy"
+            decoding="async"
+          src={corners.bottomLeft}
           alt=""
           className={CORNER_DECO_CLASS}
-        />
+        />}
       </div>
       <div className="pointer-events-none absolute bottom-0 right-0 z-10">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src="/decoration/deco/right-bottom-corner.png"
+        {corners.bottomRight && <img
+            loading="lazy"
+            decoding="async"
+          src={corners.bottomRight}
           alt=""
           className={CORNER_DECO_CLASS}
-        />
+        />}
       </div>
 
       {/* Section Header */}
@@ -387,7 +392,7 @@ export function BookOfGuests() {
               aria-hidden
             />
             <div
-              className="relative z-20 overflow-hidden rounded-xl border backdrop-blur-xl transition-all duration-300 sm:rounded-2xl sm:backdrop-blur-2xl"
+              className="relative z-20 overflow-hidden rounded-xl border backdrop-blur-xl transition-all duration-300 sm:rounded-2xl"
               style={cardStyle}
             >
               <div className="pointer-events-none absolute inset-0 bg-gradient-to-br from-white/40 via-white/10 to-transparent" aria-hidden />
@@ -480,194 +485,111 @@ export function BookOfGuests() {
                 A glimpse of the wonderful guests celebrating with us
               </p>
             </div>
-            <div
-              className="relative overflow-hidden"
-              style={{
-                perspective: "1200px",
-                perspectiveOrigin: "center 85%",
-                transformStyle: "preserve-3d",
-              }}
-            >
-              <div
-                className={`space-y-2 sm:space-y-3 md:space-y-4 ${isTransitioning ? "animate-guest-roll-out" : ""}`}
-                style={{ transformStyle: "preserve-3d" }}
-              >
-                {getVisibleGuests().map((guest, index) => (
-                  <div
-                    key={`${guest.id}-${currentIndex}-${index}`}
-                    className={`relative z-20 group rounded-xl sm:rounded-2xl p-3.5 sm:p-4 md:p-5 transition-all duration-300 border backdrop-blur-xl overflow-hidden hover:shadow-xl ${justEntered ? "animate-guest-roll-in" : ""}`}
-                    style={{
-                      ...cardStyle,
-                      ...(justEntered
-                        ? {
-                            animationDelay: `${index * 120}ms`,
-                            backfaceVisibility: "hidden",
-                          }
-                        : {}),
-                    }}
-                  >
-                  <div className="pointer-events-none absolute inset-0 bg-gradient-to-br from-white/30 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" aria-hidden />
-                  <div
-                    className="pointer-events-none absolute inset-0 rounded-xl sm:rounded-2xl ring-1 ring-inset ring-white/20 group-hover:ring-white/40 transition-all duration-300"
-                    aria-hidden
-                  />
-                  <div className="relative z-[1] flex items-start gap-3 sm:gap-4">
-                    <div className="relative flex-shrink-0">
-                      <div
-                        className="w-11 h-11 sm:w-12 sm:h-12 md:w-14 md:h-14 rounded-full flex items-center justify-center shadow-md ring-2 ring-white/80"
-                        style={{
-                          background:
-                            "linear-gradient(145deg, var(--color-welcome-green) 0%, var(--color-welcome-navy) 100%)",
-                        }}
-                      >
-                        <span className={`${cinzel.className} text-white font-semibold ${sectionType.text}`}>
-                          {getInitials(guest.name)}
-                        </span>
-                      </div>
-                    </div>
-
-                    <div className="flex-1 min-w-0 pt-0.5">
-                      <div className="flex items-start justify-between gap-2 mb-2 sm:mb-2.5">
-                        <div className="min-w-0">
-                          <h3
-                            className={`font-goudy-italic ${ct.guestName} truncate font-semibold leading-tight`}
-                            style={{ color: palette.heading }}
-                            title={guest.name}
-                          >
-                            {guest.name}
-                          </h3>
-                          {guest.role && (
-                            <p
-                              className={`${cinzel.className} ${ct.meta} font-medium uppercase tracking-wide mt-0.5`}
-                              style={{ color: palette.label }}
-                            >
-                              {guest.role}
-                            </p>
-                          )}
+            {/* Compact cards; each new set crossfades in one after another */}
+            <div className="relative min-h-[8rem]">
+              <AnimatePresence mode="popLayout" initial={false}>
+                <motion.div
+                  key={currentIndex}
+                  className="grid grid-cols-1 gap-2 sm:grid-cols-2 sm:gap-3"
+                  initial="hidden"
+                  animate="shown"
+                  exit="gone"
+                  variants={{
+                    hidden: {},
+                    shown: { transition: { staggerChildren: 0.09 } },
+                    gone: { transition: { staggerChildren: 0.04 } },
+                  }}
+                >
+                  {getVisibleGuests().map((guest, index) => (
+                    <motion.div
+                      key={`${guest.id}-${index}`}
+                      className="relative overflow-hidden rounded-xl border px-3 py-2.5 backdrop-blur-xl sm:px-3.5 sm:py-3"
+                      style={cardStyle}
+                      variants={{
+                        hidden: { opacity: 0, y: 14, filter: "blur(4px)" },
+                        shown: { opacity: 1, y: 0, filter: "blur(0px)", transition: { duration: 0.6, ease: EASE } },
+                        gone: { opacity: 0, y: -10, filter: "blur(3px)", transition: { duration: 0.35, ease: [0.4, 0, 1, 1] } },
+                      }}
+                    >
+                      <div className="flex items-center gap-2.5 sm:gap-3">
+                        <div
+                          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full ring-2 ring-white/80 sm:h-10 sm:w-10"
+                          style={{ background: "var(--color-motif-deep)" }}
+                        >
+                          <span className={`${cinzel.className} text-[0.7rem] font-semibold text-white sm:text-xs`}>{getInitials(guest.name)}</span>
                         </div>
-                        {guest.isVip && (
-                          <span
-                            className={`${cinzel.className} shrink-0 ${ct.meta} px-2 py-0.5 rounded-full font-semibold uppercase tracking-[0.12em] text-white border border-white/80`}
-                            style={{ backgroundColor: "var(--color-welcome-green)" }}
-                          >
-                            VIP
-                          </span>
-                        )}
-                      </div>
 
-                      <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 mb-2 sm:mb-3">
-                        <span
-                          className={`${cinzel.className} ${ct.meta} px-2.5 py-1 rounded-full border font-semibold uppercase tracking-[0.1em]`}
-                          style={chipPrimaryStyle}
-                        >
-                          {guest.allowedGuests} {guest.allowedGuests === 1 ? "Guest" : "Guests"}
-                        </span>
-                        <span
-                          className={`${cinzel.className} ${ct.meta} px-2.5 py-1 rounded-full border font-semibold uppercase tracking-[0.1em]`}
-                          style={chipSecondaryStyle}
-                        >
-                          {guest.tableNumber && guest.tableNumber.trim() !== "" ? (
-                            <> {guest.tableNumber}</>
-                          ) : (
-                            <span className="opacity-65">No Table Yet</span>
-                          )}
-                        </span>
+                        <div className="min-w-0 flex-1">
+                          <div className="flex items-center gap-1.5">
+                            <h3
+                              className={`font-goudy-italic truncate text-[0.95rem] font-semibold leading-tight sm:text-base`}
+                              style={{ color: palette.heading }}
+                              title={nameCase(guest.name)}
+                            >
+                              {nameCase(guest.name)}
+                            </h3>
+                            {guest.isVip && (
+                              <span
+                                className={`${cinzel.className} shrink-0 rounded-full px-1.5 py-px text-[0.55rem] font-bold uppercase tracking-[0.12em] text-white`}
+                                style={{ backgroundColor: "var(--color-welcome-green)" }}
+                              >
+                                VIP
+                              </span>
+                            )}
+                          </div>
+                          <div className="mt-1 flex flex-wrap items-center gap-1">
+                            {guest.role && (
+                              <span className={`${cinzel.className} mr-0.5 text-[0.6rem] font-medium uppercase tracking-wide`} style={{ color: palette.label }}>
+                                {guest.role}
+                              </span>
+                            )}
+                            <span
+                              className={`${cinzel.className} rounded-full border px-1.5 py-px text-[0.58rem] font-semibold uppercase tracking-[0.08em]`}
+                              style={chipPrimaryStyle}
+                            >
+                              {guest.allowedGuests} {guest.allowedGuests === 1 ? "Guest" : "Guests"}
+                            </span>
+                            {guest.tableNumber && guest.tableNumber.trim() !== "" && (
+                              <span
+                                className={`${cinzel.className} rounded-full border px-1.5 py-px text-[0.58rem] font-semibold uppercase tracking-[0.08em]`}
+                                style={chipSecondaryStyle}
+                              >
+                                {guest.tableNumber}
+                              </span>
+                            )}
+                          </div>
+                        </div>
                       </div>
 
                       {guest.companions && guest.companions.length > 0 && (
-                        <div
-                          className="pt-2.5 sm:pt-3 border-t"
-                          style={{
-                            borderColor: "color-mix(in srgb, var(--color-motif-deep) 14%, transparent)",
-                          }}
-                        >
-                          <span
-                            className={`${cinzel.className} ${ct.meta} font-semibold uppercase tracking-[0.14em] mb-2 block`}
-                            style={{ color: palette.label }}
-                          >
-                            With Them
-                          </span>
-                          <div className="flex flex-wrap gap-1.5 sm:gap-2">
-                            {guest.companions.map((companion, idx) => (
-                              <div
-                                key={idx}
-                                className="inline-flex items-center gap-1.5 px-2 sm:px-2.5 py-0.5 sm:py-1 rounded-lg border transition-colors"
-                                style={{
-                                  borderColor: "color-mix(in srgb, var(--color-motif-deep) 14%, transparent)",
-                                  backgroundColor: "var(--color-welcome-bg-soft)",
-                                }}
-                              >
-                                <span className={`font-goudy-italic ${ct.meta} whitespace-nowrap font-medium`} style={{ color: palette.body }}>
-                                  {companion.name}
-                                </span>
-                                {companion.relationship && companion.relationship.trim() !== "" && (
-                                  <span
-                                    className={`${cinzel.className} rounded-full border px-1.5 py-0.5 ${sectionType.label} font-medium whitespace-nowrap sm:px-2`}
-                                    style={chipSecondaryStyle}
-                                  >
-                                    {companion.relationship}
-                                  </span>
-                                )}
-                              </div>
-                            ))}
-                          </div>
-                        </div>
+                        <p className="font-goudy-italic mt-1.5 line-clamp-1 pl-[2.875rem] text-[0.8rem] sm:pl-[3.25rem]" style={{ color: palette.body }}>
+                          with{" "}
+                          {guest.companions
+                            .map((c) => nameCase(c.name) + (c.relationship?.trim() ? ` (${c.relationship.trim()})` : ""))
+                            .join(", ")}
+                        </p>
                       )}
-
-                      <div
-                        className="pt-2.5 sm:pt-3 mt-2.5 border-t flex items-center justify-between gap-2"
-                        style={{
-                          borderColor: "color-mix(in srgb, var(--color-motif-deep) 12%, transparent)",
-                        }}
-                      >
-                        <span className={`font-goudy-italic ${ct.meta}`} style={{ color: palette.body, opacity: 0.85 }}>
-                          Confirmed {formatDate(guest.updatedAt)}
-                        </span>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              ))}
-              </div>
-
-              {/* Carousel indicators */}
-              {/* {confirmedGuests.length > CARDS_PER_VIEW && (
-                <div className="flex flex-col items-center gap-2 mt-5 sm:mt-7">
-                  <div className="flex items-center justify-center gap-2">
-                    {Array.from({ length: Math.ceil(confirmedGuests.length / CARDS_PER_VIEW) }).map((_, idx) => {
-                      const pageIndex = Math.floor(currentIndex / CARDS_PER_VIEW)
-                      const isActive = pageIndex === idx
-                      return (
-                        <button
-                          key={idx}
-                          type="button"
-                          onClick={() => {
-                            setIsTransitioning(true)
-                            setTimeout(() => {
-                              setCurrentIndex(idx * CARDS_PER_VIEW)
-                              setIsTransitioning(false)
-                              setJustEntered(true)
-                              setTimeout(() => setJustEntered(false), 1100)
-                            }, 600)
-                          }}
-                          className="h-2 rounded-full transition-all duration-300 hover:opacity-90"
-                          style={{
-                            width: isActive ? "1.75rem" : "0.5rem",
-                            backgroundColor: isActive
-                              ? palette.accent
-                              : "color-mix(in srgb, var(--color-motif-deep) 35%, transparent)",
-                          }}
-                          aria-label={`Go to page ${idx + 1}`}
-                        />
-                      )
-                    })}
-                  </div>
-                  <p className={`${cinzel.className} ${ct.meta} uppercase tracking-[0.14em] opacity-70`} style={{ color: palette.body }}>
-                    Page {Math.floor(currentIndex / CARDS_PER_VIEW) + 1} of {Math.ceil(confirmedGuests.length / CARDS_PER_VIEW)}
-                  </p>
-                </div>
-              )} */}
+                    </motion.div>
+                  ))}
+                </motion.div>
+              </AnimatePresence>
             </div>
+
+            {confirmedGuests.length > CARDS_PER_VIEW && (
+              <div className="mt-4 flex justify-center gap-1.5" aria-hidden>
+                {Array.from({ length: Math.ceil(confirmedGuests.length / CARDS_PER_VIEW) }).map((_, i) => (
+                  <span
+                    key={i}
+                    className="h-1 rounded-full transition-all duration-500"
+                    style={{
+                      width: Math.floor(currentIndex / CARDS_PER_VIEW) === i ? "1.25rem" : "0.35rem",
+                      backgroundColor:
+                        Math.floor(currentIndex / CARDS_PER_VIEW) === i ? palette.accent : "color-mix(in srgb, var(--color-motif-deep) 30%, transparent)",
+                    }}
+                  />
+                ))}
+              </div>
+            )}
           </div>
         )}
 

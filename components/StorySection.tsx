@@ -1,19 +1,27 @@
 "use client"
 
-import React, { useEffect, useRef, useState } from "react"
+import React, { useRef } from "react"
+import { motion, useReducedMotion, useScroll, useSpring, useTransform } from "motion/react"
 import localFont from "next/font/local"
 import { sectionType, storyChapterTitleSize } from "@/lib/section-typography"
 import Image from "next/image"
 import { TornPaperEdge } from "./TornPaperEdge"
+import { isDarkColor } from "@/lib/love-story-content"
 
 const theSeasons = localFont({
   src: "../Font/Fontspring-DEMO-theseasons-reg.otf",
+  // Demo font: only use it for letters — punctuation/digits render as a demo glyph, so let them fall back
+  declarations: [{ prop: "unicode-range", value: "U+0020, U+0041-005A, U+0061-007A" }],
+  fallback: ["Georgia", "Times New Roman", "serif"],
+  adjustFontFallback: "Times New Roman",
   display: "swap",
   variable: "--font-the-seasons",
 })
 
 const lightBg = "var(--color-welcome-bg)"
 const darkBg = "var(--color-welcome-green)"
+const isDarkTheme = (theme: "dark" | "light") => theme === "dark"
+
 interface StorySectionProps {
   imageSrc: string
   title?: string
@@ -22,6 +30,10 @@ interface StorySectionProps {
   theme: "dark" | "light"
   isFirst?: boolean
   isLast?: boolean
+  /** Custom background instead of the light/dark theme */
+  background?: { kind: "color"; color: string } | { kind: "image"; image: string; overlay: number }
+  /** Text colour override ("" = automatic contrast) */
+  textColor?: string
 }
 
 export const StorySection: React.FC<StorySectionProps> = ({
@@ -32,24 +44,42 @@ export const StorySection: React.FC<StorySectionProps> = ({
   theme,
   isFirst = false,
   isLast = false,
+  background,
+  textColor,
 }) => {
-  const isDark = theme === "dark"
+  // Background: chosen colour, photo (with darkening overlay), or the alternating light/dark theme
+  const bgColor = background?.kind === "color" ? background.color : isDarkTheme(theme) ? darkBg : lightBg
+  const isDark =
+    background?.kind === "color" ? isDarkColor(background.color) : background?.kind === "image" ? background.overlay >= 25 : theme === "dark"
+  // torn paper edges only on solid light/colour backgrounds
+  const edgeColor = background?.kind === "image" ? null : background?.kind === "color" ? background.color : theme === "light" ? lightBg : null
+  const bodyColor = textColor || (isDark ? "var(--color-welcome-bg)" : "var(--color-welcome-text)")
+  const titleColor = textColor || (isDark ? "var(--color-welcome-bg)" : "var(--color-welcome-navy)")
 
+  /*
+    Scroll reveal, tied to the scroll position (and smoothed with a spring):
+    as the chapter rises into view the photo glides in from its own side, straightening from a tilt,
+    and the title + text glide in from the other side a beat later. Scrolling back up reverses it.
+  */
   const sectionRef = useRef<HTMLDivElement>(null)
-  const [isVisible, setIsVisible] = useState(false)
-  useEffect(() => {
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) {
-          setIsVisible(true)
-          observer.unobserve(entry.target)
-        }
-      },
-      { threshold: 0.1 }
-    )
-    if (sectionRef.current) observer.observe(sectionRef.current)
-    return () => observer.disconnect()
-  }, [])
+  const reduceMotion = useReducedMotion()
+  const { scrollYProgress } = useScroll({ target: sectionRef, offset: ["start 95%", "center 55%"] })
+  const progress = useSpring(scrollYProgress, { stiffness: 110, damping: 26, mass: 0.6 })
+  const imageFromLeft = layout === "image-left"
+  const side = imageFromLeft ? -1 : 1
+  const finalTilt = imageFromLeft ? 1.5 : -1.5
+
+  const imgX = useTransform(progress, [0, 0.75], [`${side * 55}%`, "0%"])
+  const imgRotate = useTransform(progress, [0, 0.75], [side * 9, finalTilt])
+  const imgScale = useTransform(progress, [0, 0.75], [0.9, 1])
+  const imgOpacity = useTransform(progress, [0, 0.4], [0, 1])
+
+  const titleX = useTransform(progress, [0.15, 0.85], [`${-side * 30}%`, "0%"])
+  const titleOpacity = useTransform(progress, [0.15, 0.6], [0, 1])
+  const textX = useTransform(progress, [0.25, 1], [`${-side * 22}%`, "0%"])
+  const textOpacity = useTransform(progress, [0.25, 0.75], [0, 1])
+
+  const still = { x: 0, opacity: 1 }
 
   const imageFrameStyle = isDark
     ? {
@@ -70,28 +100,35 @@ export const StorySection: React.FC<StorySectionProps> = ({
   return (
     <div
       className={`${theSeasons.variable} relative`}
-      style={{ background: isDark ? darkBg : lightBg }}
+      style={{ background: bgColor }}
     >
-      {!isDark && (
+      {background?.kind === "image" && background.image && (
+        <>
+          <Image src={background.image} alt="" fill sizes="100vw" className="object-cover" quality={75} />
+          <div className="absolute inset-0" style={{ background: `rgba(0,0,0,${Math.min(0.8, Math.max(0, background.overlay / 100))})` }} />
+        </>
+      )}
+      {edgeColor && (
         <>
           {!isFirst && (
             <div className="pointer-events-none absolute left-0 top-0 z-20 -mt-[8px] w-full md:-mt-[20px]">
-              <TornPaperEdge flipped={true} color={lightBg} />
+              <TornPaperEdge flipped={true} color={edgeColor} />
             </div>
           )}
           <div className="pointer-events-none absolute bottom-0 left-0 z-20 -mb-[8px] w-full md:-mb-[20px]">
-            <TornPaperEdge flipped={false} color={lightBg} />
+            <TornPaperEdge flipped={false} color={edgeColor} />
           </div>
         </>
       )}
       <div
         ref={sectionRef}
-        className={`container relative z-10 mx-auto px-2 py-12 transition-all duration-1000 ease-out md:px-12 md:py-32 ${isVisible ? "translate-y-0 opacity-100" : "translate-y-16 opacity-0"} ${isFirst ? "pt-16 md:pt-36" : ""} ${isLast ? "pb-16 md:pb-36" : ""}`}
+        className={`container relative z-10 mx-auto px-2 py-12 md:px-12 md:py-32 ${isFirst ? "pt-16 md:pt-36" : ""} ${isLast ? "pb-16 md:pb-36" : ""}`}
       >
         <div className={`flex ${flexDirection} items-center justify-between gap-3 md:gap-16`}>
           <div className="flex w-[45%] shrink-0 justify-center md:w-5/12">
-            <div
-              className={`relative w-full transition-all delay-300 duration-1000 ease-out md:max-w-md ${rotation} ${isVisible ? "scale-100 opacity-100" : "scale-90 opacity-0"} `}
+            <motion.div
+              className={`relative w-full md:max-w-md ${reduceMotion ? rotation : ""}`}
+              style={reduceMotion ? undefined : { x: imgX, rotate: imgRotate, scale: imgScale, opacity: imgOpacity }}
             >
               <div className="w-full p-1.5 md:p-3" style={imageFrameStyle}>
                 <div className="group relative aspect-[3/4] w-full overflow-hidden">
@@ -109,30 +146,32 @@ export const StorySection: React.FC<StorySectionProps> = ({
                   )}
                 </div>
               </div>
-            </div>
+            </motion.div>
           </div>
 
           <div
             className="w-[55%] @container/story md:w-5/12"
-            style={{ color: isDark ? lightBg : "var(--color-welcome-text)" }}
+            style={{ color: bodyColor }}
           >
             {title && (
-              <h2
-                className={`${theSeasons.className} mb-3 uppercase leading-tight tracking-[0.08em] transition-all delay-500 duration-1000 sm:mb-4 sm:tracking-[0.1em] md:mb-6 md:tracking-[0.12em] ${isVisible ? "translate-y-0 opacity-100" : "translate-y-10 opacity-0"} `}
+              <motion.h2
+                className={`${theSeasons.className} mb-3 uppercase leading-tight tracking-[0.08em] sm:mb-4 sm:tracking-[0.1em] md:mb-6 md:tracking-[0.12em]`}
                 style={{
                   fontSize: storyChapterTitleSize,
-                  color: isDark ? lightBg : "var(--color-welcome-navy)",
+                  color: titleColor,
+                  ...(reduceMotion ? still : { x: titleX, opacity: titleOpacity }),
                 }}
               >
                 {title}
-              </h2>
+              </motion.h2>
             )}
 
-            <div
-              className={`font-goudy-italic space-y-3 transition-all delay-700 duration-1000 sm:space-y-4 md:space-y-6 lg:leading-[1.7] ${sectionType.textRelaxed} ${isVisible ? "translate-y-0 opacity-100" : "translate-y-10 opacity-0"} `}
+            <motion.div
+              className={`font-goudy-italic space-y-3 sm:space-y-4 md:space-y-6 lg:leading-[1.7] ${sectionType.textRelaxed}`}
+              style={reduceMotion ? still : { x: textX, opacity: textOpacity }}
             >
               {text}
-            </div>
+            </motion.div>
           </div>
         </div>
       </div>

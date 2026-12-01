@@ -3,14 +3,20 @@
 import { useState, useEffect, useRef } from "react"
 import { motion } from "motion/react"
 import { Play } from "lucide-react"
+import { loadYouTubeApi } from "@/lib/youtube-api"
 import { useAudio } from "@/contexts/audio-context"
 import { layeredSectionTitleSize, sectionType } from "@/lib/section-typography"
 import localFont from "next/font/local"
 import Image from "next/image"
 import React from "react"
+import { useCornerDecorations } from "@/hooks/use-corner-decorations"
 
 const theSeasons = localFont({
   src: "../../Font/Fontspring-DEMO-theseasons-reg.otf",
+  // Demo font: only use it for letters — punctuation/digits render as a demo glyph, so let them fall back
+  declarations: [{ prop: "unicode-range", value: "U+0020, U+0041-005A, U+0061-007A" }],
+  fallback: ["Georgia", "Times New Roman", "serif"],
+  adjustFontFallback: "Times New Roman",
   display: "swap",
   variable: "--font-the-seasons",
 })
@@ -39,13 +45,6 @@ const cardStyle = {
     "0 8px 28px color-mix(in srgb, var(--color-motif-deep) 7%, transparent), inset 0 1px 0 color-mix(in srgb, white 70%, transparent)",
 }
 
-// YouTube Player API types
-declare global {
-  interface Window {
-    YT: any
-    onYouTubeIframeAPIReady: () => void
-  }
-}
 
 function OrnamentalDivider() {
   return (
@@ -107,6 +106,7 @@ function CoupleVideoTitle() {
 }
 
 export function CoupleVideo() {
+  const corners = useCornerDecorations()
   const [hasClicked, setHasClicked] = useState(false)
   const playerRef = useRef<any>(null)
   const iframeRef = useRef<HTMLIFrameElement>(null)
@@ -115,12 +115,7 @@ export function CoupleVideo() {
   const videoId = "nhzVs-HhId4"
 
   useEffect(() => {
-    if (!window.YT) {
-      const tag = document.createElement("script")
-      tag.src = "https://www.youtube.com/iframe_api"
-      const firstScriptTag = document.getElementsByTagName("script")[0]
-      firstScriptTag.parentNode?.insertBefore(tag, firstScriptTag)
-    }
+    loadYouTubeApi()
   }, [])
 
   useEffect(() => {
@@ -145,15 +140,15 @@ export function CoupleVideo() {
       }
     }
 
+    let cancelled = false
     const timer = setTimeout(() => {
-      if (window.YT && window.YT.Player) {
-        initPlayer()
-      } else {
-        window.onYouTubeIframeAPIReady = initPlayer
-      }
+      loadYouTubeApi().then(() => {
+        if (!cancelled) initPlayer()
+      })
     }, 100)
 
     return () => {
+      cancelled = true
       clearTimeout(timer)
       if (playerRef.current && playerRef.current.destroy) {
         try {
@@ -213,19 +208,23 @@ export function CoupleVideo() {
       >
         <div className="pointer-events-none absolute left-0 top-0 z-10">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src="/decoration/deco/left-top-corner.png"
+          {corners.topLeft && <img
+            loading="lazy"
+            decoding="async"
+            src={corners.topLeft}
             alt=""
             className={CORNER_DECO_CLASS}
-          />
+          />}
         </div>
         <div className="pointer-events-none absolute right-0 top-0 z-10">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src="/decoration/deco/right-top-corner.png"
+          {corners.topRight && <img
+            loading="lazy"
+            decoding="async"
+            src={corners.topRight}
             alt=""
             className="block h-auto w-auto max-w-[220px] sm:max-w-[160px] md:max-w-[220px] lg:max-w-[260px]"
-          />
+          />}
         </div>
         <div className="pointer-events-none absolute bottom-0 left-0 z-10">
           {/* eslint-disable-next-line @next/next/no-img-element */}

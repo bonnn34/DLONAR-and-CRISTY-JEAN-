@@ -1,0 +1,22 @@
+{
+  "version": 2,
+  "installedAt": "2026-12-01T06:20:27.473Z",
+  "files": {
+    "/home/lance/new-invitation-2026/December/joy-and-vester/.claude/settings.json": {
+      "plugins": [
+        "ruflo-mods@ruflo",
+        "ruflo-swarm@ruflo",
+        "ruflo-console@ruflo",
+        "ruflo-protector@ruflo"
+      ],
+      "marketplace": true,
+      "env": true,
+      "claudeInstalled": [
+        "ruflo-mods@ruflo",
+        "ruflo-swarm@ruflo",
+        "ruflo-console@ruflo",
+        "ruflo-protector@ruflo"
+      ]
+    }
+  }
+}

@@ -5,6 +5,7 @@ import { motion } from "motion/react"
 import localFont from "next/font/local"
 import { Instagram, Twitter, Facebook, Music2 } from "lucide-react"
 import { useSiteConfig } from "@/hooks/use-site-config"
+import { useCornerDecorations } from "@/hooks/use-corner-decorations"
 import { sectionType } from "@/lib/section-typography"
 import { Cinzel } from "next/font/google"
 import Image from "next/image"
@@ -16,6 +17,10 @@ const cinzel = Cinzel({
 
 const theSeasons = localFont({
   src: "../../Font/Fontspring-DEMO-theseasons-reg.otf",
+  // Demo font: only use it for letters — punctuation/digits render as a demo glyph, so let them fall back
+  declarations: [{ prop: "unicode-range", value: "U+0020, U+0041-005A, U+0061-007A" }],
+  fallback: ["Georgia", "Times New Roman", "serif"],
+  adjustFontFallback: "Times New Roman",
   display: "swap",
   variable: "--font-the-seasons",
 })
@@ -116,7 +121,7 @@ function FooterCard({
 }) {
   return (
     <div
-      className={`relative w-full min-w-0 rounded-xl sm:rounded-2xl backdrop-blur-xl sm:backdrop-blur-2xl p-4 sm:p-5 md:p-6 transition-all duration-300 hover:shadow-xl ${className}`}
+      className={`relative w-full min-w-0 rounded-xl sm:rounded-2xl backdrop-blur-xl p-4 sm:p-5 md:p-6 transition-all duration-300 hover:shadow-xl ${className}`}
       style={cardStyle}
     >
       <div
@@ -152,6 +157,7 @@ function DetailRow({
 
 export function Footer() {
   const siteConfig = useSiteConfig()
+  const corners = useCornerDecorations()
   const year = new Date().getFullYear()
   const ceremonyDate = siteConfig.ceremony.date
   const ceremonyTime = siteConfig.ceremony.time
@@ -229,35 +235,43 @@ export function Footer() {
         {/* Corner decorations */}
         <div className="pointer-events-none absolute left-0 top-0 z-10">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src="/decoration/deco/left-top-corner.png"
+          {corners.topLeft && <img
+            loading="lazy"
+            decoding="async"
+            src={corners.topLeft}
             alt=""
             className={CORNER_DECO_CLASS}
-          />
+          />}
         </div>
         <div className="pointer-events-none absolute right-0 top-0 z-10">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src="/decoration/deco/right-top-corner.png"
+          {corners.topRight && <img
+            loading="lazy"
+            decoding="async"
+            src={corners.topRight}
             alt=""
             className={CORNER_DECO_CLASS}
-          />
+          />}
         </div>
         <div className="pointer-events-none absolute bottom-0 left-0 z-10">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src="/decoration/deco/left-bottom-corner.png"
+          {corners.bottomLeft && <img
+            loading="lazy"
+            decoding="async"
+            src={corners.bottomLeft}
             alt=""
             className={CORNER_DECO_CLASS}
-          />
+          />}
         </div>
         <div className="pointer-events-none absolute bottom-0 right-0 z-10">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src="/decoration/deco/right-bottom-corner.png"
+          {corners.bottomRight && <img
+            loading="lazy"
+            decoding="async"
+            src={corners.bottomRight}
             alt=""
             className={CORNER_DECO_CLASS}
-          />
+          />}
         </div>
 
         {/* Monogram + couple header */}

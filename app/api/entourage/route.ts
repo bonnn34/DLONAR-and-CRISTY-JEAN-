@@ -1,8 +1,6 @@
 import { type NextRequest, NextResponse } from "next/server"
-import { siteConfig } from "@/content/site"
+import { scriptFetch } from "@/lib/backend"
 
-// Replace this with your Entourage Google Apps Script URL
-const ENTOURAGE_SCRIPT_URL = siteConfig.googleAPI.entourage
 
 // Entourage interface
 export interface Entourage {
@@ -15,7 +13,7 @@ export interface Entourage {
 // GET: Fetch all entourage
 export async function GET() {
   try {
-    const response = await fetch(ENTOURAGE_SCRIPT_URL, {
+    const response = await scriptFetch("entourage", {
       method: 'GET',
       headers: {
         'Content-Type': 'application/json',
@@ -60,7 +58,7 @@ export async function POST(request: NextRequest) {
       entourageData.RoleTitle = RoleTitle.trim()
     }
 
-    const response = await fetch(ENTOURAGE_SCRIPT_URL, {
+    const response = await scriptFetch("entourage", {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -106,7 +104,7 @@ export async function PUT(request: NextRequest) {
       Email: Email?.trim() || '',
     }
 
-    const response = await fetch(ENTOURAGE_SCRIPT_URL, {
+    const response = await scriptFetch("entourage", {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -148,7 +146,7 @@ export async function DELETE(request: NextRequest) {
       Name: Name.trim(),
     }
 
-    const response = await fetch(ENTOURAGE_SCRIPT_URL, {
+    const response = await scriptFetch("entourage", {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',

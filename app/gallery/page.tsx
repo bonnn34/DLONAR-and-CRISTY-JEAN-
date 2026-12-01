@@ -1,5 +1,6 @@
 import MasonryGallery from "@/components/masonry-gallery"
 import { getSiteConfig } from "@/lib/site-config"
+import { cornerImages } from "@/lib/decorations"
 import { fetchGalleryImages } from "@/lib/fetch-gallery-images"
 import localFont from "next/font/local"
 import { Cinzel } from "next/font/google"
@@ -12,6 +13,10 @@ const cinzel = Cinzel({
 
 const theSeasons = localFont({
   src: "../../Font/Fontspring-DEMO-theseasons-reg.otf",
+  // Demo font: only use it for letters — punctuation/digits render as a demo glyph, so let them fall back
+  declarations: [{ prop: "unicode-range", value: "U+0020, U+0041-005A, U+0061-007A" }],
+  fallback: ["Georgia", "Times New Roman", "serif"],
+  adjustFontFallback: "Times New Roman",
   display: "swap",
   variable: "--font-the-seasons",
 })
@@ -107,6 +112,7 @@ function GalleryTitle() {
 
 export default async function GalleryPage() {
   const siteConfig = await getSiteConfig()
+  const corners = cornerImages(siteConfig.decorations)
   const allImages = await fetchGalleryImages()
   const images = allImages.map((src) => ({
     src,
@@ -127,35 +133,35 @@ export default async function GalleryPage() {
     >
       <div className="pointer-events-none absolute left-0 top-0 z-10">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src="/decoration/deco/left-top-corner.png"
+        {corners.topLeft && <img
+          src={corners.topLeft}
           alt=""
           className={CORNER_DECO_CLASS}
-        />
+        />}
       </div>
       <div className="pointer-events-none absolute right-0 top-0 z-10">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src="/decoration/deco/right-top-corner.png"
+        {corners.topRight && <img
+          src={corners.topRight}
           alt=""
           className={CORNER_DECO_CLASS}
-        />
+        />}
       </div>
       <div className="pointer-events-none absolute bottom-0 left-0 z-10">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src="/decoration/deco/left-bottom-corner.png"
+        {corners.bottomLeft && <img
+          src={corners.bottomLeft}
           alt=""
           className={CORNER_DECO_CLASS}
-        />
+        />}
       </div>
       <div className="pointer-events-none absolute bottom-0 right-0 z-10">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src="/decoration/deco/right-bottom-corner.png"
+        {corners.bottomRight && <img
+          src={corners.bottomRight}
           alt=""
           className={CORNER_DECO_CLASS}
-        />
+        />}
       </div>
 
       <section className="relative z-20 mx-auto max-w-7xl px-3 py-8 sm:px-6 sm:py-12 lg:px-8 lg:py-16">

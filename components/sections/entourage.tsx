@@ -1,10 +1,12 @@
 "use client"
 
 import React from "react"
-import { useState, useEffect, useMemo, useRef } from "react"
+import { useState, useEffect, useMemo } from "react"
+import { motion } from "motion/react"
+import { catKey, normalizeEntourage, type EntourageBlock } from "@/lib/entourage-content"
 import localFont from "next/font/local"
-import { entourage as staticEntourage, principalSponsors as staticSponsors } from "@/content/site"
 import { useSiteConfig } from "@/hooks/use-site-config"
+import { useCornerDecorations } from "@/hooks/use-corner-decorations"
 import { layeredSectionTitleSize, sectionType } from "@/lib/section-typography"
 import { Cinzel } from "next/font/google"
 
@@ -15,6 +17,10 @@ const cinzel = Cinzel({
 
 const theSeasons = localFont({
   src: "../../Font/Fontspring-DEMO-theseasons-reg.otf",
+  // Demo font: only use it for letters — punctuation/digits render as a demo glyph, so let them fall back
+  declarations: [{ prop: "unicode-range", value: "U+0020, U+0041-005A, U+0061-007A" }],
+  fallback: ["Georgia", "Times New Roman", "serif"],
+  adjustFontFallback: "Times New Roman",
   display: "swap",
   variable: "--font-the-seasons",
 })
@@ -98,7 +104,7 @@ function EntourageCoupleLabel({ groom, bride }: { groom: string; bride: string }
   )
 }
 
-function EntourageTitle() {
+function EntourageTitle({ title, script }: { title: string; script: string }) {
   return (
     <h2
       className="welcome-title-lockup relative mx-auto w-full max-w-full text-center"
@@ -116,7 +122,7 @@ function EntourageTitle() {
           color: "var(--color-welcome-navy)",
         }}
       >
-        Wedding Entourage
+        {title}
       </span>
       <span
         aria-hidden
@@ -126,9 +132,9 @@ function EntourageTitle() {
           color: "var(--color-welcome-green)",
         }}
       >
-        standing with us
+        {script}
       </span>
-      <span className="sr-only">standing with us</span>
+      <span className="sr-only">{script}</span>
     </h2>
   )
 }
@@ -172,120 +178,118 @@ const ct = {
   bodyLg: sectionType.subheader,
 } as const
 
-function mapStaticEntourage(): EntourageMember[] {
-  const roleToCategory: Record<string, string> = {
-    "Best Man": "Best Man",
-    "Matron of Honor": "Matron of Honor",
-    "Maid of Honor": "Maid of Honor",
-    "Bridesmaid": "Bridesmaids",
-    "Groomsman": "Groomsmen",
-    "Father": "Parents of the Bride",
-    "Mother": "Parents of the Bride",
-    "Brother": "Parents of the Groom",
-    "Flower Girl": "Flower Ladies",
-    "Little Bride": "Little Bride",
-    "Little Groom": "Little Groom",
-    "Ring Bearer": "Ring Bearer",
-    "Coin Bearer": "Coin Bearer",
-    "Bible Bearer": "Bible Bearer",
+const EASE = [0.22, 1, 0.36, 1] as const
+
+/** Parents: father first. The Couple: groom first. Otherwise as listed. */
+function sortForBlock(members: EntourageMember[]) {
+  const rank = (m: EntourageMember) => {
+    const t = m.roleTitle.toLowerCase()
+    if (t.includes("father") || t.includes("groom")) return 0
+    if (t.includes("mother") || t.includes("bride")) return 1
+    return 2
   }
-  return staticEntourage.map(({ role, name, group }) => {
-    let category = roleToCategory[role] ?? (role.endsWith("s") ? role : role + "s")
-    if (group === "kate-family") category = "Parents of the Bride"
-    if (group === "christian-family") category = "Parents of the Groom"
-    if (group === "candle") category = "Candle Sponsors"
-    if (group === "cord") category = "Cord Sponsors"
-    return { name, roleTitle: role, roleCategory: category, email: "" }
-  })
+  return [...members].sort((a, b) => rank(a) - rank(b))
 }
 
-function mapStaticSponsors(): PrincipalSponsor[] {
-  return staticSponsors
-    .filter((s) => s.name || s.spouse)
-    .map(({ name, spouse }) => ({
-      malePrincipalSponsor: name || "",
-      femalePrincipalSponsor: spouse || "",
-    }))
+function SectionTitle({ children, align = "center", className = "" }: { children: React.ReactNode; align?: "left" | "center" | "right"; className?: string }) {
+  const textAlign = align === "right" ? "text-right" : align === "left" ? "text-left" : "text-center"
+  return (
+    <h3
+      className={`relative ${cinzel.className} ${ct.sectionTitle} mb-1.5 font-semibold uppercase leading-tight tracking-[0.1em] sm:mb-2 sm:tracking-[0.14em] md:mb-2.5 md:tracking-[0.16em] ${textAlign} ${className}`}
+      style={{ color: palette.heading }}
+    >
+      {children}
+    </h3>
+  )
 }
 
-const ROLE_CATEGORY_ORDER = [
-  "OFFICIATING MINISTER",
-  "The Couple",
-  "Parents of the Groom",
-  "Parents of the Bride",
-  "Family of the Groom",
-  "Family of the Bride",
-  "Man of Honor",
-  "Matron of Honor",
-  "Best Man",
-  "Maid of Honor",
-  "Groomsmen",
-  "Bridesmaids",
-  "Candle Sponsors",
-  "Veil Sponsors",
-  "Cord Sponsors",
-  "Ribbon Sponsors",
-  "Little Groom",
-  "Little Bride",
-  "Ring Bearer",
-  "Bible Bearer",
-  "Coin Bearer",
-  "Flower Ladies",
-]
+/** A name (and role title), fading up a beat after the one before it */
+function NameItem({ member, align = "center", showRole = true, i = 0 }: { member: EntourageMember; align?: "left" | "center" | "right"; showRole?: boolean; i?: number }) {
+  const containerAlign = align === "right" ? "items-end" : align === "left" ? "items-start" : "items-center"
+  const textAlign = align === "right" ? "text-right" : align === "left" ? "text-left" : "text-center"
+  const displayName = member.name.trim()
+  return (
+    <motion.div
+      className={`relative flex w-full min-w-0 max-w-full flex-col ${containerAlign} justify-center py-0.5 sm:py-1`}
+      initial={{ opacity: 0, y: 8 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, margin: "-20px" }}
+      transition={{ duration: 0.6, delay: Math.min(i, 10) * 0.05, ease: EASE }}
+    >
+      <p
+        className={`font-goudy-italic relative max-w-full overflow-hidden text-ellipsis whitespace-nowrap font-medium normal-case ${textAlign}`}
+        style={{ ...nameStyle, color: palette.heading }}
+        title={displayName}
+      >
+        {displayName}
+      </p>
+      {showRole && member.roleTitle && (
+        <p
+          className={`relative ${ct.role} mt-0.5 max-w-full overflow-hidden text-ellipsis whitespace-nowrap font-medium uppercase leading-tight tracking-wide ${textAlign}`}
+          style={{ color: palette.label }}
+          title={member.roleTitle}
+        >
+          {member.roleTitle}
+        </p>
+      )}
+    </motion.div>
+  )
+}
 
-const SINGLE_COLUMN_SECTIONS = new Set([
-  "Best Man",
-  "Maid of Honor",
-  "Ring Bearer",
-  "Coin Bearer",
-  "Bible Bearer",
-  "Flower Ladies",
-  "Flower Girls",
-  "Presider",
-])
+const cell = "min-w-0 overflow-hidden px-0.5 sm:px-1 md:px-1.5"
+const twoCols = "grid grid-cols-2 gap-x-1.5 gap-y-1 sm:gap-x-3 sm:gap-y-1.5 md:gap-x-5"
 
-const HONOR_ATTENDANT_BLOCK_CATEGORIES = [
-  "Man of Honor",
-  "Matron of Honor",
-  "Best Man",
-  "Maid of Honor",
-] as const
+/** Left column right-aligned, right column left-aligned, meeting in the middle */
+function PairRows({ left, right, showRoles }: { left: EntourageMember[]; right: EntourageMember[]; showRoles: boolean }) {
+  const rows = Math.max(left.length, right.length)
+  return (
+    <div className={twoCols}>
+      {Array.from({ length: rows }, (_, i) => (
+        <React.Fragment key={i}>
+          <div className={cell}>{left[i] ? <NameItem member={left[i]} align="right" showRole={showRoles} i={i} /> : <div className="py-0.5" />}</div>
+          <div className={cell}>{right[i] ? <NameItem member={right[i]} align="left" showRole={showRoles} i={i} /> : <div className="py-0.5" />}</div>
+        </React.Fragment>
+      ))}
+    </div>
+  )
+}
 
-const HIDDEN_ROLE_CATEGORIES = new Set<string>([])
+/** One centred column, or two columns (split in half / or meeting in the middle when there are two) */
+function GroupNames({ members, layout, showRoles }: { members: EntourageMember[]; layout: EntourageBlock["layout"]; showRoles: boolean }) {
+  const two = layout === "two" || (layout === "auto" && members.length > 2)
+  if (!two) {
+    return (
+      <div className="mx-auto flex max-w-sm flex-col items-center gap-1 sm:gap-1.5 md:gap-2">
+        {members.map((m, i) => (
+          <NameItem key={`${m.name}-${i}`} member={m} align="center" showRole={showRoles} i={i} />
+        ))}
+      </div>
+    )
+  }
+  const half = Math.ceil(members.length / 2)
+  return (
+    <div className="mx-auto max-w-3xl">
+      <PairRows left={members.slice(0, half)} right={members.slice(half)} showRoles={showRoles} />
+    </div>
+  )
+}
 
-function normalizeRoleCategory(category: string): string {
-  const normalized = category.trim()
-  if (normalized.toLowerCase() === "officiating minister") {
-    return "OFFICIATING MINISTER"
-  }
-  const honorAliases: Record<string, string> = {
-    "man of honor": "Man of Honor",
-    "best man": "Best Man",
-    "maid of honor": "Maid of Honor",
-    "matron of honor": "Matron of Honor",
-  }
-  const alias = honorAliases[normalized.toLowerCase()]
-  if (alias) return alias
-  if (normalized.toLowerCase() === "peer sponsors") {
-    return "Peer Sponsors"
-  }
-  if (
-    normalized.toLowerCase() === "flower ladies" ||
-    normalized.toLowerCase() === "flower girls"
-  ) {
-    return "Flower Ladies"
-  }
-  return normalized
+function Divider() {
+  return (
+    <div className="mb-2 flex justify-center py-2 sm:mb-2.5 sm:py-2.5 md:mb-3 md:py-3">
+      <div className="h-px w-full max-w-md" style={dividerLineStyle} />
+    </div>
+  )
 }
 
 export function Entourage() {
   const siteConfig = useSiteConfig()
+  const corners = useCornerDecorations()
+  const layout = normalizeEntourage((siteConfig as { entourage?: unknown }).entourage)
   const [entourage, setEntourage] = useState<EntourageMember[]>([])
   const [sponsors, setSponsors] = useState<PrincipalSponsor[]>([])
   const [isLoading, setIsLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
-  const [isVisible, setIsVisible] = useState(false)
-  const sectionRef = useRef<HTMLDivElement>(null)
 
   const fetchEntourage = async () => {
     setIsLoading(true)
@@ -294,15 +298,11 @@ export function Entourage() {
       const response = await fetch("/api/entourage", { cache: "no-store" })
       if (!response.ok) throw new Error("Failed to fetch entourage")
       const data: unknown = await response.json()
-      const list =
-        Array.isArray(data) && data.length > 0
-          ? data.map((row) => entourageMemberFromApi(row as Record<string, unknown>))
-          : mapStaticEntourage()
-      setEntourage(list)
+      setEntourage(Array.isArray(data) ? data.map((row) => entourageMemberFromApi(row as Record<string, unknown>)) : [])
     } catch (err: unknown) {
       console.error("Failed to load entourage:", err)
-      setEntourage(mapStaticEntourage())
-      setError(null)
+      setEntourage([])
+      setError("We couldn't load the entourage right now. Please try again later.")
     } finally {
       setIsLoading(false)
     }
@@ -313,971 +313,209 @@ export function Entourage() {
       const res = await fetch("/api/principal-sponsor", { cache: "no-store" })
       if (!res.ok) throw new Error("Failed to load principal sponsors")
       const data: unknown = await res.json()
-      const list =
-        Array.isArray(data) && data.length > 0
+      setSponsors(
+        Array.isArray(data)
           ? data.map((row) => principalSponsorFromApi(row as Record<string, unknown>)).filter((s) => s.malePrincipalSponsor || s.femalePrincipalSponsor)
-          : mapStaticSponsors()
-      setSponsors(list)
+          : [],
+      )
     } catch (e: unknown) {
       console.error("Failed to load sponsors:", e)
-      setSponsors(mapStaticSponsors())
+      setSponsors([])
     }
   }
 
   useEffect(() => {
     fetchEntourage()
     fetchSponsors()
-
-    // Set up auto-refresh listener for dashboard updates
-    const handleEntourageUpdate = () => {
+    // refresh when the dashboard changes the list
+    const onUpdate = () => {
       setTimeout(() => {
         fetchEntourage()
         fetchSponsors()
       }, 1000)
     }
-
-    window.addEventListener("entourageUpdated", handleEntourageUpdate)
-
-    return () => {
-      window.removeEventListener("entourageUpdated", handleEntourageUpdate)
-    }
+    window.addEventListener("entourageUpdated", onUpdate)
+    return () => window.removeEventListener("entourageUpdated", onUpdate)
   }, [])
 
-  // Intersection Observer for scroll animations
-  useEffect(() => {
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) {
-          setIsVisible(true)
-        }
-      },
-      { threshold: 0.1 }
-    )
-
-    if (sectionRef.current) {
-      observer.observe(sectionRef.current)
+  // members by category (case-insensitive)
+  const byCat = useMemo(() => {
+    const map = new Map<string, EntourageMember[]>()
+    for (const m of entourage) {
+      const k = catKey(m.roleCategory)
+      if (!k || k === "other") continue
+      map.set(k, [...(map.get(k) ?? []), m])
     }
-
-    return () => {
-      if (sectionRef.current) {
-        observer.unobserve(sectionRef.current)
-      }
-    }
-  }, [])
-
-  // Group entourage by role category
-  const grouped = useMemo(() => {
-    const grouped: Record<string, EntourageMember[]> = {}
-    
-    entourage.forEach((member) => {
-      const category = normalizeRoleCategory(member.roleCategory)
-
-      // Skip members without a category or in "Other"
-      if (!category || category === "Other") {
-        return
-      }
-      if (!grouped[category]) {
-        grouped[category] = []
-      }
-      grouped[category].push(member)
-    })
-    
-    return grouped
+    return map
   }, [entourage])
+  const membersOf = (cats: string[]) => sortForBlock(cats.flatMap((c) => byCat.get(catKey(c)) ?? []))
 
-  const hasParents =
-    (grouped["Parents of the Groom"]?.length ?? 0) > 0 || (grouped["Parents of the Bride"]?.length ?? 0) > 0
+  // blocks to show (hidden / empty ones skipped), then any categories no block mentions
+  const rendered = useMemo(() => {
+    const used = new Set(layout.blocks.flatMap((b) => [...b.left, ...b.right].map(catKey)))
+    const list: EntourageBlock[] = layout.blocks.filter((b) => !b.hidden)
+    if (layout.showOthers) {
+      for (const [k, members] of byCat) {
+        if (used.has(k)) continue
+        list.push({ kind: "group", title: members[0].roleCategory.trim(), left: [k], right: [], leftTitle: "", rightTitle: "", layout: "auto", showRoles: true })
+      }
+    }
+    return list.filter((b) => {
+      if (b.kind === "heading") return true
+      if (b.kind === "sponsors") return sponsors.length > 0
+      return membersOf([...b.left, ...b.right]).length > 0
+    })
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [layout, byCat, sponsors.length])
+  // a heading with nothing after it (before the next heading) is dropped
+  const visible = rendered.filter((b, i) => b.kind !== "heading" || (rendered[i + 1] && rendered[i + 1].kind !== "heading"))
 
-  // Helper component for elegant section titles (category labels)
-  const SectionTitle = ({
-    children,
-    align = "center",
-    className = "",
-  }: {
-    children: React.ReactNode
-    align?: "left" | "center" | "right"
-    className?: string
-  }) => {
-    const textAlign =
-      align === "right" ? "text-right" : align === "left" ? "text-left" : "text-center"
-    return (
-      <h3
-        className={`relative ${cinzel.className} ${ct.sectionTitle} tracking-[0.1em] sm:tracking-[0.14em] md:tracking-[0.16em] uppercase mb-1.5 sm:mb-2 md:mb-2.5 ${textAlign} ${className} transition-all duration-300 whitespace-nowrap font-semibold leading-tight`}
-        style={{ color: palette.heading }}
-      >
-        {children}
-      </h3>
-    )
-  }
-
-  // Helper component for name items with role title (supports alignment)
-  const NameItem = ({
-    member,
-    align = "center",
-    showRole = true,
-  }: {
-    member: EntourageMember
-    align?: "left" | "center" | "right"
-    showRole?: boolean
-  }) => {
-    const containerAlign =
-      align === "right" ? "items-end" : align === "left" ? "items-start" : "items-center"
-    const textAlign =
-      align === "right" ? "text-right" : align === "left" ? "text-left" : "text-center"
-    const displayName = member.name.trim()
-    return (
-      <div
-        className={`relative flex flex-col ${containerAlign} justify-center py-0.5 sm:py-1 min-w-0 w-full max-w-full group/item transition-all duration-300`}
-      >
-        <div
-          className="absolute inset-0 opacity-0 group-hover/item:opacity-100 transition-opacity duration-300 rounded-md"
-          style={{ background: `linear-gradient(to right, transparent, color-mix(in srgb, white 28%, transparent), transparent)` }}
-        />
-        <p
-          className={`font-goudy-italic relative font-medium normal-case ${textAlign} transition-all duration-300 whitespace-nowrap max-w-full overflow-hidden text-ellipsis`}
-          style={{ ...nameStyle, color: palette.heading }}
-          title={displayName}
-        >
-          {displayName}
-        </p>
-        {showRole && member.roleTitle && (
-          <p
-            className={`relative ${ct.role} font-medium mt-0.5 leading-tight ${textAlign} tracking-wide uppercase transition-colors duration-300 whitespace-nowrap max-w-full overflow-hidden text-ellipsis`}
-            style={{ color: palette.label }}
-            title={member.roleTitle}
-          >
-            {member.roleTitle}
-          </p>
-        )}
-      </div>
-    )
-  }
-
-  // Helper component for two-column layout wrapper
-  const TwoColumnLayout = ({ 
-    children, 
-    leftTitle, 
-    rightTitle,
-    singleTitle,
-    centerContent = false 
-  }: { 
-    children: React.ReactNode
-    leftTitle?: string
-    rightTitle?: string
-    singleTitle?: string
-    centerContent?: boolean
-  }) => {
-    if (singleTitle) {
+  const renderBlock = (b: EntourageBlock) => {
+    if (b.kind === "heading") return <SectionTitle className="mb-3 sm:mb-4">{b.title}</SectionTitle>
+    if (b.kind === "sponsors") {
+      const male = sponsors.map((s) => ({ name: s.malePrincipalSponsor, roleCategory: "", roleTitle: "", email: "" }))
+      const female = sponsors.map((s) => ({ name: s.femalePrincipalSponsor, roleCategory: "", roleTitle: "", email: "" }))
       return (
-        <div className="mb-2 sm:mb-2.5 md:mb-3">
-          <SectionTitle>{singleTitle}</SectionTitle>
-          <div className={`grid grid-cols-2 gap-x-1.5 sm:gap-x-3 md:gap-x-5 gap-y-1 sm:gap-y-1.5 ${centerContent ? 'max-w-3xl mx-auto' : ''}`}>
-            {children}
+        <>
+          {b.title && <SectionTitle>{b.title}</SectionTitle>}
+          <div className="mx-auto max-w-3xl">
+            <div className={twoCols}>
+              {sponsors.map((_, i) => (
+                <React.Fragment key={i}>
+                  <div className={cell}>{male[i].name ? <NameItem member={male[i]} align="right" showRole={false} i={i} /> : <div className="py-0.5" />}</div>
+                  <div className={cell}>{female[i].name ? <NameItem member={female[i]} align="left" showRole={false} i={i} /> : <div className="py-0.5" />}</div>
+                </React.Fragment>
+              ))}
+            </div>
           </div>
-        </div>
+        </>
       )
     }
-
+    if (b.kind === "pair") {
+      return (
+        <>
+          <div className={`${twoCols} mb-2 sm:mb-2.5 md:mb-3`}>
+            <SectionTitle align="right" className="pr-0.5 sm:pr-1">{b.leftTitle}</SectionTitle>
+            <SectionTitle align="left" className="pl-0.5 sm:pl-1">{b.rightTitle}</SectionTitle>
+          </div>
+          <PairRows left={membersOf(b.left)} right={membersOf(b.right)} showRoles={b.showRoles} />
+        </>
+      )
+    }
     return (
-      <div className="mb-2 sm:mb-2.5 md:mb-3">
-        <div className="grid grid-cols-2 gap-x-1.5 sm:gap-x-3 md:gap-x-5 mb-2 sm:mb-2.5 md:mb-3">
-          {leftTitle && (
-            <SectionTitle align="right" className="pr-0.5 sm:pr-1">{leftTitle}</SectionTitle>
-          )}
-          {rightTitle && (
-            <SectionTitle align="left" className="pl-0.5 sm:pl-1">{rightTitle}</SectionTitle>
-          )}
-        </div>
-        <div className={`grid grid-cols-2 gap-x-1.5 sm:gap-x-3 md:gap-x-5 gap-y-1 sm:gap-y-1.5 ${centerContent ? 'max-w-3xl mx-auto' : ''}`}>
-          {children}
-        </div>
-      </div>
+      <>
+        {b.title && <SectionTitle>{b.title}</SectionTitle>}
+        <GroupNames members={membersOf(b.left)} layout={b.layout} showRoles={b.showRoles} />
+      </>
     )
   }
 
   return (
-    <div
-      className={`${theSeasons.variable} ${aboveTheBeyond.variable} relative w-full`}
-      style={{ background: "var(--color-welcome-bg)" }}
-    >
-      <section
-        ref={sectionRef}
-        id="entourage"
-        className="relative z-10 overflow-hidden pt-8 pb-8 sm:pt-10 sm:pb-10 md:pt-12 md:pb-12 lg:pt-14 lg:pb-14"
-      >
+    <div className={`${theSeasons.variable} ${aboveTheBeyond.variable} relative w-full`} style={{ background: "var(--color-welcome-bg)" }}>
+      <section id="entourage" className="relative z-10 overflow-hidden pt-8 pb-8 sm:pt-10 sm:pb-10 md:pt-12 md:pb-12 lg:pt-14 lg:pb-14">
         {/* Corner decorations */}
-        <div className="pointer-events-none absolute left-0 top-0 z-10">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src="/decoration/deco/left-top-corner.png"
-            alt=""
-            className={CORNER_DECO_CLASS}
-          />
-        </div>
-        <div className="pointer-events-none absolute right-0 top-0 z-10">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src="/decoration/deco/right-top-corner.png"
-            alt=""
-            className={CORNER_DECO_CLASS}
-          />
-        </div>
-        <div className="pointer-events-none absolute bottom-0 left-0 z-10">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src="/decoration/deco/left-bottom-corner.png"
-            alt=""
-            className={CORNER_DECO_CLASS}
-          />
-        </div>
-        <div className="pointer-events-none absolute bottom-0 right-0 z-10">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src="/decoration/deco/right-bottom-corner.png"
-            alt=""
-            className={CORNER_DECO_CLASS}
-          />
-        </div>
+        {(["topLeft", "topRight", "bottomLeft", "bottomRight"] as const).map((k) =>
+          corners[k] ? (
+            <div
+              key={k}
+              className={`pointer-events-none absolute z-10 ${k.startsWith("top") ? "top-0" : "bottom-0"} ${k.endsWith("Left") ? "left-0" : "right-0"}`}
+            >
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img loading="lazy" decoding="async" src={corners[k]} alt="" className={CORNER_DECO_CLASS} />
+            </div>
+          ) : null,
+        )}
 
-      {/* Section Header */}
-      <div className={`relative z-20 mx-auto mb-6 max-w-5xl px-6 text-center @container/entourage sm:mb-8 sm:px-10 md:mb-10 md:px-12 transition-all duration-1000 ${isVisible ? "opacity-100 translate-y-0" : "opacity-0 -translate-y-10"}`}>
-        <EntourageCoupleLabel
-          groom={siteConfig.couple.groomNickname || siteConfig.couple.groom}
-          bride={siteConfig.couple.brideNickname || siteConfig.couple.bride}
-        />
-
-        <div className="mt-6 mb-4 sm:mt-8 sm:mb-5 md:mt-10 md:mb-6">
-          <EntourageTitle />
-        </div>
-
-        <p
-          className={`font-goudy-italic mx-auto max-w-xl px-2 ${sectionType.textRelaxed}`}
-          style={{ color: "var(--color-welcome-text)" }}
+        {/* Header */}
+        <motion.div
+          className="relative z-20 mx-auto mb-6 max-w-5xl px-6 text-center @container/entourage sm:mb-8 sm:px-10 md:mb-10 md:px-12"
+          initial={{ opacity: 0, y: -16 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, margin: "-60px" }}
+          transition={{ duration: 1, ease: EASE }}
         >
-          Honoring those who stand with us on our special day
-        </p>
-
-        <div className="flex items-center justify-center pt-3 sm:pt-4">
-          <span
-            className="h-px w-16 sm:w-24 md:w-32"
-            style={dividerLineStyle}
-          />
-        </div>
-      </div>
-
-      {/* Central Card Container */}
-      <div
-        className={`relative z-20 max-w-5xl mx-auto px-4 sm:px-6 md:px-8 pb-2 sm:pb-3 @container/entourage-card transition-all duration-1000 delay-300 ${
-          isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-10"
-        }`}
-      >
-        <div className="relative">
-          <div
-            className="pointer-events-none absolute -inset-1 rounded-2xl opacity-50 blur-2xl sm:-inset-2"
-            style={ambientGlowStyle}
-            aria-hidden
-          />
-          <div
-            className="relative z-20 overflow-hidden rounded-xl border backdrop-blur-xl transition-all duration-500 sm:rounded-2xl sm:backdrop-blur-2xl"
-            style={cardStyle}
-          >
-            <div
-              className="pointer-events-none absolute inset-0 bg-gradient-to-br from-white/40 via-white/10 to-transparent"
-              aria-hidden
+          {layout.showCoupleLabel && (
+            <EntourageCoupleLabel
+              groom={siteConfig.couple.groomNickname || siteConfig.couple.groom}
+              bride={siteConfig.couple.brideNickname || siteConfig.couple.bride}
             />
-            <div
-              className="pointer-events-none absolute inset-0"
-              style={{
-                background:
-                  "linear-gradient(to top, color-mix(in srgb, var(--color-motif-deep) 8%, transparent), transparent 45%)",
-              }}
-              aria-hidden
-            />
-            <div
-              className="pointer-events-none absolute inset-0 rounded-xl ring-1 ring-inset ring-white/35 sm:rounded-2xl"
-              aria-hidden
-            />
-
-            {/* Card content */}
-            <div className="relative p-5 sm:p-6 md:p-8 lg:p-10 z-20">
-            {isLoading ? (
-              <div className="flex items-center justify-center py-24 sm:py-28 md:py-32">
-                <span className={`font-goudy-italic ${ct.body}`} style={{ color: palette.body }}>
-                  Loading entourage...
-                </span>
-              </div>
-            ) : error ? (
-              <div className="flex items-center justify-center py-24 sm:py-28 md:py-32">
-                <div className="text-center">
-                  <p className={`font-goudy-italic ${ct.bodyLg} mb-3`} style={{ color: palette.body }}>
-                    {error}
-                  </p>
-                  <button
-                    onClick={fetchEntourage}
-                    className={`${cinzel.className} ${ct.body} underline transition-colors duration-200 hover:opacity-80`}
-                    style={{ color: palette.accent }}
-                  >
-                    Try again
-                  </button>
-                </div>
-              </div>
-            ) : entourage.length === 0 ? (
-              <div className="text-center py-24 sm:py-28 md:py-32">
-                <p className={`font-goudy-italic ${ct.bodyLg}`} style={{ color: palette.body }}>
-                  No entourage members yet
-                </p>
-              </div>
-            ) : (
-            <>
-              {ROLE_CATEGORY_ORDER.map((category, categoryIndex) => {
-                const members = grouped[category] || []
-                const bridalPartyHasMembers =
-                  (grouped["Groomsmen"]?.length ?? 0) > 0 ||
-                  (grouped["Bridesmaids"]?.length ?? 0) > 0
-                
-                if (
-                  members.length === 0 &&
-                  !(category === "Groomsmen" && bridalPartyHasMembers)
-                ) {
-                  return null
-                }
-                if (HIDDEN_ROLE_CATEGORIES.has(category)) return null
-                if (category === "Peer Sponsors") return null
-
-                // Render OFFICIATING MINISTER directly above Principal Sponsors (in Parents block)
-                if (category === "OFFICIATING MINISTER" && hasParents) return null
-
-                // Special handling for The Couple - display Bride and Groom side by side
-                if (category === "The Couple") {
-                   const groom = members.find(m => m.roleTitle?.toLowerCase().includes('groom'))
-                  const bride = members.find(m => m.roleTitle?.toLowerCase().includes('bride'))
-                  
-                  return (
-                    <div key={category}>
-                      {categoryIndex > 0 && (
-                        <div className="flex justify-center py-2 sm:py-2.5 md:py-3 mb-2 sm:mb-2.5 md:mb-3">
-                          <div className="w-full max-w-md h-px" style={dividerLineStyle} />
-                        </div>
-                      )}
-                      <TwoColumnLayout singleTitle="The Couple" centerContent={true}>
-                        <div className="px-0.5 sm:px-1 md:px-1.5 min-w-0 overflow-hidden">
-                          {groom && <NameItem member={groom} align="right" />}
-                        </div>
-                        <div className="px-0.5 sm:px-1 md:px-1.5 min-w-0 overflow-hidden">
-                          {bride && <NameItem member={bride} align="left" />}
-                        </div>
-                      </TwoColumnLayout>
-                    </div>
-                  )
-                }
-
-                // Special handling for Parents sections - combine into single two-column layout
-                if (category === "Parents of the Bride" || category === "Parents of the Groom") {
-                  // Get both parent groups
-                  const parentsBride = grouped["Parents of the Bride"] || []
-                  const parentsGroom = grouped["Parents of the Groom"] || []
-                  
-                  // Helper function to sort parents: father first, then mother
-                  const sortParents = (members: EntourageMember[]) => {
-                    return [...members].sort((a, b) => {
-                      const aIsFather = a.roleTitle?.toLowerCase().includes('father') ?? false
-                      const bIsFather = b.roleTitle?.toLowerCase().includes('father') ?? false
-                      
-                      // Father comes first
-                      if (aIsFather && !bIsFather) return -1
-                      if (!aIsFather && bIsFather) return 1
-                      return 0
-                    })
-                  }
-                  
-                  // Only render once (when processing "Parents of the Groom")
-                  if (category === "Parents of the Groom") {
-                    return (
-                      <div key="Parents">
-                        {categoryIndex > 0 && (
-                          <div className="flex justify-center py-2 sm:py-2.5 md:py-3 mb-2 sm:mb-2.5 md:mb-3">
-                            <div className="w-full max-w-md h-px" style={dividerLineStyle} />
-                          </div>
-                        )}
-                        <TwoColumnLayout leftTitle="Groom’s Parents" rightTitle="Bride’s Parents">
-                          {(() => {
-                            const leftArr = sortParents(parentsGroom)
-                            const rightArr = sortParents(parentsBride)
-                            const maxLen = Math.max(leftArr.length, rightArr.length)
-                            const rows = []
-                            for (let i = 0; i < maxLen; i++) {
-                              const left = leftArr[i]
-                              const right = rightArr[i]
-                              rows.push(
-                                <React.Fragment key={`parents-row-${i}`}>
-                                  <div key={`parent-groom-${i}`} className="px-0.5 sm:px-1 md:px-1.5 min-w-0 overflow-hidden">
-                                    {left ? <NameItem member={left} align="right" /> : <div className="py-0.5" />}
-                                  </div>
-                                  <div key={`parent-bride-${i}`} className="px-0.5 sm:px-1 md:px-1.5 min-w-0 overflow-hidden">
-                                    {right ? <NameItem member={right} align="left" /> : <div className="py-0.5" />}
-                                  </div>
-                                </React.Fragment>
-                              )
-                            }
-                            return rows
-                          })()}
-                        </TwoColumnLayout>
-                        
-                        {/* Officiating Minister section - displayed above Principal Sponsors */}
-                        {(() => {
-                          const officiating = grouped["OFFICIATING MINISTER"] || []
-                          if (officiating.length === 0) return null
-                          return (
-                            <div key="OfficiatingMinisterBeforeSponsors" className="mt-4 sm:mt-5 md:mt-6">
-                              <TwoColumnLayout singleTitle="OFFICIATING MINISTER" centerContent={true}>
-                                {officiating.map((member, idx) => (
-                                  <div
-                                    key={`officiating-${idx}-${member.name}`}
-                                    className="col-span-2 flex justify-center min-w-0 overflow-hidden px-0.5 sm:px-1"
-                                  >
-                                    <NameItem member={member} align="center" showRole={false} />
-                                  </div>
-                                ))}
-                              </TwoColumnLayout>
-                            </div>
-                          )
-                        })()}
-
-                        {/* Principal Sponsors section - displayed after Parents */}
-                        {sponsors.length > 0 && (
-                          <div key="SponsorsAfterParents">
-                            <div className="flex justify-center py-1.5 sm:py-2 md:py-2.5 mb-2 sm:mb-2.5 md:mb-3">
-                            </div>
-                            <TwoColumnLayout singleTitle="Principal Sponsors" centerContent={true}>
-                              {sponsors.map((sponsor, idx) => (
-                                <React.Fragment key={`sponsor-row-${idx}`}>
-                                  <div key={`sponsor-male-${idx}`} className="px-0.5 sm:px-1 md:px-1.5 min-w-0 overflow-hidden">
-                                    {sponsor.malePrincipalSponsor ? (
-                                      <NameItem 
-                                        member={{
-                                          name: sponsor.malePrincipalSponsor,
-                                          roleCategory: "",
-                                          roleTitle: "",
-                                          email: ""
-                                        }} 
-                                        align="right" 
-                                        showRole={false}
-                                      />
-                                    ) : (
-                                      <div className="py-0.5 sm:py-1 md:py-1.5" />
-                                    )}
-                                  </div>
-                                  <div key={`sponsor-female-${idx}`} className="px-0.5 sm:px-1 md:px-1.5 min-w-0 overflow-hidden">
-                                    {sponsor.femalePrincipalSponsor ? (
-                                      <NameItem 
-                                        member={{
-                                          name: sponsor.femalePrincipalSponsor,
-                                          roleCategory: "",
-                                          roleTitle: "",
-                                          email: ""
-                                        }} 
-                                        align="left" 
-                                        showRole={false}
-                                      />
-                                    ) : (
-                                      <div className="py-0.5 sm:py-1 md:py-1.5" />
-                                    )}
-                                  </div>
-                                </React.Fragment>
-                              ))}
-                            </TwoColumnLayout>
-                          </div>
-                        )}
-
-                        {/* Peer Sponsors section - displayed after Principal Sponsors */}
-                        {(() => {
-                          const peerSponsors = grouped["Peer Sponsors"] || []
-                          if (peerSponsors.length === 0) return null
-                          return (
-                            <div key="PeerSponsorsAfterPrincipal">
-                              <div className="flex justify-center py-1.5 sm:py-2 md:py-2.5 mb-2 sm:mb-2.5 md:mb-3" />
-                              <TwoColumnLayout singleTitle="Peer Sponsors" centerContent={true}>
-                                {peerSponsors.length === 2 ? (
-                                  <>
-                                    <div className="px-0.5 sm:px-1 md:px-1.5 min-w-0 overflow-hidden">
-                                      <NameItem member={peerSponsors[0]} align="right" showRole={false} />
-                                    </div>
-                                    <div className="px-0.5 sm:px-1 md:px-1.5 min-w-0 overflow-hidden">
-                                      <NameItem member={peerSponsors[1]} align="left" showRole={false} />
-                                    </div>
-                                  </>
-                                ) : peerSponsors.length <= 2 ? (
-                                  <div className="col-span-full">
-                                    <div className="max-w-sm mx-auto flex flex-col items-center gap-0.5 sm:gap-1 md:gap-1">
-                                      {peerSponsors.map((member, idx) => (
-                                        <NameItem
-                                          key={`peer-sponsor-${idx}-${member.name}`}
-                                          member={member}
-                                          align="center"
-                                          showRole={false}
-                                        />
-                                      ))}
-                                    </div>
-                                  </div>
-                                ) : (
-                                  (() => {
-                                    const half = Math.ceil(peerSponsors.length / 2)
-                                    const left = peerSponsors.slice(0, half)
-                                    const right = peerSponsors.slice(half)
-                                    const maxLen = Math.max(left.length, right.length)
-                                    const rows = []
-                                    for (let i = 0; i < maxLen; i++) {
-                                      const l = left[i]
-                                      const r = right[i]
-                                      rows.push(
-                                        <React.Fragment key={`peer-sponsor-row-${i}`}>
-                                          <div className="px-0.5 sm:px-1 md:px-1.5 min-w-0 overflow-hidden">
-                                            {l ? (
-                                              <NameItem member={l} align="right" showRole={false} />
-                                            ) : (
-                                              <div className="py-0.5 sm:py-1 md:py-1.5" />
-                                            )}
-                                          </div>
-                                          <div className="px-0.5 sm:px-1 md:px-1.5 min-w-0 overflow-hidden">
-                                            {r ? (
-                                              <NameItem member={r} align="left" showRole={false} />
-                                            ) : (
-                                              <div className="py-0.5 sm:py-1 md:py-1.5" />
-                                            )}
-                                          </div>
-                                        </React.Fragment>
-                                      )
-                                    }
-                                    return rows
-                                  })()
-                                )}
-                              </TwoColumnLayout>
-                            </div>
-                          )
-                        })()}
-                      </div>
-                    )
-                  }
-                  // Skip rendering for "Parents of the Bride" since it's already rendered above
-                  return null
-                }
-
-                // Special handling for Family of the Groom/Bride - combine into single two-column layout
-                if (category === "Family of the Groom" || category === "Family of the Bride") {
-                  const familyGroom = grouped["Family of the Groom"] || []
-                  const familyBride = grouped["Family of the Bride"] || []
-
-                  if (category === "Family of the Groom") {
-                    return (
-                      <div key="Family">
-                        {categoryIndex > 0 && (
-                          <div className="flex justify-center py-2 sm:py-2.5 md:py-3 mb-2 sm:mb-2.5 md:mb-3">
-                            <div className="w-full max-w-md h-px" style={dividerLineStyle} />
-                          </div>
-                        )}
-                        <TwoColumnLayout leftTitle="Family of the Groom" rightTitle="Family of the Bride">
-                          {(() => {
-                            const maxLen = Math.max(familyGroom.length, familyBride.length)
-                            const rows = []
-                            for (let i = 0; i < maxLen; i++) {
-                              const left = familyGroom[i]
-                              const right = familyBride[i]
-                              rows.push(
-                                <React.Fragment key={`family-row-${i}`}>
-                                  <div key={`family-groom-${i}`} className="px-0.5 sm:px-1 md:px-1.5 min-w-0 overflow-hidden">
-                                    {left ? <NameItem member={left} align="right" /> : <div className="py-0.5" />}
-                                  </div>
-                                  <div key={`family-bride-${i}`} className="px-0.5 sm:px-1 md:px-1.5 min-w-0 overflow-hidden">
-                                    {right ? <NameItem member={right} align="left" /> : <div className="py-0.5" />}
-                                  </div>
-                                </React.Fragment>
-                              )
-                            }
-                            return rows
-                          })()}
-                        </TwoColumnLayout>
-                      </div>
-                    )
-                  }
-
-                  return null
-                }
-
-                // Man of Honor, Maid/Matron of Honor, and Best Man — Man of Honor above Best Men
-                if (
-                  category === "Man of Honor" ||
-                  category === "Matron of Honor" ||
-                  category === "Maid of Honor" ||
-                  category === "Best Man"
-                ) {
-                  const manOfHonor = grouped["Man of Honor"] || []
-                  const maidOfHonor = [
-                    ...(grouped["Maid of Honor"] || []),
-                    ...(grouped["Matron of Honor"] || []),
-                  ]
-                  const bestMan = grouped["Best Man"] || []
-
-                  const firstHonorCategory = HONOR_ATTENDANT_BLOCK_CATEGORIES.find(
-                    (honorCategory) => (grouped[honorCategory]?.length ?? 0) > 0
-                  )
-                  if (category !== firstHonorCategory) return null
-
-                  const hasBestManOrMaid =
-                    bestMan.length > 0 || maidOfHonor.length > 0
-
-                  return (
-                    <div key="HonorAttendants">
-                      {categoryIndex > 0 && (
-                        <div className="flex justify-center py-2 sm:py-2.5 md:py-3 mb-2 sm:mb-2.5 md:mb-3">
-                          <div className="w-full max-w-md h-px" style={dividerLineStyle} />
-                        </div>
-                      )}
-
-                      {manOfHonor.length > 0 && (
-                        <TwoColumnLayout singleTitle="Man of Honor" centerContent={true}>
-                          {manOfHonor.map((member, idx) => (
-                            <div
-                              key={`man-of-honor-${idx}-${member.name}`}
-                              className="col-span-2 flex justify-center min-w-0 overflow-hidden px-0.5 sm:px-1"
-                            >
-                              <NameItem member={member} align="center" />
-                            </div>
-                          ))}
-                        </TwoColumnLayout>
-                      )}
-
-                      {manOfHonor.length > 0 && hasBestManOrMaid && (
-                        <div className="flex justify-center py-1.5 sm:py-2 md:py-2.5 mb-2 sm:mb-2.5 md:mb-3">
-                          <div className="w-full max-w-md h-px" style={dividerLineStyle} />
-                        </div>
-                      )}
-
-                      {hasBestManOrMaid && (
-                        <TwoColumnLayout leftTitle="Best Man" rightTitle="Maid of Honor">
-                          {(() => {
-                            const maxLen = Math.max(bestMan.length, maidOfHonor.length)
-                            const rows = []
-                            for (let i = 0; i < maxLen; i++) {
-                              const left = bestMan[i]
-                              const right = maidOfHonor[i]
-                              rows.push(
-                                <React.Fragment key={`honor-row-${i}`}>
-                                  <div
-                                    key={`bestman-cell-${i}`}
-                                    className="px-0.5 sm:px-1 md:px-1.5 min-w-0 overflow-hidden"
-                                  >
-                                    {left ? (
-                                      <NameItem member={left} align="right" />
-                                    ) : (
-                                      <div className="py-0.5" />
-                                    )}
-                                  </div>
-                                  <div
-                                    key={`maid-cell-${i}`}
-                                    className="px-0.5 sm:px-1 md:px-1.5 min-w-0 overflow-hidden"
-                                  >
-                                    {right ? (
-                                      <NameItem member={right} align="left" />
-                                    ) : (
-                                      <div className="py-0.5" />
-                                    )}
-                                  </div>
-                                </React.Fragment>
-                              )
-                            }
-                            return rows
-                          })()}
-                        </TwoColumnLayout>
-                      )}
-                    </div>
-                  )
-                }
-
-                // Special handling for Little Groom and Little Bride - combine into single two-column layout
-                if (category === "Little Groom" || category === "Little Bride") {
-                  // Get both little ones groups
-                  const littleGroom = grouped["Little Groom"] || []
-                  const littleBride = grouped["Little Bride"] || []
-                  
-                  // Only render once (when processing "Little Groom")
-                  if (category === "Little Groom") {
-                    return (
-                      <div key="LittleOnes">
-                        {categoryIndex > 0 && (
-                          <div className="flex justify-center py-2 sm:py-2.5 md:py-3 mb-2 sm:mb-2.5 md:mb-3">
-                            <div className="w-full max-w-md h-px" style={dividerLineStyle} />
-                          </div>
-                        )}
-                        <TwoColumnLayout leftTitle="Little Groom" rightTitle="Little Bride">
-                          {(() => {
-                            const maxLen = Math.max(littleGroom.length, littleBride.length)
-                            const rows = []
-                            for (let i = 0; i < maxLen; i++) {
-                              const left = littleGroom[i]
-                              const right = littleBride[i]
-                              rows.push(
-                                <React.Fragment key={`little-row-${i}`}>
-                                  <div key={`littlegroom-cell-${i}`} className="px-0.5 sm:px-1 md:px-1.5 min-w-0 overflow-hidden">
-                                    {left ? <NameItem member={left} align="right" /> : <div className="py-0.5" />}
-                                  </div>
-                                  <div key={`littlebride-cell-${i}`} className="px-0.5 sm:px-1 md:px-1.5 min-w-0 overflow-hidden">
-                                    {right ? <NameItem member={right} align="left" /> : <div className="py-0.5" />}
-                                  </div>
-                                </React.Fragment>
-                              )
-                            }
-                            return rows
-                          })()}
-                        </TwoColumnLayout>
-                      </div>
-                    )
-                  }
-                  // Skip rendering for "Little Bride" since it's already rendered above
-                  return null
-                }
-
-                // Flower Ladies — always a single centered column
-                if (category === "Flower Ladies") {
-                  if (members.length === 0) return null
-
-                  return (
-                    <div key="FlowerLadies">
-                      {categoryIndex > 0 && (
-                        <div className="flex justify-center py-2 sm:py-2.5 md:py-3 mb-2 sm:mb-2.5 md:mb-3">
-                          <div className="w-full max-w-md h-px" style={dividerLineStyle} />
-                        </div>
-                      )}
-                      <div className="mb-2 sm:mb-2.5 md:mb-3">
-                        <SectionTitle>Flower Ladies</SectionTitle>
-                        <div className="max-w-sm mx-auto flex flex-col items-center gap-1 sm:gap-1.5 md:gap-2">
-                          {members.map((member, idx) => (
-                            <NameItem
-                              key={`flower-lady-${idx}-${member.name}`}
-                              member={member}
-                              align="center"
-                            />
-                          ))}
-                        </div>
-                      </div>
-                    </div>
-                  )
-                }
-
-                // Special handling for Bridesmaids and Groomsmen - combine into single two-column layout
-                if (category === "Bridesmaids" || category === "Groomsmen") {
-                  // Get both bridal party groups
-                  const bridesmaids = grouped["Bridesmaids"] || []
-                  const groomsmen = grouped["Groomsmen"] || []
-                  
-                  // Only render once (when processing "Groomsmen")
-                  if (category === "Groomsmen") {
-                    return (
-                      <React.Fragment key="BridalPartySection">
-                        {/* Groomsmen/Bridesmaids section */}
-                        <div key="BridalParty">
-                          {categoryIndex > 0 && (
-                            <div className="flex justify-center py-2 sm:py-2.5 md:py-3 mb-2 sm:mb-2.5 md:mb-3">
-                              <div className="w-full max-w-md h-px" style={dividerLineStyle} />
-                            </div>
-                          )}
-                          <TwoColumnLayout leftTitle="Groomsmen" rightTitle="Bridesmaids">
-                            {(() => {
-                              const maxLen = Math.max(bridesmaids.length, groomsmen.length)
-                              const rows = []
-                              for (let i = 0; i < maxLen; i++) {
-                                const groomsman = groomsmen[i]
-                                const bridesmaid = bridesmaids[i]
-                                rows.push(
-                                  <React.Fragment key={`bridal-row-${i}`}>
-                                    <div key={`groomsman-cell-${i}`} className="px-0.5 sm:px-1 md:px-1.5 min-w-0 overflow-hidden">
-                                      {groomsman ? <NameItem member={groomsman} align="right" /> : <div className="py-0.5 sm:py-1 md:py-1.5" />}
-                                    </div>
-                                    <div key={`bridesmaid-cell-${i}`} className="px-0.5 sm:px-1 md:px-1.5 min-w-0 overflow-hidden">
-                                      {bridesmaid ? <NameItem member={bridesmaid} align="left" /> : <div className="py-0.5 sm:py-1 md:py-1.5" />}
-                                    </div>
-                                  </React.Fragment>
-                                )
-                              }
-                              return rows
-                            })()}
-                          </TwoColumnLayout>
-                        </div>
-                      </React.Fragment>
-                    )
-                  }
-                  // Skip rendering for "Bridesmaids" since it's already rendered above
-                  return null
-                }
-
-                // Secondary Sponsors block: render all three groups under one heading
-                if (category === "Candle Sponsors" || category === "Veil Sponsors" || category === "Cord Sponsors" || category === "Ribbon Sponsors") {
-                  // Only render the full block once — when processing the first one that exists in order
-                  const secondarySponsorGroups = ["Candle Sponsors", "Veil Sponsors", "Cord Sponsors", "Ribbon Sponsors"] as const
-                  const firstPresentGroup = secondarySponsorGroups.find((g) => (grouped[g]?.length ?? 0) > 0)
-                  if (category !== firstPresentGroup) return null
-
-                  const renderPairedGroup = (groupName: string) => {
-                    const grpMembers = grouped[groupName] || []
-                    if (grpMembers.length === 0) return null
-                    return (
-                      <div key={groupName} className="mb-2 sm:mb-2.5 md:mb-3">
-                        <TwoColumnLayout singleTitle={groupName} centerContent={true}>
-                          {grpMembers.length === 2 ? (
-                            <>
-                              <div className="px-0.5 sm:px-1 md:px-1.5 min-w-0 overflow-hidden">
-                                <NameItem member={grpMembers[0]} align="right" />
-                              </div>
-                              <div className="px-0.5 sm:px-1 md:px-1.5 min-w-0 overflow-hidden">
-                                <NameItem member={grpMembers[1]} align="left" />
-                              </div>
-                            </>
-                          ) : (
-                            <div className="col-span-full">
-                              <div className="max-w-sm mx-auto flex flex-col items-center gap-0.5 sm:gap-1 md:gap-1">
-                                {grpMembers.map((member, idx) => (
-                                  <NameItem key={`${groupName}-${idx}-${member.name}`} member={member} align="center" />
-                                ))}
-                              </div>
-                            </div>
-                          )}
-                        </TwoColumnLayout>
-                      </div>
-                    )
-                  }
-
-                  return (
-                    <div key="SecondarySponsorBlock">
-                      {categoryIndex > 0 && (
-                        <div className="flex justify-center py-2 sm:py-2.5 md:py-3 mb-2 sm:mb-2.5 md:mb-3">
-                          <div className="w-full max-w-md h-px" style={dividerLineStyle} />
-                        </div>
-                      )}
-                      {/* Parent heading */}
-                      <div className="mb-2 sm:mb-2.5 md:mb-3">
-                        <SectionTitle>Secondary Sponsors</SectionTitle>
-                      </div>
-                      {secondarySponsorGroups.map(renderPairedGroup)}
-                    </div>
-                  )
-                }
-
-                // Default: single title, centered content
-                return (
-                  <div key={category}>
-                    {categoryIndex > 0 && (
-                      <div className="flex justify-center py-2 sm:py-2.5 md:py-3 mb-2 sm:mb-2.5 md:mb-3">
-                            <div className="w-full max-w-md h-px" style={dividerLineStyle} />
-                      </div>
-                    )}
-                    <TwoColumnLayout singleTitle={category} centerContent={true}>
-                      {(() => {
-                        // Special rule: paired sponsor roles with exactly 2 names should meet at center
-                        const PAIRED_SECTIONS = new Set(["Candle Sponsors", "Cord Sponsors", "Veil Sponsors"])
-                        if (PAIRED_SECTIONS.has(category) && members.length === 2) {
-                          const left = members[0]
-                          const right = members[1]
-                          return (
-                            <>
-                              <div className="px-0.5 sm:px-1 md:px-1.5 min-w-0 overflow-hidden">
-                                <NameItem member={left} align="right" />
-                              </div>
-                              <div className="px-0.5 sm:px-1 md:px-1.5 min-w-0 overflow-hidden">
-                                <NameItem member={right} align="left" />
-                              </div>
-                            </>
-                          )
-                        }
-                        if (SINGLE_COLUMN_SECTIONS.has(category) || members.length <= 2) {
-                          return (
-                            <div className="col-span-full">
-                              <div className="max-w-sm mx-auto flex flex-col items-center gap-1 sm:gap-1.5 md:gap-2">
-                                {members.map((member, idx) => (
-                                  <NameItem key={`${category}-${idx}-${member.name}`} member={member} align="center" />
-                                ))}
-                              </div>
-                            </div>
-                          )
-                        }
-                        // Default two-column sections: render row-by-row pairs to keep alignment on small screens
-                        const half = Math.ceil(members.length / 2)
-                        const left = members.slice(0, half)
-                        const right = members.slice(half)
-                        const maxLen = Math.max(left.length, right.length)
-                        const rows = []
-                        for (let i = 0; i < maxLen; i++) {
-                          const l = left[i]
-                          const r = right[i]
-                          rows.push(
-                            <React.Fragment key={`${category}-row-${i}`}>
-                              <div key={`${category}-cell-left-${i}`} className="px-0.5 sm:px-1 md:px-1.5 min-w-0 overflow-hidden">
-                                {l ? <NameItem member={l} align="right" /> : <div className="py-0.5 sm:py-1 md:py-1.5" />}
-                              </div>
-                              <div key={`${category}-cell-right-${i}`} className="px-0.5 sm:px-1 md:px-1.5 min-w-0 overflow-hidden">
-                                {r ? <NameItem member={r} align="left" /> : <div className="py-0.5 sm:py-1 md:py-1.5" />}
-                              </div>
-                            </React.Fragment>
-                          )
-                        }
-                        return rows
-                      })()}
-                    </TwoColumnLayout>
-                  </div>
-                )
-              })}
-              
-              {/* Display any other categories not in the ordered list */}
-              {Object.keys(grouped).filter(cat => !ROLE_CATEGORY_ORDER.includes(cat) && cat !== "Other" && cat !== "Peer Sponsors").map((category) => {
-                const members = grouped[category]
-                return (
-                  <div key={category}>
-                    <div className="flex justify-center py-2 sm:py-2.5 md:py-3 mb-2 sm:mb-2.5 md:mb-3">
-                      <div className="w-full max-w-md h-px" style={dividerLineStyle} />
-                    </div>
-                    <TwoColumnLayout singleTitle={category} centerContent={true}>
-                      {(() => {
-                        if (SINGLE_COLUMN_SECTIONS.has(category) || members.length <= 2) {
-                          return (
-                            <div className="col-span-full">
-                              <div className="max-w-sm mx-auto flex flex-col items-center gap-1 sm:gap-1.5 md:gap-2">
-                                {members.map((member, idx) => (
-                                  <NameItem key={`${category}-${idx}-${member.name}`} member={member} align="center" />
-                                ))}
-                              </div>
-                            </div>
-                          )
-                        }
-                        // Pair row-by-row for other categories as well
-                        const half = Math.ceil(members.length / 2)
-                        const left = members.slice(0, half)
-                        const right = members.slice(half)
-                        const maxLen = Math.max(left.length, right.length)
-                        const rows = []
-                        for (let i = 0; i < maxLen; i++) {
-                          const l = left[i]
-                          const r = right[i]
-                          rows.push(
-                            <React.Fragment key={`${category}-row-${i}`}>
-                              <div key={`${category}-cell-left-${i}`} className="px-0.5 sm:px-1 md:px-1.5 min-w-0 overflow-hidden">
-                                {l ? <NameItem member={l} align="right" /> : <div className="py-0.5 sm:py-1 md:py-1.5" />}
-                              </div>
-                              <div key={`${category}-cell-right-${i}`} className="px-0.5 sm:px-1 md:px-1.5 min-w-0 overflow-hidden">
-                                {r ? <NameItem member={r} align="left" /> : <div className="py-0.5 sm:py-1 md:py-1.5" />}
-                              </div>
-                            </React.Fragment>
-                          )
-                        }
-                        return rows
-                      })()}
-                    </TwoColumnLayout>
-                  </div>
-                )
-              })}
-            </>
-            )}
+          )}
+          <div className="mt-6 mb-4 sm:mt-8 sm:mb-5 md:mt-10 md:mb-6">
+            <EntourageTitle title={layout.title} script={layout.script} />
           </div>
-        </div>
-        </div>
-      </div>
+          {layout.intro && (
+            <p className={`font-goudy-italic mx-auto max-w-xl px-2 ${sectionType.textRelaxed}`} style={{ color: "var(--color-welcome-text)" }}>
+              {layout.intro}
+            </p>
+          )}
+          <div className="flex items-center justify-center pt-3 sm:pt-4">
+            <span className="h-px w-16 sm:w-24 md:w-32" style={dividerLineStyle} />
+          </div>
+        </motion.div>
+
+        {/* Card */}
+        <motion.div
+          className="relative z-20 mx-auto max-w-5xl px-4 pb-2 @container/entourage-card sm:px-6 sm:pb-3 md:px-8"
+          initial={{ opacity: 0, y: 28 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, margin: "-60px" }}
+          transition={{ duration: 1, delay: 0.15, ease: EASE }}
+        >
+          <div className="relative">
+            <div className="pointer-events-none absolute -inset-1 rounded-2xl opacity-50 blur-2xl sm:-inset-2" style={ambientGlowStyle} aria-hidden />
+            <div className="relative z-20 overflow-hidden rounded-xl border backdrop-blur-xl sm:rounded-2xl" style={cardStyle}>
+              <div className="pointer-events-none absolute inset-0 bg-gradient-to-br from-white/40 via-white/10 to-transparent" aria-hidden />
+              <div
+                className="pointer-events-none absolute inset-0"
+                style={{ background: "linear-gradient(to top, color-mix(in srgb, var(--color-motif-deep) 8%, transparent), transparent 45%)" }}
+                aria-hidden
+              />
+              <div className="pointer-events-none absolute inset-0 rounded-xl ring-1 ring-inset ring-white/35 sm:rounded-2xl" aria-hidden />
+
+              <div className="relative z-20 p-5 sm:p-6 md:p-8 lg:p-10">
+                {isLoading ? (
+                  <div className="flex items-center justify-center py-24 sm:py-28 md:py-32">
+                    <span className={`font-goudy-italic ${ct.body}`} style={{ color: palette.body }}>
+                      Loading entourage...
+                    </span>
+                  </div>
+                ) : error ? (
+                  <div className="flex items-center justify-center py-24 sm:py-28 md:py-32">
+                    <div className="text-center">
+                      <p className={`font-goudy-italic ${ct.bodyLg} mb-3`} style={{ color: palette.body }}>
+                        {error}
+                      </p>
+                      <button onClick={fetchEntourage} className={`${cinzel.className} ${ct.body} underline hover:opacity-80`} style={{ color: palette.accent }}>
+                        Try again
+                      </button>
+                    </div>
+                  </div>
+                ) : visible.length === 0 ? (
+                  <div className="py-24 text-center sm:py-28 md:py-32">
+                    <p className={`font-goudy-italic ${ct.bodyLg}`} style={{ color: palette.body }}>
+                      No entourage members yet
+                    </p>
+                  </div>
+                ) : (
+                  visible.map((b, i) => (
+                    <motion.div
+                      key={`${b.kind}-${b.title}-${b.leftTitle}-${i}`}
+                      className="mb-2 sm:mb-2.5 md:mb-3"
+                      initial={{ opacity: 0, y: 22 }}
+                      whileInView={{ opacity: 1, y: 0 }}
+                      viewport={{ once: true, margin: "-40px" }}
+                      transition={{ duration: 0.8, ease: EASE }}
+                    >
+                      {/* no line right after a heading */}
+                      {i > 0 && visible[i - 1].kind !== "heading" && <Divider />}
+                      {renderBlock(b)}
+                    </motion.div>
+                  ))
+                )}
+              </div>
+            </div>
+          </div>
+        </motion.div>
       </section>
     </div>
   )

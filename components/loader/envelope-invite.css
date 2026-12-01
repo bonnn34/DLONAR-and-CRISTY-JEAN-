@@ -1525,3 +1525,710 @@
     transition: none !important;
   }
 }
+
+/* ── Editable extras (dashboard → Page Content → Envelope) ── */
+
+/* Liner pattern: inside of the open flap + the pocket well */
+.env-invite-flap::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+  background: var(--env-liner, none);
+  opacity: 0;
+  transition: opacity 0.45s ease 0.35s;
+  pointer-events: none;
+}
+.env-invite-screen[data-phase="flap-open"] .env-invite-flap::before,
+.env-invite-screen[data-phase="rising"] .env-invite-flap::before,
+.env-invite-screen[data-phase="photos"] .env-invite-flap::before,
+.env-invite-screen[data-phase="revealed"] .env-invite-flap::before,
+.env-invite-screen[data-phase="cta"] .env-invite-flap::before {
+  opacity: var(--env-liner-opacity, 0);
+}
+.env-invite-interior::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--env-liner, none);
+  opacity: var(--env-liner-opacity, 0);
+  pointer-events: none;
+}
+
+/* Uploaded seal image instead of the CSS wax seal */
+.env-invite-seal-btn--image {
+  background: none;
+  box-shadow: none;
+}
+.env-invite-seal-btn--image .env-invite-seal-wax-ring,
+.env-invite-seal-btn--image .env-invite-seal-emboss {
+  display: none;
+}
+.env-invite-seal-image {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.35));
+}
+
+/* Monogram on the seal, coloured with --env-seal-monogram */
+.env-invite-seal-monogram-mask {
+  position: absolute;
+  inset: 0;
+  background-color: var(--env-seal-monogram, #5b1f2e);
+  -webkit-mask: var(--env-seal-monogram-image) center / contain no-repeat;
+  mask: var(--env-seal-monogram-image) center / contain no-repeat;
+  opacity: 0.92;
+}
+
+/* ── Realistic liner (dashboard → Envelope → Pattern inside) ──
+   A separate paper sheet glued inside: inset from the edges, with its own grain, a soft
+   shadow where it meets the envelope and an optional foil sheen (all in --env-liner). */
+.env-invite-flap::before {
+  inset: 3.5% 5% 0;
+  clip-path: polygon(0 0, 100% 0, 50% 92%);
+  background: var(--env-liner, none);
+  box-shadow: inset 0 0 18px rgba(0, 0, 0, 0.18);
+}
+.env-invite-flap::after {
+  z-index: 1;
+}
+.env-invite-interior::before {
+  inset: 4% 4% 0;
+  background: var(--env-liner, none);
+  box-shadow:
+    inset 0 14px 22px rgba(0, 0, 0, 0.32),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+}
+
+/* ── Letter extras ── */
+.env-invite-letter-monogram {
+  width: 2.4em;
+  height: 2.4em;
+  background-color: var(--env-ui-brand);
+  -webkit-mask: var(--env-letter-monogram) center / contain no-repeat;
+  mask: var(--env-letter-monogram) center / contain no-repeat;
+  opacity: 0.85;
+  flex-shrink: 0;
+}
+.env-invite-letter-date--long {
+  font-size: 1.05em;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  white-space: normal;
+}
+.env-invite-letter-message {
+  font-family: "SortsMillGoudy", Georgia, "Times New Roman", serif;
+  font-size: 0.92em;
+  font-style: italic;
+  line-height: 1.3;
+  color: var(--env-text-soft);
+  max-width: 92%;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.env-invite-letter-venue {
+  text-transform: none;
+  letter-spacing: 0.06em;
+  line-height: 1.25;
+  max-width: 92%;
+}
+.env-invite-letter-footer {
+  font-family: "Cinzel", serif;
+  font-size: 0.7em;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--env-text-soft);
+}
+
+/* ═══════════ Realistic look (dashboard → Envelope → Look & colours) ═══════════
+   Drawn paper (components/loader/envelope-art.tsx) replaces the flat CSS layers.
+   The animation, timing and stacking are unchanged. */
+
+.env-art-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+/* Back: envelope paper with the liner sheet glued inside (visible above the pocket) */
+.env-invite-screen--realistic .env-invite-back {
+  background: var(--env-base);
+  border: none;
+  border-radius: 5px;
+}
+.env-invite-screen--realistic .env-invite-back::before {
+  /* paper grain over the back */
+  opacity: 1;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' seed='4'/%3E%3CfeColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 0.09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E") 0 0 / 160px 160px;
+}
+.env-invite-screen--realistic .env-invite-back::after {
+  inset: 4.8% 3.7% 0;
+  border: none;
+  border-radius: 3px 3px 0 0;
+  background: var(--env-liner, none);
+  opacity: var(--env-liner-opacity, 0);
+  box-shadow: inset 0 10px 18px rgba(0, 0, 0, 0.22);
+}
+/* the dark well and the flat front skin are not needed */
+.env-invite-screen--realistic .env-invite-interior,
+.env-invite-screen--realistic .env-invite-front-closed,
+.env-invite-screen--realistic .env-invite-flap-shadow {
+  display: none;
+}
+
+/* Front pocket: always shown, drawn as paper */
+.env-invite-screen--realistic .env-invite-pocket {
+  opacity: 1;
+}
+.env-art-front {
+  position: absolute;
+  inset: 0;
+}
+
+/* Flap: outside drawn as paper; inside shows the liner once it flips open */
+.env-invite-screen--realistic .env-invite-flap {
+  background: none;
+  border: none;
+  box-shadow: none;
+  clip-path: none;
+  height: 60%;
+  transform-style: preserve-3d;
+}
+.env-invite-screen--realistic .env-invite-flap::before,
+.env-invite-screen--realistic .env-invite-flap::after {
+  display: none;
+}
+.env-art-flap-out,
+.env-art-flap-in {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+.env-art-flap-in {
+  transform: rotateX(180deg);
+}
+.env-art-flap-in-paper,
+.env-art-flap-in-liner {
+  position: absolute;
+  inset: 0;
+}
+.env-art-flap-in-paper {
+  background: linear-gradient(0deg, var(--env-fold), var(--env-base) 55%, var(--env-highlight));
+}
+.env-art-flap-in-liner {
+  background: var(--env-liner, none);
+  opacity: var(--env-liner-opacity, 0);
+}
+
+/* Wax seal: poured wax SVG, slightly larger than the old disc, with the stamped monogram */
+.env-invite-seal-btn--wax {
+  background: none;
+  box-shadow: none;
+  overflow: visible;
+}
+.env-art-seal-svg {
+  position: absolute;
+  inset: -8%;
+  width: 116%;
+  height: 116%;
+  overflow: visible;
+  pointer-events: none;
+}
+.env-art-stamp {
+  position: absolute;
+  inset: 26%;
+  pointer-events: none;
+}
+.env-art-stamp-layer {
+  position: absolute;
+  inset: 0;
+  -webkit-mask: var(--env-stamp) center / contain no-repeat;
+  mask: var(--env-stamp) center / contain no-repeat;
+}
+/* light catching the lower-right lip of the impression */
+.env-art-stamp-light {
+  background: rgba(255, 236, 214, 0.55);
+  transform: translate(0.7px, 0.9px);
+}
+/* shadow inside the upper-left wall */
+.env-art-stamp-shadow {
+  transform: translate(-0.6px, -0.7px);
+  opacity: 0.85;
+}
+.env-art-stamp-main {
+  opacity: 0.9;
+}
+
+/* Realistic: the side flaps start at the top corners (like a real envelope), so the polaroids
+   are lifted higher — they come out over the opening instead of hiding behind the flaps.
+   (Hidden photos are transparent, so the higher start point never shows.) */
+.env-invite-screen--realistic .env-invite-photos-emerge {
+  transform: translate(-50%, calc(var(--env-width) / var(--env-ratio) * -0.5));
+}
+
+/* Hinge: the open flap's inside meets the back with no seam */
+.env-invite-screen--realistic .env-invite-back {
+  border-radius: 0 0 5px 5px;
+}
+
+/* Realistic: the flap box itself must stay invisible — only its drawn faces show
+   (the classic open-state rule adds an inset shadow that shows as a pale panel) */
+.env-invite-screen.env-invite-screen--realistic .env-invite-flap,
+.env-invite-screen.env-invite-screen--realistic[data-phase] .env-invite-flap {
+  background: none !important;
+  box-shadow: none !important;
+  border: none !important;
+}
+
+/* Realistic: liner in the body starts right at the fold and lines up with the flap's liner,
+   so the pattern runs straight from the flap into the envelope */
+.env-invite-screen--realistic .env-invite-back::after {
+  inset: 0 3.7% 0;
+  border-radius: 0;
+  box-shadow: inset 0 -12px 18px rgba(0, 0, 0, 0.14);
+}
+.env-art-flap-in-liner {
+  /* soft depth toward the point, none at the fold (no seam) */
+  box-shadow: none;
+}
+
+/* ═══════════ Photo layouts: 3 · 2 · none ═══════════
+   Letter and photos are drawn out only part-way, so their bottoms stay tucked in the envelope. */
+
+/* photo band: low enough that the polaroids' bottoms stay inside */
+.env-invite-screen.env-invite-screen--photos-three .env-invite-photos-emerge,
+.env-invite-screen.env-invite-screen--photos-two .env-invite-photos-emerge {
+  transform: translate(-50%, calc(var(--env-width) / var(--env-ratio) * -0.42));
+}
+
+/* 3 photos: the letter's text sits at the top so the fanned photos never cover it */
+.env-invite-screen--photos-three .env-invite-letter-inner {
+  justify-content: flex-start;
+  padding-top: clamp(0.8rem, calc(var(--env-letter-w) * 0.075), 1.3rem);
+}
+
+/* 2 photos: they sit beside the letter — let them reach a little past the envelope's sides */
+.env-invite-screen--photos-two .env-invite-photos-emerge {
+  clip-path: inset(-900px -140px 0 -140px);
+}
+
+/* no photos: a wider, taller letter on its own */
+.env-invite-screen.env-invite-screen--photos-none {
+  --env-letter-w: min(270px, calc(var(--env-width) * 0.7));
+  --env-letter-h: min(300px, calc(var(--env-width) * 0.78));
+}
+
+/* Phones, 3 photos: lower the polaroids so the names on the letter stay clear,
+   drop the middle one a touch more, and bring the side ones in toward the centre */
+@media (max-width: 640px) {
+  .env-invite-screen.env-invite-screen--photos-three .env-invite-photos-emerge {
+    transform: translate(-50%, calc(var(--env-width) / var(--env-ratio) * -0.27));
+  }
+  .env-invite-screen--photos-three .env-invite-photos-emerge .env-invite-polaroid--left {
+    left: -1%;
+  }
+  .env-invite-screen--photos-three .env-invite-photos-emerge .env-invite-polaroid--right {
+    right: -1%;
+  }
+  .env-invite-screen--photos-three .env-invite-photos-emerge .env-invite-polaroid--center {
+    bottom: -5%;
+  }
+  /* 2 photos: a little lower too */
+  .env-invite-screen.env-invite-screen--photos-two .env-invite-photos-emerge {
+    transform: translate(-50%, calc(var(--env-width) / var(--env-ratio) * -0.32));
+  }
+}
+
+/* 3 photos: a wider letter, bigger polaroids spread further left and right */
+.env-invite-screen.env-invite-screen--photos-three {
+  --env-letter-w: min(250px, calc(var(--env-width) * 0.64));
+  --env-polaroid-w: min(140px, calc(var(--env-width) * 0.35));
+  --env-polaroid-h: min(140px, calc(var(--env-width) * 0.35));
+}
+.env-invite-screen--photos-three .env-invite-photos-emerge .env-invite-polaroid--left {
+  left: 0;
+}
+.env-invite-screen--photos-three .env-invite-photos-emerge .env-invite-polaroid--right {
+  right: 0;
+}
+.env-invite-screen--photos-three .env-invite-photos-emerge {
+  clip-path: inset(-900px -160px 0 -160px);
+}
+
+/* a little breathing room above "Save the Date" */
+.env-invite-letter-label {
+  margin-top: 0.45em;
+}
+
+/* 3 photos: middle photo a little lower */
+.env-invite-screen--photos-three .env-invite-photos-emerge .env-invite-polaroid--center {
+  bottom: -7%;
+}
+@media (max-width: 640px) {
+  .env-invite-screen--photos-three .env-invite-photos-emerge .env-invite-polaroid--center {
+    bottom: -11%;
+  }
+}
+
+/* 3 photos: room at the bottom of the card (where the photos overlap), so the text —
+   couple names included — is centred in the upper part and stays visible */
+.env-invite-screen--photos-three .env-invite-letter-inner {
+  justify-content: center;
+  padding-top: clamp(0.45rem, calc(var(--env-letter-w) * 0.04), 0.8rem);
+  padding-bottom: calc(var(--env-letter-h) * 0.32);
+  gap: 0.32em;
+}
+
+/* 3 photos: a taller letter (was min(258px, 66% of the envelope width)) */
+.env-invite-screen.env-invite-screen--photos-three {
+  --env-letter-h: min(305px, calc(var(--env-width) * 0.78));
+}
+
+/* 3 photos: taller (portrait) photos; the band sits a little lower so they still clear the names */
+.env-invite-screen.env-invite-screen--photos-three {
+  --env-polaroid-h: min(180px, calc(var(--env-width) * 0.45));
+}
+@media (max-width: 640px) {
+  .env-invite-screen.env-invite-screen--photos-three .env-invite-photos-emerge {
+    transform: translate(-50%, calc(var(--env-width) / var(--env-ratio) * -0.2));
+  }
+}
+
+/* Phones: once open, the envelope (with letter + photos) sits lower, and
+   "… days to go" gets more room below it */
+@media (max-width: 640px) {
+  .env-invite-focus {
+    /* `translate` composes with the animated transform, so the lift animation is unchanged */
+    translate: 0 0;
+    transition: translate 1.15s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .env-invite-screen[data-phase="revealed"] .env-invite-focus,
+  .env-invite-screen[data-phase="cta"] .env-invite-focus {
+    translate: 0 clamp(2.25rem, 7dvh, 3.5rem);
+  }
+  .env-invite-screen[data-phase="revealed"] .env-invite-days-to-go,
+  .env-invite-screen[data-phase="cta"] .env-invite-days-to-go {
+    /* default is clamp(2rem, 5.5dvh, 3.25rem) */
+    margin-top: clamp(1rem, 3dvh, 1.6rem);
+  }
+}
+
+/* 3 photos: taller letter with room above "Save the Date" (drawn out a bit less so its top stays on screen) */
+.env-invite-screen.env-invite-screen--photos-three {
+  --env-letter-h: min(330px, calc(var(--env-width) * 0.86));
+}
+.env-invite-screen--photos-three .env-invite-letter-inner {
+  padding-top: clamp(0.95rem, calc(var(--env-letter-w) * 0.085), 1.5rem);
+}
+
+/* 3 photos: slightly wider polaroids (was min(140px, 35% of the envelope width)) */
+.env-invite-screen.env-invite-screen--photos-three {
+  --env-polaroid-w: min(152px, calc(var(--env-width) * 0.38));
+}
+
+/* ═══════════ Exit to the hero ═══════════
+   1. photos fly off; the envelope (paper, flap, seal, shadow) sinks and fades
+   2. the letter lifts and grows until its paper fills the screen, its text fading away
+   3. the whole screen — now plain paper — dissolves onto the hero (see app/page.tsx) */
+
+/* keep the letter visible while exiting (the base rule hides the contents) */
+.env-invite-screen[data-phase="exiting"] .env-invite-contents-clip {
+  opacity: 1;
+  visibility: visible;
+  clip-path: none;
+  -webkit-clip-path: none;
+}
+
+/* the growing letter: no shadow (cheaper to animate at this size) */
+.env-invite-screen[data-phase="exiting"] .env-invite-letter {
+  filter: none;
+  box-shadow: none;
+  border-color: transparent;
+}
+.env-invite-screen[data-phase="exiting"] .env-invite-letter-inner,
+.env-invite-screen[data-phase="exiting"] .env-invite-letter-frame {
+  opacity: 0;
+  transition: opacity 0.4s ease 0.15s;
+}
+
+/* envelope parts sink away and fade */
+.env-invite-screen[data-phase="exiting"] .env-invite-back,
+.env-invite-screen[data-phase="exiting"] .env-invite-pocket,
+.env-invite-screen[data-phase="exiting"] .env-invite-flap,
+.env-invite-screen[data-phase="exiting"] .env-invite-front-closed,
+.env-invite-screen[data-phase="exiting"] .env-invite-ground-shadow,
+.env-invite-screen[data-phase="exiting"] .env-invite-ground-contact,
+.env-invite-screen[data-phase="exiting"] .env-invite-days-to-go {
+  opacity: 0 !important;
+  translate: 0 14%;
+  transition:
+    opacity 0.55s ease 0.05s,
+    translate 0.75s cubic-bezier(0.55, 0, 0.75, 0.3) 0.05s;
+}
+
+/* Paper portal for the hand-over to the hero (Hero.tsx): plain letter paper, animated with transforms only */
+.env-invite-portal {
+  position: fixed;
+  z-index: 80;
+  transform-origin: 0 0;
+  background: var(--env-paper);
+  pointer-events: none;
+  will-change: transform, opacity;
+  backface-visibility: hidden;
+}
+
+/* ═══ Hand-over effects (Hero.tsx): glow, rays, gold ring on the opening circle, sparkle burst ═══ */
+.env-invite-fx {
+  position: fixed;
+  inset: 0;
+  z-index: 31; /* just above the envelope screen, which the circle cuts through */
+  pointer-events: none;
+  overflow: hidden;
+}
+.env-invite-fx > * {
+  position: absolute;
+  will-change: transform, opacity;
+}
+.env-invite-fx-glow {
+  width: 280px;
+  height: 280px;
+  margin: -140px 0 0 -140px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.95) 0%, rgba(255, 238, 196, 0.85) 22%, rgba(246, 214, 150, 0.4) 48%, rgba(246, 214, 150, 0) 72%);
+  mix-blend-mode: screen;
+}
+.env-invite-fx-rays {
+  width: 560px;
+  height: 560px;
+  margin: -280px 0 0 -280px;
+  border-radius: 50%;
+  background: repeating-conic-gradient(from 0deg, rgba(255, 240, 205, 0.55) 0deg 4deg, rgba(255, 240, 205, 0) 4deg 18deg);
+  -webkit-mask: radial-gradient(circle, #000 8%, rgba(0, 0, 0, 0.6) 30%, transparent 68%);
+  mask: radial-gradient(circle, #000 8%, rgba(0, 0, 0, 0.6) 30%, transparent 68%);
+  mix-blend-mode: screen;
+}
+.env-invite-fx-ring {
+  width: 100px;
+  height: 100px;
+  margin: -50px 0 0 -50px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 240, 205, 0.95);
+  box-shadow:
+    0 0 6px 1px rgba(246, 223, 166, 0.85),
+    inset 0 0 6px 1px rgba(246, 223, 166, 0.6);
+}
+.env-invite-fx-spark {
+  margin: -3px 0 0 -3px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #fffdf6 0%, #f6dfa6 55%, rgba(246, 223, 166, 0) 100%);
+  box-shadow: 0 0 8px 2px rgba(255, 226, 160, 0.8);
+}
+
+/* Elegant hand-over: a faint cream glow, and the envelope drifts away gently */
+.env-invite-fx-glow {
+  width: 360px;
+  height: 360px;
+  margin: -180px 0 0 -180px;
+  background: radial-gradient(circle, rgba(255, 250, 238, 0.8) 0%, rgba(250, 236, 208, 0.45) 35%, rgba(250, 236, 208, 0) 70%);
+  mix-blend-mode: normal;
+}
+.env-invite-screen[data-phase="exiting"] .env-invite-back,
+.env-invite-screen[data-phase="exiting"] .env-invite-pocket,
+.env-invite-screen[data-phase="exiting"] .env-invite-flap,
+.env-invite-screen[data-phase="exiting"] .env-invite-front-closed,
+.env-invite-screen[data-phase="exiting"] .env-invite-ground-shadow,
+.env-invite-screen[data-phase="exiting"] .env-invite-ground-contact,
+.env-invite-screen[data-phase="exiting"] .env-invite-days-to-go {
+  translate: 0 5%;
+  transition:
+    opacity 0.8s cubic-bezier(0.4, 0, 0.2, 1),
+    translate 1.1s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.env-invite-screen[data-phase="exiting"] .env-invite-letter-inner,
+.env-invite-screen[data-phase="exiting"] .env-invite-letter-frame {
+  transition: opacity 0.7s ease 0.1s;
+}
+
+/* ═══ 2 photos: centred, bigger letter; photos at its sides, inside the envelope, bottoms tucked in ═══ */
+.env-invite-screen.env-invite-screen--photos-two {
+  --env-letter-w: min(250px, calc(var(--env-width) * 0.6));
+  --env-letter-h: min(310px, calc(var(--env-width) * 0.82));
+  --env-polaroid-w: min(132px, calc(var(--env-width) * 0.33));
+  --env-polaroid-h: min(160px, calc(var(--env-width) * 0.4));
+}
+.env-invite-screen.env-invite-screen--photos-two .env-invite-photos-emerge {
+  transform: translate(-50%, calc(var(--env-width) / var(--env-ratio) * -0.3));
+  clip-path: inset(-900px -40px 0 -40px);
+}
+.env-invite-screen--photos-two .env-invite-photos-emerge .env-invite-polaroid--left {
+  left: 0;
+}
+.env-invite-screen--photos-two .env-invite-photos-emerge .env-invite-polaroid--right {
+  right: 0;
+}
+/* text in the upper part of the card, clear of the photos at its lower corners */
+.env-invite-screen--photos-two .env-invite-letter-inner {
+  justify-content: center;
+  padding-top: clamp(0.9rem, calc(var(--env-letter-w) * 0.08), 1.4rem);
+  padding-bottom: calc(var(--env-letter-h) * 0.22);
+}
+@media (max-width: 640px) {
+  .env-invite-screen.env-invite-screen--photos-two .env-invite-photos-emerge {
+    transform: translate(-50%, calc(var(--env-width) / var(--env-ratio) * -0.22));
+  }
+}
+
+/* 2 photos (refined): photos sit further in and lower, overlapping the letter's lower corners,
+   well inside the envelope's sides with their bottoms tucked in */
+.env-invite-screen--photos-two .env-invite-photos-emerge .env-invite-polaroid--left {
+  left: 10%;
+}
+.env-invite-screen--photos-two .env-invite-photos-emerge .env-invite-polaroid--right {
+  right: 10%;
+}
+.env-invite-screen.env-invite-screen--photos-two .env-invite-photos-emerge {
+  transform: translate(-50%, calc(var(--env-width) / var(--env-ratio) * -0.22));
+  clip-path: inset(-900px 0 0 0);
+}
+@media (max-width: 640px) {
+  .env-invite-screen.env-invite-screen--photos-two .env-invite-photos-emerge {
+    transform: translate(-50%, calc(var(--env-width) / var(--env-ratio) * -0.14));
+  }
+}
+
+/* 2 photos (refined again): out to the left and right sides, clear of the names,
+   still within the envelope's width */
+.env-invite-screen--photos-two .env-invite-photos-emerge .env-invite-polaroid--left {
+  left: 0;
+}
+.env-invite-screen--photos-two .env-invite-photos-emerge .env-invite-polaroid--right {
+  right: 0;
+}
+.env-invite-screen.env-invite-screen--photos-two .env-invite-photos-emerge {
+  clip-path: inset(-900px -14px 0 -14px);
+}
+
+/* 2 photos (polish): each photo sits just inside the envelope's side — no hard cut — and a touch higher */
+.env-invite-screen--photos-two .env-invite-photos-emerge .env-invite-polaroid--left {
+  left: 5%;
+}
+.env-invite-screen--photos-two .env-invite-photos-emerge .env-invite-polaroid--right {
+  right: 5%;
+}
+.env-invite-screen.env-invite-screen--photos-two .env-invite-photos-emerge {
+  clip-path: inset(-900px -40px 0 -40px);
+}
+@media (max-width: 640px) {
+  .env-invite-screen.env-invite-screen--photos-two .env-invite-photos-emerge {
+    transform: translate(-50%, calc(var(--env-width) / var(--env-ratio) * -0.2));
+  }
+}
+
+/* ═══ 2 photos (final balance): names readable ═══
+   smaller photos sitting low at the sides (tops below the names, bottoms tucked in),
+   letter text gathered in the upper part of a taller card */
+.env-invite-screen.env-invite-screen--photos-two {
+  --env-letter-h: min(330px, calc(var(--env-width) * 0.86));
+  --env-polaroid-w: min(116px, calc(var(--env-width) * 0.29));
+  --env-polaroid-h: min(136px, calc(var(--env-width) * 0.34));
+}
+.env-invite-screen--photos-two .env-invite-photos-emerge .env-invite-polaroid {
+  padding: 7px 7px 22px;
+}
+.env-invite-screen--photos-two .env-invite-photos-emerge .env-invite-polaroid--left {
+  left: 2%;
+}
+.env-invite-screen--photos-two .env-invite-photos-emerge .env-invite-polaroid--right {
+  right: 2%;
+}
+.env-invite-screen.env-invite-screen--photos-two .env-invite-photos-emerge {
+  transform: translate(-50%, calc(var(--env-width) / var(--env-ratio) * -0.16));
+}
+@media (max-width: 640px) {
+  .env-invite-screen.env-invite-screen--photos-two .env-invite-photos-emerge {
+    transform: translate(-50%, calc(var(--env-width) / var(--env-ratio) * -0.12));
+  }
+}
+.env-invite-screen--photos-two .env-invite-letter-inner {
+  justify-content: center;
+  padding-top: clamp(0.85rem, calc(var(--env-letter-w) * 0.075), 1.3rem);
+  padding-bottom: calc(var(--env-letter-h) * 0.4);
+  gap: 0.34em;
+}
+
+/* ── Important details at the bottom of the letter ── */
+.env-invite-letter-details {
+  position: absolute;
+  left: 50%;
+  bottom: 9%;
+  z-index: 1;
+  width: 46%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.18em;
+  text-align: center;
+  font-size: clamp(8.5px, calc(var(--env-letter-w) * 0.042), 10.5px);
+  line-height: 1.3;
+  color: var(--env-text-soft);
+}
+.env-invite-letter-details > span {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  font-family: "SortsMillGoudy", Georgia, "Times New Roman", serif;
+  font-style: italic;
+}
+.env-invite-letter-details .env-invite-letter-details-lead {
+  font-family: "Cinzel", serif;
+  font-style: normal;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--env-ui-brand);
+}
+/* a fine ornament: hairline · diamond · hairline */
+.env-invite-letter-details-orn {
+  position: relative;
+  width: 70%;
+  height: 7px;
+  margin-bottom: 0.25em;
+  background:
+    linear-gradient(90deg, transparent, color-mix(in srgb, var(--env-ui-brand) 45%, transparent) 40%, transparent 46%, transparent 54%, color-mix(in srgb, var(--env-ui-brand) 45%, transparent) 60%, transparent) center / 100% 1px no-repeat;
+}
+.env-invite-letter-details-orn::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 5px;
+  height: 5px;
+  transform: translate(-50%, -50%) rotate(45deg);
+  border: 1px solid color-mix(in srgb, var(--env-ui-brand) 60%, transparent);
+}
+/* no photos: the details can be a little wider */
+.env-invite-screen--photos-none .env-invite-letter-details {
+  width: 74%;
+}
+/* the details sit low; keep the text block above them when there are no photos */
+.env-invite-screen--photos-none .env-invite-letter-inner {
+  padding-bottom: calc(var(--env-letter-h) * 0.26);
+}
+
+/* more breathing room above "Save the Date" */
+.env-invite-letter-label {
+  margin-top: 0.9em;
+}
+.env-invite-screen--photos-two .env-invite-letter-inner {
+  padding-top: clamp(1.1rem, calc(var(--env-letter-w) * 0.1), 1.7rem);
+}

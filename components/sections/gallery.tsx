@@ -1,13 +1,16 @@
 "use client"
 
-import { useState, useEffect, useCallback } from "react"
+import { useState } from "react"
+import { AnimatePresence, motion } from "motion/react"
 import Link from "next/link"
 import Image from "next/image"
 import localFont from "next/font/local"
-import { X, ChevronLeft, ChevronRight, Camera } from "lucide-react"
+import { Camera } from "lucide-react"
+import { GalleryLightbox } from "@/components/sections/gallery-lightbox"
 import { Cinzel } from "next/font/google"
 import { Section } from "@/components/section"
 import { useSiteConfig } from "@/hooks/use-site-config"
+import { useCornerDecorations } from "@/hooks/use-corner-decorations"
 import { sectionType, welcomeTitleSize } from "@/lib/section-typography"
 
 const cinzel = Cinzel({
@@ -17,6 +20,10 @@ const cinzel = Cinzel({
 
 const theSeasons = localFont({
   src: "../../Font/Fontspring-DEMO-theseasons-reg.otf",
+  // Demo font: only use it for letters — punctuation/digits render as a demo glyph, so let them fall back
+  declarations: [{ prop: "unicode-range", value: "U+0020, U+0041-005A, U+0061-007A" }],
+  fallback: ["Georgia", "Times New Roman", "serif"],
+  adjustFontFallback: "Times New Roman",
   display: "swap",
   variable: "--font-the-seasons",
 })
@@ -119,83 +126,36 @@ const galleryItems = [
 
 ]
 
+/** Bento grid: every so often a photo spans two rows or two columns */
+function bentoSpan(i: number) {
+  const k = i % 7
+  if (k === 0) return "col-span-2 row-span-2"
+  if (k === 3) return "row-span-2"
+  if (k === 5) return "lg:col-span-2"
+  return ""
+}
+
+/** Large outlined number in the corner of a photo */
+function GhostNumber({ n }: { n: number }) {
+  return (
+    <span
+      aria-hidden
+      className={`${cinzel.className} pointer-events-none absolute bottom-1.5 left-2.5 select-none text-[2.4rem] font-light leading-none tracking-wider text-transparent [-webkit-text-stroke:1px_rgba(255,255,255,0.75)] sm:text-[2.8rem] lg:text-[3.2rem]`}
+      style={{ textShadow: "0 2px 18px rgba(0,0,0,0.25)" }}
+    >
+      {String(n).padStart(2, "0")}
+    </span>
+  )
+}
+
 export function Gallery() {
   const siteConfig = useSiteConfig()
+  const corners = useCornerDecorations()
   const brideName = siteConfig.couple.brideNickname || siteConfig.couple.bride
   const groomName = siteConfig.couple.groomNickname || siteConfig.couple.groom
 
-  const [selectedImage, setSelectedImage] = useState<(typeof galleryItems)[0] | null>(null)
-  const [currentIndex, setCurrentIndex] = useState(0)
-  const [isLoading, setIsLoading] = useState(true)
-  // reserved for potential skeleton tracking; not used after fade-in simplification
-  const [touchStartX, setTouchStartX] = useState<number | null>(null)
-  const [touchDeltaX, setTouchDeltaX] = useState(0)
-  const [zoomScale, setZoomScale] = useState(1)
-  const [pan, setPan] = useState({ x: 0, y: 0 })
-  const [pinchStartDist, setPinchStartDist] = useState<number | null>(null)
-  const [pinchStartScale, setPinchStartScale] = useState(1)
-  const [lastTap, setLastTap] = useState(0)
-  const [panStart, setPanStart] = useState<{ x: number; y: number; panX: number; panY: number } | null>(null)
-
-  useEffect(() => {
-    // Simulate loading for better UX
-    const timer = setTimeout(() => setIsLoading(false), 500)
-    return () => clearTimeout(timer)
-  }, [])
-
-  const navigateImage = useCallback((direction: 'prev' | 'next') => {
-    setCurrentIndex((prevIndex) => {
-      let newIndex = prevIndex
-      if (direction === 'next') {
-        newIndex = (prevIndex + 1) % galleryItems.length
-      } else {
-        newIndex = (prevIndex - 1 + galleryItems.length) % galleryItems.length
-      }
-      setSelectedImage(galleryItems[newIndex])
-      return newIndex
-    })
-  }, [])
-
-  useEffect(() => {
-    const handleKeyPress = (e: KeyboardEvent) => {
-      if (!selectedImage) return
-      if (e.key === 'ArrowLeft') navigateImage('prev')
-      if (e.key === 'ArrowRight') navigateImage('next')
-      if (e.key === 'Escape') setSelectedImage(null)
-    }
-
-    window.addEventListener('keydown', handleKeyPress)
-    return () => window.removeEventListener('keydown', handleKeyPress)
-  }, [selectedImage, currentIndex, navigateImage])
-
-  // Prevent background scroll when lightbox is open
-  useEffect(() => {
-    if (selectedImage) {
-      document.body.style.overflow = 'hidden'
-    } else {
-      document.body.style.overflow = ''
-    }
-    return () => {
-      document.body.style.overflow = ''
-    }
-  }, [selectedImage])
-
-  // Preload adjacent images for smoother nav
-  useEffect(() => {
-    if (selectedImage) {
-      const next = new window.Image()
-      next.src = galleryItems[(currentIndex + 1) % galleryItems.length].image
-      const prev = new window.Image()
-      prev.src = galleryItems[(currentIndex - 1 + galleryItems.length) % galleryItems.length].image
-    }
-  }, [selectedImage, currentIndex])
-
-  const clamp = (val: number, min: number, max: number) => Math.min(max, Math.max(min, val))
-  const resetZoom = () => {
-    setZoomScale(1)
-    setPan({ x: 0, y: 0 })
-    setPanStart(null)
-  }
+  /** index of the photo open in the viewer (null = closed) */
+  const [openIndex, setOpenIndex] = useState<number | null>(null)
 
   return (
     <div
@@ -209,35 +169,43 @@ export function Gallery() {
       {/* Corner decorations */}
       <div className="pointer-events-none absolute left-0 top-0 z-10">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src="/decoration/deco/left-top-corner.png"
+        {corners.topLeft && <img
+            loading="lazy"
+            decoding="async"
+          src={corners.topLeft}
           alt=""
           className={CORNER_DECO_CLASS}
-        />
+        />}
       </div>
       <div className="pointer-events-none absolute right-0 top-0 z-10">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src="/decoration/deco/right-top-corner.png"
+        {corners.topRight && <img
+            loading="lazy"
+            decoding="async"
+          src={corners.topRight}
           alt=""
           className={CORNER_DECO_CLASS}
-        />
+        />}
       </div>
       <div className="pointer-events-none absolute bottom-0 left-0 z-10">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src="/decoration/deco/left-bottom-corner.png"
+        {corners.bottomLeft && <img
+            loading="lazy"
+            decoding="async"
+          src={corners.bottomLeft}
           alt=""
           className={CORNER_DECO_CLASS}
-        />
+        />}
       </div>
       <div className="pointer-events-none absolute bottom-0 right-0 z-10">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src="/decoration/deco/right-bottom-corner.png"
+        {corners.bottomRight && <img
+            loading="lazy"
+            decoding="async"
+          src={corners.bottomRight}
           alt=""
           className={CORNER_DECO_CLASS}
-        />
+        />}
       </div>
 
       {/* Header */}
@@ -277,330 +245,97 @@ export function Gallery() {
         </div>
       </div>
 
-      {/* Gallery content — images outside container */}
-      <div className="relative z-20 w-full max-w-6xl mx-auto px-6 sm:px-10 md:px-12 pb-2 sm:pb-3">
-        {isLoading ? (
-          <div className="flex items-center justify-center h-64 sm:h-80 md:h-96">
-            <div
-              className="h-12 w-12 animate-spin rounded-full border-[3px]"
-              style={{
-                borderColor: "color-mix(in srgb, var(--color-welcome-green) 30%, transparent)",
-                borderTopColor: "var(--color-welcome-green)",
-              }}
-            />
+      {/* Gallery */}
+      <div className="relative z-20 mx-auto w-full max-w-6xl px-4 pb-2 sm:px-10 sm:pb-3 md:px-12">
+        {/* Phones: a swipeable row of framed prints */}
+        <div className="sm:hidden">
+          <div
+            className="-mx-4 flex snap-x snap-mandatory gap-4 overflow-x-auto px-[11%] pb-4 pt-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+            aria-label="Gallery — swipe to explore"
+          >
+            {galleryItems.map((item, index) => (
+              <motion.button
+                key={item.image + index}
+                type="button"
+                onClick={() => setOpenIndex(index)}
+                className="group relative w-[78%] shrink-0 snap-center bg-white p-1.5 pb-1.5 shadow-[0_10px_28px_rgba(40,28,16,0.16)] active:scale-[0.98]"
+                initial={{ opacity: 0, y: 18 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, margin: "-20px" }}
+                transition={{ duration: 0.7, delay: Math.min(index, 3) * 0.08, ease: [0.22, 1, 0.36, 1] }}
+                aria-label={`Open photo ${index + 1}`}
+              >
+                <span className="relative block aspect-[3/4] overflow-hidden">
+                  <Image src={item.image} alt={item.text?.trim() || `Gallery photo ${index + 1}`} fill sizes="78vw" className="object-cover" />
+                  <span className="absolute inset-0 bg-gradient-to-t from-black/35 via-transparent to-transparent" aria-hidden />
+                  <GhostNumber n={index + 1} />
+                </span>
+              </motion.button>
+            ))}
           </div>
-        ) : (
-          <>
-            {/* Mobile: swipeable sliding gallery (scroll-snap carousel) */}
-            <div className="sm:hidden">
-              <div
-                className="flex gap-3 overflow-x-auto px-1 pb-3 snap-x snap-mandatory scroll-px-4 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
-                aria-label="Gallery carousel"
-              >
-                {galleryItems.map((item, index) => (
-                  <button
-                    key={item.image + index}
-                    type="button"
-                    className="group relative snap-center shrink-0 w-[82%] overflow-hidden rounded-lg transition-all duration-300"
-                    onClick={() => {
-                      setSelectedImage(item)
-                      setCurrentIndex(index)
-                    }}
-                    aria-label={`Open image ${index + 1}`}
-                  >
-                    <div
-                      className="absolute -inset-0.5 rounded-lg opacity-0 blur-sm transition-opacity duration-300 group-active:opacity-100"
-                      style={{
-                        background:
-                          "color-mix(in srgb, var(--color-welcome-green) 25%, transparent)",
-                      }}
-                    />
+          <p className={`font-goudy-italic mt-1 text-center tracking-wide ${sectionType.label}`} style={{ color: "var(--color-welcome-heading)" }}>
+            Swipe to explore · tap to view
+          </p>
+        </div>
 
-                    <div className="relative aspect-[3/4] overflow-hidden rounded-lg">
-                      <Image
-                        src={item.image}
-                        alt={item.text || `Gallery image ${index + 1}`}
-                        fill
-                        sizes="82vw"
-                        className="object-cover transition-transform duration-500 group-active:scale-[1.02]"
-                      />
-                      <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent opacity-0 group-active:opacity-100 transition-opacity duration-300" />
-                    </div>
+        {/* Tablets & computers: a bento grid — some photos larger, like a magazine spread */}
+        <div className="hidden auto-rows-[150px] grid-cols-3 gap-3 sm:grid md:auto-rows-[170px] md:gap-4 lg:auto-rows-[190px] lg:grid-cols-4 lg:gap-5">
+          {galleryItems.map((item, index) => (
+            <motion.button
+              key={item.image + index}
+              type="button"
+              onClick={() => setOpenIndex(index)}
+              className={`group relative overflow-hidden rounded-[3px] bg-white p-1.5 shadow-[0_8px_24px_rgba(40,28,16,0.12)] transition-shadow duration-500 hover:shadow-[0_14px_36px_rgba(40,28,16,0.2)] ${bentoSpan(index)}`}
+              initial={{ opacity: 0, y: 24 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, margin: "-40px" }}
+              transition={{ duration: 0.8, delay: (index % 4) * 0.08, ease: [0.22, 1, 0.36, 1] }}
+              aria-label={`Open photo ${index + 1}`}
+            >
+              <span className="relative block h-full w-full overflow-hidden">
+                <Image
+                  src={item.image}
+                  alt={item.text?.trim() || `Gallery photo ${index + 1}`}
+                  fill
+                  sizes="(max-width: 1024px) 33vw, 25vw"
+                  className="object-cover transition-transform duration-[1.2s] ease-out group-hover:scale-[1.06]"
+                />
+                <span className="absolute inset-0 bg-gradient-to-t from-black/40 via-black/0 to-transparent opacity-70 transition-opacity duration-500 group-hover:opacity-100" aria-hidden />
+                <GhostNumber n={index + 1} />
+              </span>
+            </motion.button>
+          ))}
+        </div>
 
-                    <div
-                      className="absolute top-2 right-2 rounded-full px-2 py-1 backdrop-blur-sm"
-                      style={{
-                        backgroundColor:
-                          "color-mix(in srgb, var(--color-welcome-navy) 65%, transparent)",
-                      }}
-                    >
-                      <span
-                        className="text-xs font-medium"
-                        style={{ color: "var(--color-welcome-bg)" }}
-                      >
-                        {index + 1}/{galleryItems.length}
-                      </span>
-                    </div>
-                  </button>
-                ))}
-              </div>
-
-              <p
-                className={`font-goudy-italic mt-2 text-center tracking-wide ${sectionType.label}`}
-                style={{ color: "var(--color-welcome-heading)" }}
-              >
-                Swipe to explore
-              </p>
-            </div>
-
-            {/* Tablet/Desktop: grid */}
-            <div className="hidden sm:grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4 md:gap-5 lg:gap-6">
-              {galleryItems.map((item, index) => (
-                <button
-                  key={item.image + index}
-                  type="button"
-                  className="group relative w-full overflow-hidden rounded-xl transition-all duration-300"
-                  onClick={() => {
-                    setSelectedImage(item)
-                    setCurrentIndex(index)
-                  }}
-                  aria-label={`Open image ${index + 1}`}
-                >
-                  <div
-                    className="absolute -inset-0.5 rounded-xl opacity-0 blur-sm transition-opacity duration-300 group-hover:opacity-100"
-                    style={{
-                      background:
-                        "color-mix(in srgb, var(--color-welcome-green) 22%, transparent)",
-                    }}
-                  />
-
-                  <div className="relative aspect-[3/4] md:aspect-square overflow-hidden rounded-xl">
-                    <Image
-                      src={item.image}
-                      alt={item.text || `Gallery image ${index + 1}`}
-                      fill
-                      sizes="(max-width: 768px) 50vw, (max-width: 1024px) 33vw, 20vw"
-                      className="object-cover transition-transform duration-500 group-hover:scale-110"
-                    />
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
-                  </div>
-
-                  <div
-                    className="absolute top-2 right-2 rounded-full px-2 py-1 opacity-0 backdrop-blur-sm transition-opacity duration-300 group-hover:opacity-100"
-                    style={{
-                      backgroundColor:
-                        "color-mix(in srgb, var(--color-welcome-navy) 65%, transparent)",
-                    }}
-                  >
-                    <span
-                      className="text-xs font-medium"
-                      style={{ color: "var(--color-welcome-bg)" }}
-                    >
-                      {index + 1}/{galleryItems.length}
-                    </span>
-                  </div>
-                </button>
-              ))}
-            </div>
-
-            <div className="mt-10 sm:mt-12 md:mt-14 flex justify-center">
-              <Link
-                href="/gallery"
-                className={`${cinzel.className} inline-flex items-center justify-center rounded-full border px-8 py-3 text-[0.625rem] font-semibold uppercase tracking-[0.18em] transition-all duration-300 hover:scale-[1.02] sm:text-[0.6875rem] sm:tracking-[0.22em]`}
-                style={{
-                  backgroundColor: "var(--color-welcome-green)",
-                  borderColor: "color-mix(in srgb, var(--color-welcome-navy) 35%, transparent)",
-                  color: "var(--color-welcome-bg)",
-                  boxShadow:
-                    "0 6px 20px color-mix(in srgb, var(--color-welcome-green) 35%, transparent)",
-                }}
-                onMouseEnter={(e) => {
-                  e.currentTarget.style.backgroundColor = "var(--color-welcome-navy)"
-                  e.currentTarget.style.borderColor = "var(--color-welcome-green)"
-                }}
-                onMouseLeave={(e) => {
-                  e.currentTarget.style.backgroundColor = "var(--color-welcome-green)"
-                  e.currentTarget.style.borderColor =
-                    "color-mix(in srgb, var(--color-welcome-navy) 35%, transparent)"
-                }}
-              >
-                View Full Gallery
-              </Link>
-            </div>
-          </>
-        )}
+        <div className="mt-10 flex justify-center sm:mt-12 md:mt-14">
+          <Link
+            href="/gallery"
+            className={`${cinzel.className} inline-flex items-center justify-center rounded-full border px-8 py-3 text-[0.625rem] font-semibold uppercase tracking-[0.18em] transition-all duration-300 hover:scale-[1.02] sm:text-[0.6875rem] sm:tracking-[0.22em]`}
+            style={{
+              backgroundColor: "var(--color-welcome-green)",
+              borderColor: "color-mix(in srgb, var(--color-welcome-navy) 35%, transparent)",
+              color: "var(--color-welcome-bg)",
+              boxShadow: "0 6px 20px color-mix(in srgb, var(--color-welcome-green) 35%, transparent)",
+            }}
+          >
+            View Full Gallery
+          </Link>
+        </div>
       </div>
 
-      {/* Lightbox Modal */}
-      {selectedImage && (
-        <div
-          className="fixed inset-0 z-[9999] bg-black/95 backdrop-blur-sm flex items-center justify-center p-2 sm:p-4"
-          onClick={() => {
-            setSelectedImage(null)
-            resetZoom()
-          }}
-        >
-            <div
-              className="relative max-w-6xl w-full h-full sm:h-auto flex flex-col items-center justify-center"
-              onTouchStart={(e) => {
-                if (e.touches.length === 1) {
-                  const now = Date.now()
-                  if (now - lastTap < 300) {
-                    setZoomScale((s) => (s > 1 ? 1 : 2))
-                    setPan({ x: 0, y: 0 })
-                  }
-                  setLastTap(now)
-                  const t = e.touches[0]
-                  setTouchStartX(t.clientX)
-                  setTouchDeltaX(0)
-                  if (zoomScale > 1) {
-                    setPanStart({ x: t.clientX, y: t.clientY, panX: pan.x, panY: pan.y })
-                  }
-                }
-                if (e.touches.length === 2) {
-                  const dx = e.touches[0].clientX - e.touches[1].clientX
-                  const dy = e.touches[0].clientY - e.touches[1].clientY
-                  const dist = Math.hypot(dx, dy)
-                  setPinchStartDist(dist)
-                  setPinchStartScale(zoomScale)
-                }
-              }}
-              onTouchMove={(e) => {
-                if (e.touches.length === 2 && pinchStartDist) {
-                  const dx = e.touches[0].clientX - e.touches[1].clientX
-                  const dy = e.touches[0].clientY - e.touches[1].clientY
-                  const dist = Math.hypot(dx, dy)
-                  const scale = clamp((dist / pinchStartDist) * pinchStartScale, 1, 3)
-                  setZoomScale(scale)
-                } else if (e.touches.length === 1) {
-                  const t = e.touches[0]
-                  if (zoomScale > 1 && panStart) {
-                    const dx = t.clientX - panStart.x
-                    const dy = t.clientY - panStart.y
-                    setPan({ x: panStart.panX + dx, y: panStart.panY + dy })
-                  } else if (touchStartX !== null) {
-                    setTouchDeltaX(t.clientX - touchStartX)
-                  }
-                }
-              }}
-              onTouchEnd={() => {
-                setPinchStartDist(null)
-                setPanStart(null)
-                if (zoomScale === 1 && Math.abs(touchDeltaX) > 50) {
-                  navigateImage(touchDeltaX > 0 ? 'prev' : 'next')
-                }
-                setTouchStartX(null)
-                setTouchDeltaX(0)
-              }}
-            >
-            {/* Top bar with counter and close */}
-            <div className="absolute top-0 left-0 right-0 z-30 flex items-center justify-between p-4 sm:p-6">
-              {/* Image counter */}
-              <div
-                className="rounded-full border px-4 py-2 backdrop-blur-md"
-                style={{
-                  backgroundColor: "rgba(0,0,0,0.4)",
-                  borderColor:
-                    "color-mix(in srgb, var(--color-welcome-green) 50%, transparent)",
-                }}
-              >
-                <span
-                  className="text-sm font-medium sm:text-base"
-                  style={{ color: "var(--color-welcome-bg)" }}
-                >
-                  {currentIndex + 1} / {galleryItems.length}
-                </span>
-              </div>
-              
-              {/* Close button */}
-              <button
-                onClick={(e) => {
-                  e.stopPropagation()
-                  setSelectedImage(null)
-                  resetZoom()
-                }}
-                className="bg-black/40 hover:bg-black/60 backdrop-blur-md rounded-full p-2 sm:p-3 transition-all duration-200 border border-white/20 hover:border-white/40"
-                aria-label="Close lightbox"
-              >
-                <X size={20} className="sm:w-6 sm:h-6 text-white" />
-              </button>
-            </div>
-
-            {/* Navigation buttons */}
-            {galleryItems.length > 1 && (
-              <>
-                <button
-                  onClick={(e) => {
-                    e.stopPropagation()
-                    navigateImage('prev')
-                    resetZoom()
-                  }}
-                  className="absolute left-2 sm:left-4 top-1/2 -translate-y-1/2 z-20 bg-black/40 hover:bg-black/60 backdrop-blur-md rounded-full p-3 sm:p-4 transition-all duration-200 border border-white/20 hover:border-white/40"
-                  aria-label="Previous image"
-                >
-                  <ChevronLeft size={24} className="sm:w-7 sm:h-7 text-white" />
-                </button>
-
-                <button
-                  onClick={(e) => {
-                    e.stopPropagation()
-                    navigateImage('next')
-                    resetZoom()
-                  }}
-                  className="absolute right-2 sm:right-4 top-1/2 -translate-y-1/2 z-20 bg-black/40 hover:bg-black/60 backdrop-blur-md rounded-full p-3 sm:p-4 transition-all duration-200 border border-white/20 hover:border-white/40"
-                  aria-label="Next image"
-                >
-                  <ChevronRight size={24} className="sm:w-7 sm:h-7 text-white" />
-                </button>
-              </>
-            )}
-
-            {/* Image container */}
-            <div className="relative w-full h-full flex items-center justify-center pt-16 sm:pt-20 pb-4 sm:pb-6 overflow-hidden">
-              <div
-                className="relative inline-block max-w-full max-h-full"
-                onClick={(e) => e.stopPropagation()}
-              >
-                <Image
-                  src={selectedImage.image || "/placeholder.svg"}
-                  alt={selectedImage.text || "Gallery image"}
-                  width={1200}
-                  height={1600}
-                  sizes="100vw"
-                  priority
-                  style={{
-                    transform: `translate3d(${pan.x}px, ${pan.y}px, 0) scale(${zoomScale})`,
-                    transition: pinchStartDist ? "none" : "transform 200ms ease-out",
-                  }}
-                  className="max-w-full max-h-[75vh] w-auto h-auto sm:max-h-[85vh] object-contain rounded-lg shadow-2xl will-change-transform"
-                />
-                
-                {/* Zoom reset button */}
-                {zoomScale > 1 && (
-                  <button
-                    onClick={(e) => {
-                      e.stopPropagation()
-                      resetZoom()
-                    }}
-                    className="absolute bottom-2 right-2 bg-black/60 hover:bg-black/80 backdrop-blur-md text-white rounded-full px-3 py-1.5 text-xs font-medium border border-white/20 transition-all duration-200"
-                  >
-                    Reset Zoom
-                  </button>
-                )}
-              </div>
-            </div>
-
-            {/* Bottom hint for mobile */}
-            {galleryItems.length > 1 && (
-              <div className="absolute bottom-2 left-1/2 -translate-x-1/2 sm:hidden z-20">
-                <p className="text-xs text-white/60 bg-black/40 backdrop-blur-sm rounded-full px-3 py-1.5 border border-white/10">
-                  Swipe to navigate
-                </p>
-              </div>
-            )}
-          </div>
-        </div>
-      )}
+      {/* Viewer (rendered above everything, incl. the navbar) */}
+      <AnimatePresence>
+        {openIndex !== null && (
+          <GalleryLightbox
+            key="lightbox"
+            items={galleryItems}
+            index={openIndex}
+            onIndex={setOpenIndex}
+            onClose={() => setOpenIndex(null)}
+            numberFont={cinzel.className}
+          />
+        )}
+      </AnimatePresence>
       </Section>
     </div>
   )

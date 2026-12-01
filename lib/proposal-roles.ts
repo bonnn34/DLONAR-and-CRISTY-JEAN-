@@ -90,10 +90,13 @@ export function getRoleSingular(title: string): string {
   return title.endsWith("s") ? title.slice(0, -1) : title
 }
 
-function getProposalRoleCategories(category: ProposalRole["category"]): Set<string> {
+function getProposalRoleCategories(
+  category: ProposalRole["category"],
+  roles: ProposalRole[] = PROPOSAL_ROLES,
+): Set<string> {
   const categories = new Set<string>()
 
-  for (const role of PROPOSAL_ROLES) {
+  for (const role of roles) {
     if (role.category !== category) continue
     for (const sheetCategory of getRoleSheetCategories(role)) {
       categories.add(sheetCategory)
@@ -105,9 +108,10 @@ function getProposalRoleCategories(category: ProposalRole["category"]): Set<stri
 
 export function countFilledNamesByProposalRoles(
   entourageRows: Array<{ Name?: string; RoleCategory?: string }>,
-  sponsorRows: Array<{ MalePrincipalSponsor?: string; FemalePrincipalSponsor?: string }>
+  sponsorRows: Array<{ MalePrincipalSponsor?: string; FemalePrincipalSponsor?: string }>,
+  roles: ProposalRole[] = PROPOSAL_ROLES,
 ) {
-  const entourageCategories = getProposalRoleCategories("Entourage")
+  const entourageCategories = getProposalRoleCategories("Entourage", roles)
 
   const filledEntourage = entourageRows.filter((row) => {
     const name = (row.Name ?? "").trim()

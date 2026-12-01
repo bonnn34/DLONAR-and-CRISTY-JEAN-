@@ -2,8 +2,17 @@
 
 import { createContext, useContext, useRef, ReactNode, useCallback } from "react"
 
+/** Whatever is playing the background music (an <audio> file or a hidden YouTube player). */
+export interface MusicController {
+  play: () => Promise<void> | void
+  pause: () => void
+  isPaused: () => boolean
+  /** True once music has actually started (stops the "start on first tap" listener) */
+  hasStarted?: () => boolean
+}
+
 interface AudioContextType {
-  audioRef: React.RefObject<HTMLAudioElement | null>
+  controllerRef: React.MutableRefObject<MusicController | null>
   pauseMusic: () => void
   resumeMusic: () => void
 }
@@ -11,27 +20,28 @@ interface AudioContextType {
 const AudioContext = createContext<AudioContextType | null>(null)
 
 export function AudioProvider({ children }: { children: ReactNode }) {
-  const audioRef = useRef<HTMLAudioElement | null>(null)
+  const controllerRef = useRef<MusicController | null>(null)
   const interruptedByExternalRef = useRef(false)
 
+  // Used by sections that play their own media (couple video, playlist)
   const pauseMusic = useCallback(() => {
-    if (audioRef.current && !audioRef.current.paused) {
+    const c = controllerRef.current
+    if (c && !c.isPaused()) {
       interruptedByExternalRef.current = true
-      audioRef.current.pause()
+      c.pause()
     }
   }, [])
 
   const resumeMusic = useCallback(() => {
-    if (interruptedByExternalRef.current && audioRef.current?.paused) {
-      audioRef.current.play().catch((error) => {
-        console.log("Resume playback blocked:", error)
-      })
+    const c = controllerRef.current
+    if (interruptedByExternalRef.current && c?.isPaused()) {
+      Promise.resolve(c.play()).catch((error) => console.log("Resume playback blocked:", error))
     }
     interruptedByExternalRef.current = false
   }, [])
 
   return (
-    <AudioContext.Provider value={{ audioRef, pauseMusic, resumeMusic }}>
+    <AudioContext.Provider value={{ controllerRef, pauseMusic, resumeMusic }}>
       {children}
     </AudioContext.Provider>
   )
@@ -44,7 +54,3 @@ export function useAudio() {
   }
   return context
 }
-
-
-
-

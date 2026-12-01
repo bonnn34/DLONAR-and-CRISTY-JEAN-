@@ -2,11 +2,19 @@
 
 import React from "react"
 import localFont from "next/font/local"
+import { motion } from "motion/react"
 import { StorySection } from "@/components/StorySection"
+import { useSiteConfig } from "@/hooks/use-site-config"
+import { useCornerDecorations } from "@/hooks/use-corner-decorations"
+import { DEFAULT_LOVE_STORY, imageSide, type LoveStoryContent, type StoryChapter } from "@/lib/love-story-content"
 import { layeredSectionTitleSize, sectionType } from "@/lib/section-typography"
 
 const theSeasons = localFont({
   src: "../../Font/Fontspring-DEMO-theseasons-reg.otf",
+  // Demo font: only use it for letters — punctuation/digits render as a demo glyph, so let them fall back
+  declarations: [{ prop: "unicode-range", value: "U+0020, U+0041-005A, U+0061-007A" }],
+  fallback: ["Georgia", "Times New Roman", "serif"],
+  adjustFontFallback: "Times New Roman",
   display: "swap",
   variable: "--font-the-seasons",
 })
@@ -42,7 +50,7 @@ function OrnamentalDivider() {
   )
 }
 
-function LoveStoryTitle() {
+function LoveStoryTitle({ title, subtitle }: { title: string; subtitle: string }) {
   return (
     <h1
       className="welcome-title-lockup relative mx-auto w-full max-w-full text-center mt-8 sm:mt-10 md:mt-12"
@@ -60,7 +68,7 @@ function LoveStoryTitle() {
           color: "var(--color-welcome-navy)",
         }}
       >
-       Our Love Story
+        {title}
       </span>
       <span
         aria-hidden
@@ -70,44 +78,59 @@ function LoveStoryTitle() {
           color: "var(--color-welcome-green)",
         }}
       >
-        Our Journey to Forever
+        {subtitle}
       </span>
-      <span className="sr-only">Our Journey to Forever</span>
+      <span className="sr-only">{subtitle}</span>
     </h1>
   )
 }
 
-export function LoveStory() {
+function Corner({ src, className }: { src: string; className: string }) {
+  if (!src) return null
   return (
-    <div className={`${theSeasons.variable} ${aboveTheBeyond.variable} relative min-h-screen overflow-x-hidden`}>
+    <div className={`pointer-events-none absolute ${className}`}>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img loading="lazy" decoding="async" src={src} alt="" className={CORNER_DECO_CLASS} />
+    </div>
+  )
+}
+
+/** Chapter background as StorySection expects it ("auto" keeps the light/dark alternation). */
+function chapterBackground(c: StoryChapter) {
+  if (c.background === "color" && c.backgroundColor) return { kind: "color" as const, color: c.backgroundColor }
+  if (c.background === "image" && c.backgroundImage) return { kind: "image" as const, image: c.backgroundImage, overlay: Number(c.overlay) || 0 }
+  return undefined
+}
+
+export function LoveStory() {
+  const siteConfig = useSiteConfig()
+  const story: LoveStoryContent = (siteConfig.loveStory as LoveStoryContent) ?? DEFAULT_LOVE_STORY
+  const chapters = story.chapters.filter((c) => !c.hidden && (c.image || c.text.trim()))
+  // this section's own corner images, hidden when corner decorations are switched off
+  const deco = useCornerDecorations(story.decorations)
+
+  return (
+    <div id="love-story" className={`${theSeasons.variable} ${aboveTheBeyond.variable} relative min-h-screen scroll-mt-14 overflow-x-hidden md:scroll-mt-16`}>
       <div
         className="relative px-4 pb-2 pt-8 text-center sm:pt-10 md:pt-12"
         style={{ background: "var(--color-welcome-bg)" }}
       >
-        <div className="pointer-events-none  absolute right-0 top-0 z-10">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src="/decoration/deco/right-top-corner.png"
-            alt=""
-            className={CORNER_DECO_CLASS}
-          />
-        </div>
-        <div className="pointer-events-none absolute left-0 top-0 z-10">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src="/decoration/deco/left-top-corner.png"
-            alt=""
-            className={CORNER_DECO_CLASS}
-          />
-        </div>
-        <div className="relative z-20 mx-auto max-w-5xl @container/love-story">
+        <Corner src={deco.topRight} className="right-0 top-0 z-10" />
+        <Corner src={deco.topLeft} className="left-0 top-0 z-10" />
+        <motion.div
+          className="relative z-20 mx-auto max-w-5xl @container/love-story"
+          initial={{ opacity: 0, y: 24 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, margin: "-60px" }}
+          transition={{ duration: 1.1, ease: [0.22, 1, 0.36, 1] }}
+        >
           <div className="mx-auto mb-5 sm:mb-6 md:mb-7">
             <OrnamentalDivider />
           </div>
           <div className="mx-auto">
-            <LoveStoryTitle />
+            <LoveStoryTitle title={story.title} subtitle={story.subtitle} />
           </div>
-        </div>
+        </motion.div>
 {/* 
         <p
           className="font-goudy-italic mx-auto mt-4 max-w-xl text-[0.75rem] leading-snug sm:mt-5 sm:text-[0.8125rem] md:mt-6 md:text-[0.84375rem]"
@@ -117,203 +140,60 @@ export function LoveStory() {
         </p> */}
       </div>
 
-      <StorySection
-  theme="light"
-  layout="image-left"
-  isFirst={true}
-  // title="Two Strangers, One Unexpected Journey"
-  imageSrc="/mobile-background/couples (1).webp"
-  text={
-    <>
-      <p className="mb-4">
-      In 2018, what started as two strangers meeting turned into a beautiful journey neither of them expected.
-      </p>
-    </>
-  }
-/>
+      {chapters.map((c, i) => (
+        <StorySection
+          key={`${c.image}-${i}`}
+          theme={i % 2 === 0 ? "light" : "dark"}
+          layout={imageSide(story.layout, i) === "left" ? "image-left" : "image-right"}
+          isFirst={i === 0}
+          isLast={i === chapters.length - 1}
+          title={c.title || undefined}
+          imageSrc={c.image}
+          background={chapterBackground(c)}
+          textColor={c.textColor || undefined}
+          text={c.text
+            .split(/\n\s*\n/)
+            .map((p) => p.trim())
+            .filter(Boolean)
+            .map((p, pi) => (
+              <p key={pi}>{p}</p>
+            ))}
+        />
+      ))}
 
-<StorySection
-  theme="dark"
-  layout="image-right"
-  imageSrc="/mobile-background/couples (2).webp"
-  // title="Endless Teasing, Growing Friendship"
-  text={
-    <>
-      <p className="mb-4">
-      From playful conversations and Gilbert's endless teasing of Kameel, a friendship slowly grew into something deeper.
-      </p>
-    </>
-  }
-/>
-
-<StorySection
-  theme="light"
-  layout="image-left"
-  imageSrc="/mobile-background/couples (3).webp"
-  // title="A Love That Grew Stronger"
-  text={
-    <>
-      <p>
-      Behind the jokes and little arguments was a love that continued to grow stronger every day.
-      </p>
-    </>
-  }
-/>
-
-<StorySection
-  theme="dark"
-  layout="image-right"
-  imageSrc="/mobile-background/couples (4).webp"
-  // title="The Season of Distance"
-  text={
-    <>
-      <p>
-      Then in 2024, came the season of distance. As they began their long-distance relationship, they learned that love is not measured by the miles between them, but by the choice to keep choosing each other.
-      </p>
-    </>
-  }
-/>
-
-<StorySection
-  theme="light"
-  layout="image-left"
-  imageSrc="/mobile-background/couples (5).webp"
-  // title="Calls, Prayers, and Patience"
-  text={
-    <>
-      <p>
-      Through countless calls, prayers, patience, and waiting, they proved that love can overcome any distance.
-      </p>
-    </>
-  }
-/>
-
-<StorySection
-  theme="dark"
-  layout="image-right"
-  imageSrc="/mobile-background/couples (6).webp"
-  // title="The Question, in Taiwan"
-  text={
-    <>
-      <p className="mb-4">
-      In 2025, in Taiwan, Gilbert asked Kameel the most important question of their lives.
-      </p>
-    </>
-  }
-/>
-
-<StorySection
-  theme="light"
-  layout="image-left"
-  imageSrc="/mobile-background/couples (7).webp"
-  // title="A Heart Full of Love, and a Yes"
-  text={
-    <>
-      <p className="mb-4">
-      And with a heart full of love, Kameel said yes.
-      </p>
-    </>
-  }
-/>
-
-<StorySection
-  theme="dark"
-  layout="image-right"
-  imageSrc="/mobile-background/couples (8).webp"
-  // title="Surrounded by Those Who Matter Most"
-  text={
-    <>
-      <p className="mb-4">
-      Now in 2026, surrounded by the people who mean the most to them, they begin their forever.
-      </p>
-    </>
-  }
-/>
-
-<StorySection
-  theme="light"
-  layout="image-left"
-  imageSrc="/mobile-background/couples (9).webp"
-  // title="From Strangers to Best Friends"
-  text={
-    <>
-      <p className="mb-4">
-      From strangers, to best friends, to forever partners.
-      </p>
-    </>
-  }
-/>
-
-<StorySection
-  theme="dark"
-  layout="image-right"
-  imageSrc="/mobile-background/couples (10).webp"
-  // title="Their Greatest Adventure Begins"
-  text={
-    <>
-      <p className="mb-4">
-      Their greatest adventure begins — a lifetime of love, chosen again and again, no matter the distance.
-      </p>
-    </>
-  }
-/>
-
-<StorySection
-  theme="light"
-  layout="image-left"
-  isLast={true}
-  imageSrc="/mobile-background/couples (11).webp"
-  // title="Habangbuhay"
-  text={
-    <>
-      <p className="mb-4">
-      From two strangers meeting in 2018, through years of teasing, laughter, distance, and prayer, to a yes in Taiwan — Gilbert and Kameel are ready to say "I do."
-      </p>
-      <p>
-      Join us as we begin forever.
-      </p>
-    </>
-  }
-/>
-<div
+      <div
         className="relative px-4 pb-16 pt-8 text-center sm:pb-20 sm:pt-10 md:pb-24 md:pt-12"
         style={{ background: "var(--color-welcome-bg)" }}
       >
-        <div className="pointer-events-none absolute bottom-0 left-0 z-20">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src="/decoration/deco/left-bottom-corner.png"
-            alt=""
-            className={CORNER_DECO_CLASS}
-          />
-        </div>
-        <div className="pointer-events-none absolute bottom-0 right-0 z-20">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src="/decoration/deco/right-bottom-corner.png"
-            alt=""
-            className={CORNER_DECO_CLASS}
-          />
-        </div>
-        <div className="relative z-20">
+        <Corner src={deco.bottomLeft} className="bottom-0 left-0 z-20" />
+        <Corner src={deco.bottomRight} className="bottom-0 right-0 z-20" />
+        <motion.div
+          className="relative z-20"
+          initial={{ opacity: 0, y: 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, margin: "-40px" }}
+          transition={{ duration: 1.1, ease: [0.22, 1, 0.36, 1] }}
+        >
           <div className="mx-auto mb-5 sm:mb-6">
             <OrnamentalDivider />
           </div>
+          {story.quote.show && story.quote.text && (
           <blockquote className="mx-auto max-w-xl px-2">
             <p
               className={`font-goudy-italic ${sectionType.textRelaxed} italic leading-relaxed`}
               style={{ color: "var(--color-welcome-text)" }}
             >
-              &ldquo;I have found the one whom my soul loves.&rdquo;
+              &ldquo;{story.quote.text}&rdquo;
             </p>
             <footer
               className={`font-goudy-italic mt-2 sm:mt-3 ${sectionType.label} not-italic tracking-wide`}
               style={{ color: "var(--color-welcome-green)" }}
             >
-              — Song of Solomon 3: 4
+              {story.quote.source && <>— {story.quote.source}</>}
             </footer>
           </blockquote>
-        </div>
+          )}
+        </motion.div>
       </div>
     </div>
   )

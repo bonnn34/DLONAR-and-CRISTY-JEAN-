@@ -2,11 +2,13 @@
 
 /* eslint-disable react/no-unknown-property */
 import { Canvas, useFrame, useThree } from "@react-three/fiber"
-import { forwardRef, useRef, useMemo, useLayoutEffect } from "react"
+import { forwardRef, useRef, useMemo, useLayoutEffect, useEffect } from "react"
 import { Color } from "three"
 
 const hexToNormalizedRGB = (hex) => {
-  hex = hex.replace("#", "")
+  hex = String(hex || "").replace("#", "")
+  if (hex.length === 3) hex = hex.split("").map((c) => c + c).join("")
+  if (!/^[0-9a-f]{6}/i.test(hex)) hex = "E0B4B1"
   return [
     Number.parseInt(hex.slice(0, 2), 16) / 255,
     Number.parseInt(hex.slice(2, 4), 16) / 255,
@@ -81,7 +83,8 @@ const SilkPlane = forwardRef(function SilkPlane({ uniforms }, ref) {
   }, [ref, viewport])
 
   useFrame((_, delta) => {
-    ref.current.material.uniforms.uTime.value += 0.1 * delta
+    // clamp so the pattern doesn't jump after the tab was hidden
+    ref.current.material.uniforms.uTime.value += 0.1 * Math.min(delta, 0.1)
   })
 
   return (
@@ -93,9 +96,38 @@ const SilkPlane = forwardRef(function SilkPlane({ uniforms }, ref) {
 })
 SilkPlane.displayName = "SilkPlane"
 
-const Silk = ({ speed = 5, scale = 1, color = "#E0B4B1", noiseIntensity = 0.5, rotation = 0 }) => {
+// The silk motion is slow and smooth, so ~30fps is visually identical to 60fps
+// while halving GPU work. Rendering also pauses while the tab is hidden.
+function FrameDriver({ fps = 30 }) {
+  const invalidate = useThree((state) => state.invalidate)
+  useEffect(() => {
+    const id = setInterval(() => {
+      if (!document.hidden) invalidate()
+    }, 1000 / fps)
+    return () => clearInterval(id)
+  }, [invalidate, fps])
+  return null
+}
+
+/** Pushes new prop values into the live uniforms and redraws at once (no remount, no time reset). */
+function UniformSync({ uniforms, speed, scale, noiseIntensity, color, rotation }) {
+  const invalidate = useThree((state) => state.invalidate)
+  useEffect(() => {
+    uniforms.uSpeed.value = speed
+    uniforms.uScale.value = scale
+    uniforms.uNoiseIntensity.value = noiseIntensity
+    uniforms.uColor.value.setRGB(...hexToNormalizedRGB(color))
+    uniforms.uRotation.value = rotation
+    invalidate()
+  }, [uniforms, speed, scale, noiseIntensity, color, rotation, invalidate])
+  return null
+}
+
+const Silk = ({ speed = 5, scale = 1, color = "#E0B4B1", noiseIntensity = 0.5, rotation = 0, fps = 30 }) => {
   const meshRef = useRef()
 
+  // One uniforms object for the material's whole life: three.js keeps the object it was created with,
+  // so replacing it would ignore new settings (and reset the animation clock).
   const uniforms = useMemo(
     () => ({
       uSpeed: { value: speed },
@@ -105,12 +137,19 @@ const Silk = ({ speed = 5, scale = 1, color = "#E0B4B1", noiseIntensity = 0.5, r
       uRotation: { value: rotation },
       uTime: { value: 0 },
     }),
-    [speed, scale, noiseIntensity, color, rotation],
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [],
   )
 
   return (
-    <Canvas dpr={[1, 2]} frameloop="always">
+    <Canvas
+      dpr={1}
+      frameloop="demand"
+      gl={{ antialias: false, powerPreference: "low-power", alpha: false, stencil: false, depth: false }}
+    >
       <SilkPlane ref={meshRef} uniforms={uniforms} />
+      <UniformSync uniforms={uniforms} speed={speed} scale={scale} noiseIntensity={noiseIntensity} color={color} rotation={rotation} />
+      <FrameDriver fps={fps} />
     </Canvas>
   )
 }

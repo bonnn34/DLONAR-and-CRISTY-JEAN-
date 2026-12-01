@@ -1,183 +1,291 @@
 "use client"
 
-import { useState, useEffect, useMemo, useRef } from "react"
+import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import Link from "next/link"
-import { useSiteConfig } from "@/hooks/use-site-config"
 import Image from "next/image"
-import StaggeredMenu from "./StaggeredMenu"
 import { Cormorant_Garamond } from "next/font/google"
+import { AnimatePresence, motion } from "motion/react"
+import { useSiteConfig } from "@/hooks/use-site-config"
+import { goToSection } from "@/lib/nav-scroll"
+import { NavMenu, type NavLink } from "@/components/nav-menu"
+import type { PageSectionId, SectionLayoutItem } from "@/lib/section-layout"
 
-const cormorant = Cormorant_Garamond({
-  subsets: ["latin"],
-  weight: ["400"],
-})
+const cormorant = Cormorant_Garamond({ subsets: ["latin"], weight: ["400", "500", "600"], style: ["normal", "italic"] })
 
-// Palette lives in globals.css → @theme inline → --color-motif-*
-// Edit there once to update every component.
+/**
+ * Menu entry for each page section (anchor on the page + short label). `null` = not in the menu.
+ * Only sections switched on in dashboard → Page Sections are listed, in that order.
+ */
+const SECTION_NAV: Record<PageSectionId, NavLink | null> = {
+  welcome: null, // sits right under Home
+  "couple-video": { href: "#couple-video", label: "Our Video" },
+  "love-story": { href: "#love-story", label: "Love Story" },
+  countdown: { href: "#countdown", label: "Countdown" },
+  gallery: { href: "#gallery", label: "Gallery" },
+  messages: { href: "#messages", label: "Messages" },
+  details: { href: "#details", label: "Details" },
+  "wedding-timeline": { href: "#wedding-timeline", label: "Timeline" },
+  entourage: { href: "#entourage", label: "Entourage" },
+  "guest-list": { href: "#guest-list", label: "RSVP" },
+  "book-of-guests": { href: "#guests", label: "Guestbook" },
+  "wedding-playlist": { href: "#playlist", label: "Playlist" },
+  faq: { href: "#faq", label: "FAQ" },
+  accommodation: { href: "#accommodation", label: "Travel & Stay" },
+  registry: { href: "#registry", label: "Gifts" },
+  "snap-share": { href: "#snap-share", label: "Snap & Share" },
+  "guest-photos": { href: "#guest-photos", label: "Guest Photos" },
+}
 
+const HOME: NavLink = { href: "#home", label: "Home" }
 
-const navLinks = [
-  { href: "#home", label: "Home" },
-  { href: "#countdown", label: "Countdown" },
-  { href: "#gallery", label: "Gallery" },
-  { href: "#messages", label: "Messages" },
-  { href: "#details", label: "Details" },
-  // { href: "#accommodation", label: "Stay" },
-  { href: "#entourage", label: "Entourage" },
-  { href: "#sponsors", label: "Sponsors" },
-  { href: "#guest-list", label: "RSVP" },
-  { href: "#registry", label: "Registry" },
-  { href: "#faq", label: "FAQ" },
-]
+export function navLinksFor(sections: SectionLayoutItem[] | null | undefined): NavLink[] {
+  const links = (sections ?? [])
+    .filter((s) => !s.hidden)
+    .map((s) => SECTION_NAV[s.id])
+    .filter((l): l is NavLink => l !== null)
+  return [HOME, ...links]
+}
 
-export function Navbar() {
+export function Navbar({ sections }: { sections?: SectionLayoutItem[] | null }) {
   const siteConfig = useSiteConfig()
-  const [isScrolled, setIsScrolled] = useState(false)
+  /** True while the hero photo is behind the bar → transparent bar */
+  const [overHero, setOverHero] = useState(true)
   const [activeSection, setActiveSection] = useState("#home")
-
+  const [menuOpen, setMenuOpen] = useState(false)
+  /** Scrolling down past the hero: the top bar slides away and a floating pill rises at the bottom */
+  const [scrolledDown, setScrolledDown] = useState(false)
   const rafIdRef = useRef<number | null>(null)
+  const lastYRef = useRef(0)
 
+  const links = useMemo(() => navLinksFor(sections), [sections])
+  const rsvp = links.find((l) => l.href === "#guest-list")
+  const linkKey = links.map((l) => l.href).join(",")
+
+  // Transparent while the hero is behind the bar, solid colour in every other section.
+  // Watches the hero itself (works whatever scrolls), with a scroll check as backup.
   useEffect(() => {
-    const onScroll = () => {
+    let observer: IntersectionObserver | null = null
+    let tries = 0
+    let retry: number | undefined
+
+    const check = () => {
       if (rafIdRef.current != null) return
       rafIdRef.current = window.requestAnimationFrame(() => {
         rafIdRef.current = null
-        setIsScrolled(window.scrollY > 50)
+        const hero = document.getElementById("home")
+        const pastHero = hero ? hero.getBoundingClientRect().bottom <= 72 : window.scrollY >= 50
+        setOverHero(!pastHero)
+        // direction: hide the top bar going down, bring it back going up (small moves ignored)
+        const y = window.scrollY
+        const dy = y - lastYRef.current
+        if (!pastHero || y < 80) setScrolledDown(false)
+        else if (dy > 8) setScrolledDown(true)
+        else if (dy < -8) setScrolledDown(false)
+        if (Math.abs(dy) > 8 || y < 80) lastYRef.current = y
       })
     }
 
-    window.addEventListener("scroll", onScroll, { passive: true })
+    const attach = () => {
+      const hero = document.getElementById("home")
+      if (!hero) {
+        // the hero may mount a moment after the navbar
+        if (tries++ < 20) retry = window.setTimeout(attach, 150)
+        return
+      }
+      observer = new IntersectionObserver(([entry]) => setOverHero(entry.isIntersecting), {
+        // the bar is ~64px tall: count the hero as "behind the bar" only while it reaches below it
+        rootMargin: "-72px 0px 0px 0px",
+        threshold: 0,
+      })
+      observer.observe(hero)
+    }
+
+    attach()
+    check()
+    window.addEventListener("scroll", check, { passive: true })
+    window.addEventListener("resize", check)
     return () => {
+      observer?.disconnect()
+      window.clearTimeout(retry)
       if (rafIdRef.current != null) cancelAnimationFrame(rafIdRef.current)
-      window.removeEventListener("scroll", onScroll as EventListener)
+      window.removeEventListener("scroll", check)
+      window.removeEventListener("resize", check)
     }
   }, [])
 
+  // Highlight the section in view (re-run when the list of sections changes)
   useEffect(() => {
-    if (typeof window === "undefined") return
-    const sectionIds = navLinks.map(l => l.href.substring(1))
-    const elements = sectionIds
-      .map(id => document.getElementById(id))
+    const elements = linkKey
+      .split(",")
+      .map((href) => document.getElementById(href.slice(1)))
       .filter((el): el is HTMLElement => !!el)
-
     if (elements.length === 0) return
 
     const observer = new IntersectionObserver(
       (entries) => {
-        const visible = entries
-          .filter(e => e.isIntersecting)
-          .sort((a, b) => (b.intersectionRatio - a.intersectionRatio))
-        if (visible.length > 0) {
-          const topMost = visible[0]
-          if (topMost.target && topMost.target.id) {
-            const newActive = `#${topMost.target.id}`
-            setActiveSection(prev => (prev === newActive ? prev : newActive))
-          }
-        }
+        const visible = entries.filter((e) => e.isIntersecting).sort((a, b) => b.intersectionRatio - a.intersectionRatio)
+        const id = visible[0]?.target.id
+        if (id) setActiveSection((prev) => (prev === `#${id}` ? prev : `#${id}`))
       },
-      {
-        root: null,
-        rootMargin: "-20% 0px -70% 0px",
-        threshold: [0, 0.1, 0.25, 0.5, 0.75, 1]
-      }
+      { root: null, rootMargin: "-20% 0px -70% 0px", threshold: [0, 0.25, 0.5, 1] },
     )
-
-    elements.forEach(el => observer.observe(el))
+    elements.forEach((el) => observer.observe(el))
     return () => observer.disconnect()
-  }, [])
+  }, [linkKey])
 
-  const menuItems = useMemo(() => navLinks.map((l) => ({ label: l.label, ariaLabel: `Go to ${l.label}`, link: l.href })), [])
+  const closeMenu = useCallback(() => setMenuOpen(false), [])
+
+  /** Close the menu (if open), then glide to the section. */
+  const navigate = useCallback(
+    (href: string) => {
+      const wasOpen = menuOpen
+      setMenuOpen(false)
+      setActiveSection(href)
+      // wait for the menu to release the page scroll lock before moving
+      window.setTimeout(
+        () => void goToSection(href),
+        wasOpen ? 220 : 0,
+      )
+    },
+    [menuOpen],
+  )
+  const onLinkClick = (href: string) => (e: React.MouseEvent) => {
+    e.preventDefault()
+    navigate(href)
+  }
+
+  const { couple, wedding, ceremony } = siteConfig
+  const topHidden = scrolledDown && !menuOpen
+  const currentLabel = links.find((l) => l.href === activeSection)?.label ?? ""
+  const names = `${couple.groomNickname} & ${couple.brideNickname}`
 
   return (
-    <nav
-      className={`fixed top-0 left-0 right-0 z-50 transition-all duration-700 ease-out ${
-        isScrolled
-          ? "bg-motif-deep backdrop-blur-xl shadow-[0_10px_40px_rgba(91,102,85,0.35)] border-b border-motif-medium/70"
-          : "bg-motif-deep/92 backdrop-blur-lg border-b border-motif-medium/60"
-      }`}
-    >
-      {/* Elegant glow effect when scrolled */}
-      {isScrolled && (
-        <div className="absolute inset-0 bg-gradient-to-r from-motif-cream/8 via-motif-cream/4 to-motif-cream/8 pointer-events-none" />
-      )}
-      {/* Subtle texture overlay for depth */}
-      <div className="absolute inset-0 bg-gradient-to-b from-motif-cream/5 via-transparent to-motif-cream/8 pointer-events-none" />
-      
-      <div className="max-w-7xl mx-auto px-3 sm:px-4 lg:px-8 relative">
-        <div className="flex justify-between items-center h-12 sm:h-14 md:h-16">
-          <Link href="#home" className="flex-shrink-0 group relative z-10">
-            <div className="relative w-9 h-9 sm:w-10 sm:h-10 md:w-12 md:h-12">
-              <Image
-                src={siteConfig.couple.monogram}
-                alt={`${siteConfig.couple.groomNickname} & ${siteConfig.couple.brideNickname} Monogram`}
-                fill
-                className="object-contain group-hover:scale-110 group-active:scale-105 transition-all duration-500 drop-shadow-[0_4px_16px_rgba(255,255,255,0.3)] group-hover:drop-shadow-[0_6px_22px_rgba(255,255,255,0.4)]"
-                style={{
-                  filter: "brightness(0) invert(1)",
-                }}
-              />
-            </div>
-            
-            {/* Subtle background glow on hover */}
-            <div className="absolute inset-0 bg-gradient-to-r from-transparent via-motif-cream/30 to-transparent rounded-lg opacity-0 group-hover:opacity-100 transition-opacity duration-500 blur-xl -z-10" />
-          </Link>
+    <>
+      <nav
+        className={`fixed top-0 left-0 right-0 z-50 transition-[transform,background-color,box-shadow,border-color] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+          topHidden ? "-translate-y-[110%]" : "translate-y-0"
+        } ${
+          overHero
+            ? "border-b border-transparent bg-transparent"
+            : "border-b border-white/10 bg-motif-deep shadow-[0_6px_24px_rgba(0,0,0,0.22)]"
+        }`}
+      >
+        {/* soft shade so the white bar stays readable on bright photos */}
+        <div
+          className={`pointer-events-none absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-black/35 to-transparent transition-opacity duration-500 ${overHero ? "opacity-100" : "opacity-0"}`}
+          aria-hidden
+        />
+        <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="flex h-14 items-center justify-between gap-3 md:h-16">
+            <Link href="#home" onClick={onLinkClick("#home")} className="group relative z-10 flex shrink-0 items-center" aria-label="Home">
+              <span className="relative block h-9 w-9 md:h-10 md:w-10">
+                <Image
+                  src={couple.monogram}
+                  alt={`${names} monogram`}
+                  fill
+                  className="object-contain drop-shadow-[0_1px_4px_rgba(0,0,0,0.35)] transition-transform duration-500 group-hover:scale-105"
+                  style={{ filter: "brightness(0) invert(1)" }}
+                />
+              </span>
+            </Link>
 
-          <div className="hidden md:flex gap-1 items-center">
-            {navLinks.map((link) => {
-              const isActive = activeSection === link.href
-              return (
+            <div className="flex items-center gap-3 sm:gap-4">
+              {/* RSVP pill — only when the RSVP section is shown */}
+              {rsvp && (
                 <Link
-                  key={link.href}
-                  href={link.href}
-                  className={`px-3 lg:px-4 py-2 text-xs lg:text-sm ${cormorant.className} font-medium rounded-lg transition-all duration-500 relative group ${
-                    isActive
-                      ? "text-motif-deep bg-motif-cream/95 backdrop-blur-md shadow-[0_6px_18px_rgba(91,102,85,0.2)] border border-motif-silver/60"
-                      : "text-motif-cream/95 hover:text-motif-deep hover:bg-motif-cream/95 hover:border hover:border-motif-silver/60 hover:shadow-[0_6px_18px_rgba(91,102,85,0.15)] hover:scale-105 active:scale-95 bg-transparent border border-transparent"
-                  }`}
+                  href={rsvp.href}
+                  onClick={onLinkClick(rsvp.href)}
+                  className={`${cormorant.className} inline-flex h-9 items-center rounded-full border border-white/85 px-5 text-[0.95rem] font-semibold italic tracking-[0.12em] text-white shadow-[0_1px_6px_rgba(0,0,0,0.15)] transition-colors hover:bg-white hover:text-motif-deep md:h-10 md:px-6 md:text-base`}
+                  style={{ textShadow: "0 1px 4px rgba(0,0,0,0.3)" }}
                 >
-                  {link.label}
-                  <span
-                    className={`absolute bottom-0 left-0 h-0.5 bg-gradient-to-r from-motif-soft via-motif-accent to-motif-soft transition-all duration-500 rounded-full ${
-                      isActive
-                        ? "w-full shadow-[0_0_10px_var(--color-motif-soft)]"
-                        : "w-0 group-hover:w-full group-hover:shadow-[0_0_8px_var(--color-motif-soft)]"
-                    }`}
-                  />
-                  {/* Active indicator dot */}
-                  {isActive && (
-                    <div className="absolute top-1 right-1 w-1.5 h-1.5 rounded-full bg-motif-soft animate-pulse shadow-[0_0_6px_var(--color-motif-soft)]" />
-                  )}
-                  {/* Subtle accent on hover */}
-                  <div className="absolute inset-0 bg-gradient-to-br from-transparent via-motif-cream/20 to-transparent rounded-lg opacity-0 group-hover:opacity-100 transition-opacity duration-500 -z-10" />
+                  RSVP
                 </Link>
-              )
-            })}
-          </div>
+              )}
 
-          <div className="md:hidden flex items-center justify-end h-full">
-            <StaggeredMenu
-              position="left"
-              items={menuItems}
-              socialItems={[]}
-              displaySocials={false}
-              menuButtonColor="var(--color-motif-cream)"
-              openMenuButtonColor="var(--color-motif-cream)"
-              changeMenuColorOnOpen={false}
-              colors={[
-                "var(--color-motif-deep)",
-                "var(--color-motif-deep)",
-                "var(--color-motif-deep)",
-                "var(--color-motif-deep)",
-              ]}
-              accentColor="var(--color-motif-soft)"
-              isFixed={true}
-              onMenuOpen={() => {}}
-              onMenuClose={() => {}}
-            />
+              {/* Menu button — three thin lines */}
+              <button
+                type="button"
+                onClick={() => setMenuOpen(true)}
+                aria-label="Open menu"
+                aria-expanded={menuOpen}
+                className="group flex h-10 w-10 flex-col items-end justify-center gap-[7px] rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60"
+              >
+                <span className="h-[1.5px] w-7 rounded-full bg-white shadow-[0_1px_3px_rgba(0,0,0,0.3)] transition-all duration-300" />
+                <span className="h-[1.5px] w-7 rounded-full bg-white shadow-[0_1px_3px_rgba(0,0,0,0.3)] transition-all duration-300 group-hover:w-5" />
+                <span className="h-[1.5px] w-7 rounded-full bg-white shadow-[0_1px_3px_rgba(0,0,0,0.3)] transition-all duration-300" />
+              </button>
+            </div>
           </div>
         </div>
+      </nav>
 
+      <NavMenu
+        open={menuOpen}
+        onClose={closeMenu}
+        onNavigate={navigate}
+        links={links}
+        active={activeSection}
+        image={siteConfig.navMenu?.image ?? ""}
+        imagePosition={siteConfig.navMenu?.imagePosition ?? "center"}
+        monogram={couple.monogram}
+        date={siteConfig.navMenu?.showDate === false ? "" : wedding.date}
+        names={siteConfig.navMenu?.showNames === false ? "" : names}
+        venue={siteConfig.navMenu?.showVenue === false ? "" : ceremony.location || wedding.venue}
+        time={siteConfig.navMenu?.showVenue === false ? "" : ceremony.time || wedding.time}
+        footerDate={siteConfig.navMenu?.showVenue === false ? "" : wedding.date}
+      />
+
+      {/* Floating pill at the bottom while scrolling down (the top bar has slid away) */}
+      <div
+        className="pointer-events-none fixed inset-x-0 z-50 flex justify-center px-4"
+        style={{ bottom: "max(1rem, calc(env(safe-area-inset-bottom) + 0.5rem))" }}
+      >
+        <AnimatePresence>
+          {topHidden && (
+            <motion.div
+              key="nav-pill"
+              initial={{ y: 90, opacity: 0, scale: 0.92 }}
+              animate={{ y: 0, opacity: 1, scale: 1 }}
+              exit={{ y: 90, opacity: 0, scale: 0.92 }}
+              transition={{ type: "spring", stiffness: 380, damping: 32, mass: 0.8 }}
+              className="pointer-events-auto flex items-center gap-1 rounded-full border border-white/15 bg-motif-deep/90 p-1 pl-1.5 text-white shadow-[0_12px_32px_rgba(0,0,0,0.28)] backdrop-blur-md"
+            >
+              <button
+                type="button"
+                onClick={() => navigate("#home")}
+                aria-label="Back to top"
+                className="relative h-9 w-9 shrink-0 rounded-full transition-colors hover:bg-white/10"
+              >
+                <Image src={couple.monogram} alt="" fill sizes="36px" className="object-contain p-1.5" style={{ filter: "brightness(0) invert(1)" }} />
+              </button>
+              {currentLabel && (
+                <span className={`${cormorant.className} max-w-[8.5rem] truncate px-1.5 text-[0.95rem] italic text-white/85`}>
+                  {currentLabel}
+                </span>
+              )}
+              {rsvp && (
+                <button
+                  type="button"
+                  onClick={() => navigate(rsvp.href)}
+                  className={`${cormorant.className} h-9 rounded-full bg-white px-4 text-[0.95rem] font-semibold italic tracking-[0.12em] text-motif-deep transition-transform active:scale-95`}
+                >
+                  RSVP
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={() => setMenuOpen(true)}
+                aria-label="Open menu"
+                className="flex h-9 w-9 flex-col items-center justify-center gap-[5px] rounded-full transition-colors hover:bg-white/10"
+              >
+                <span className="h-[1.5px] w-5 rounded-full bg-white" />
+                <span className="h-[1.5px] w-3.5 rounded-full bg-white" />
+                <span className="h-[1.5px] w-5 rounded-full bg-white" />
+              </button>
+            </motion.div>
+          )}
+        </AnimatePresence>
       </div>
-    </nav>
+    </>
   )
 }

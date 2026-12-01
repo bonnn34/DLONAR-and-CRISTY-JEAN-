@@ -1,8 +1,6 @@
-import { siteConfig } from "@/content/site"
+import { scriptFetch } from "@/lib/backend"
 import { type NextRequest, NextResponse } from "next/server"
 
-// Google Apps Script URL for Messages sheet
-const MESSAGES_SCRIPT_URL = siteConfig.googleAPI.message
 
 export interface Message {
   timestamp: string
@@ -13,9 +11,8 @@ export interface Message {
 // GET: Fetch all messages from Google Sheets
 export async function GET() {
   try {
-    console.log('Fetching messages from:', MESSAGES_SCRIPT_URL)
     
-    const response = await fetch(MESSAGES_SCRIPT_URL, {
+    const response = await scriptFetch("messages", {
       method: 'GET',
       headers: {
         'Content-Type': 'application/json',
@@ -98,21 +95,16 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: "Name and message cannot be empty" }, { status: 400 })
     }
 
-    // Post to Google Sheets
-    const response = await fetch(MESSAGES_SCRIPT_URL, {
+    const cleanName = name.trim().slice(0, 80)
+    const cleanMessage = message.trim().slice(0, 1000)
+
+    const response = await scriptFetch("messages", {
       method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({
-        name: name.trim(),
-        message: message.trim(),
-        timestamp: new Date().toISOString(),
-      }),
+      body: { action: "create", name: cleanName, message: cleanMessage },
     })
 
     if (!response.ok) {
-      throw new Error('Failed to post message to Google Sheets')
+      throw new Error('Failed to save message')
     }
 
     const data = await response.json()

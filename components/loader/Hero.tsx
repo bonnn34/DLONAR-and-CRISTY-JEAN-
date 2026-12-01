@@ -3,14 +3,23 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import Image from 'next/image';
 import {
+  animate,
   motion,
+  useMotionTemplate,
+  useMotionValue,
   useReducedMotion,
+  useTransform,
   type Transition,
   type Variants,
 } from 'motion/react';
 import { useSiteConfig } from '@/hooks/use-site-config';
+import { useCornerDecorations } from '@/hooks/use-corner-decorations';
 import { parseWeddingDate } from '@/lib/wedding-date';
 import { InviteParticles } from '@/components/loader/InviteParticles';
+import { TitleArt } from '@/components/title-art';
+import { SceneBackdrop } from '@/components/scene-backdrop';
+import { EnvelopeFront, FlapInner, FlapOuter, StampedMonogram, WaxSeal, envPalette } from '@/components/loader/envelope-art';
+import { envelopeCssVars, normalizeEnvelope, safeColor, SPEED_FACTOR } from '@/lib/intro-content';
 import './envelope-invite.css';
 
 interface HeroProps {
@@ -20,22 +29,11 @@ interface HeroProps {
   enterFromLoading?: boolean;
 }
 
-const POLAROID_PHOTOS = [
-  { src: '/envelope/box (4).jpg', side: 'left' as const },
-  { src: '/envelope/box (5).jpg', side: 'center' as const },
-  { src: '/envelope/couples (13).jpg', side: 'right' as const },
-];
-
-const COUPLE_NAME_IMAGE = '/decoration/new-couple-name.png';
+const PHOTO_SIDES = ['left', 'center', 'right'] as const;
 
 const CORNER_DECO_CLASS =
   'block h-auto w-auto max-w-[200px] sm:max-w-[245px] md:max-w-[280px] opacity-75';
 
-function letterNamesMaskStyle(src: string): CSSProperties {
-  return {
-    ['--env-letter-names-mask' as string]: `url("${src}")`,
-  };
-}
 
 const photoInteractEase: Transition = { duration: 0.38, ease: [0.22, 1, 0.36, 1] };
 const focusLiftEase: Transition = { duration: 1.15, ease: [0.22, 1, 0.36, 1] };
@@ -69,14 +67,24 @@ function getFocusLiftPhase(phase: EnvelopePhase): 'idle' | 'opening' | 'photos' 
   return 'cta';
 }
 
-const photoEmergenceEase: Transition = { duration: 3.2, ease: [0.08, 1, 0.2, 1] };
+// photos pop out of the envelope: rise from inside the pocket, overshoot a touch, then settle and fan out
+const photoEmergenceEase: Transition = { duration: 2.1, ease: [0.2, 0.9, 0.3, 1], times: [0, 0.48, 0.78, 1] };
 const letterEmergenceEase: Transition = { duration: 2.85, ease: [0.08, 1, 0.2, 1] };
 const flapEase: Transition = { duration: 1.1, ease: [0.65, 0, 0.35, 1] };
 const envelopeEase: Transition = { duration: 0.85, ease: [0.22, 1, 0.36, 1] };
-const inviteExitEase: Transition = { duration: 1.75, ease: [0.22, 1, 0.36, 1] };
 const inviteEnterEase: Transition = { duration: 1.15, ease: [0.22, 1, 0.36, 1], delay: 0.06 };
-const letterExitEase: Transition = { duration: 1.35, ease: [0.16, 1, 0.3, 1] };
-const INVITE_EXIT_MS = 1850;
+/*
+  Hand-over to the hero ("View the Invitation") — soft and unhurried:
+    0–0.6s    photos and envelope fade away; a faint warm glow rests on the letter
+    0.35–2.05s a circle with a feathered (soft) edge opens slowly from the letter onto the hero,
+              which settles from a light zoom (app/page.tsx)
+*/
+const IRIS_DELAY = 0.35;
+const IRIS_DURATION = 1.7;
+const IRIS_EASE = [0.45, 0, 0.2, 1] as const;
+/** width of the soft edge of the opening, px */
+const IRIS_FEATHER = 140;
+const INVITE_EXIT_MS = 2150;
 
 export const Hero: React.FC<HeroProps> = ({
   onOpen,
@@ -85,6 +93,15 @@ export const Hero: React.FC<HeroProps> = ({
   enterFromLoading = false,
 }) => {
   const siteConfig = useSiteConfig();
+  const c = useMemo(() => normalizeEnvelope(siteConfig.envelope), [siteConfig.envelope]);
+  const speed = SPEED_FACTOR[c.speed];
+  const realistic = c.look === 'realistic';
+  const palette = useMemo(() => envPalette(safeColor(c.envelopeColor, '#E76A32')), [c.envelopeColor]);
+  const shownPhotos = c.photos.layout === 'none' ? [] : c.photos.images.slice(0, c.photos.layout === 'two' ? 2 : 3);
+  // what is actually shown (e.g. "three" with only 2 photos uploaded behaves like "two")
+  const photoLayout: 'three' | 'two' | 'none' = shownPhotos.length >= 3 ? 'three' : shownPhotos.length === 2 ? 'two' : 'none';
+  const cornerImages = useCornerDecorations();
+  const corners = c.showCorners ? cornerImages : { topLeft: '', topRight: '', bottomLeft: '', bottomRight: '' };
   const reduceMotion = useReducedMotion();
   const openedRef = useRef(false);
   const enterBtnRef = useRef<HTMLButtonElement>(null);
@@ -93,6 +110,16 @@ export const Hero: React.FC<HeroProps> = ({
   const [liveMessage, setLiveMessage] = useState('');
   const [liftedPhoto, setLiftedPhoto] = useState<PhotoSide | null>(null);
   const [isExiting, setIsExiting] = useState(false);
+  const letterRef = useRef<HTMLDivElement>(null);
+  /** Centre of the letter on screen + how far the circle must open, captured on "View the Invitation" */
+  const [iris, setIris] = useState<{ x: number; y: number; max: number } | null>(null);
+  const irisR = useMotionValue(0);
+  const irisX = useMotionValue(0);
+  const irisY = useMotionValue(0);
+  const irisEdge = useTransform(irisR, (v) => v + IRIS_FEATHER);
+  // hole in this screen: transparent inside the circle, the envelope scene outside it
+  const irisMask = useMotionTemplate`radial-gradient(circle at ${irisX}px ${irisY}px, transparent ${irisR}px, #000 ${irisEdge}px)`;
+
 
   const coupleNames = `${siteConfig.couple.groomNickname} & ${siteConfig.couple.brideNickname}`;
 
@@ -133,11 +160,11 @@ export const Hero: React.FC<HeroProps> = ({
   }, [siteConfig.wedding.date]);
 
   const daysToGoLabel =
-    daysToGo === null
+    daysToGo === null || !c.showDaysToGo || !c.daysToGo.trim()
       ? null
       : daysToGo === 1
-        ? '1 day to go'
-        : `${daysToGo} days to go`;
+        ? c.daysToGo.replace(/\{days\}/gi, '1').replace(/\bdays\b/i, 'day')
+        : c.daysToGo.replace(/\{days\}/gi, String(daysToGo));
 
   const flapIsOpen =
     phase === 'flap-open' ||
@@ -163,6 +190,15 @@ export const Hero: React.FC<HeroProps> = ({
   useEffect(() => {
     setMounted(true);
   }, []);
+
+  // Switched off in the dashboard: go straight to the invitation
+  const skippedRef = useRef(false);
+  useEffect(() => {
+    if (c.show || !visible || skippedRef.current) return;
+    skippedRef.current = true;
+    onTransitionStart?.();
+    onOpen();
+  }, [c.show, visible, onOpen, onTransitionStart]);
 
   useEffect(() => {
     if (!visible) {
@@ -215,6 +251,21 @@ export const Hero: React.FC<HeroProps> = ({
   const handleEnterInvitation = useCallback(async () => {
     if (isExiting || phase !== 'cta') return;
 
+    const box = letterRef.current?.getBoundingClientRect();
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
+    const x = box && box.width > 0 ? box.left + box.width / 2 : vw / 2;
+    const y = box && box.width > 0 ? box.top + box.height / 2 : vh * 0.4;
+    // far enough to clear the furthest corner
+    const max = Math.hypot(Math.max(x, vw - x), Math.max(y, vh - y)) + 40;
+    irisX.set(x);
+    irisY.set(y);
+    // start with the soft edge just reaching the centre, end with it past the furthest corner
+    irisR.set(-IRIS_FEATHER);
+    setIris({ x, y, max });
+    if (!reduceMotion) {
+      void animate(irisR, max, { duration: IRIS_DURATION, delay: IRIS_DELAY, ease: IRIS_EASE });
+    }
     setIsExiting(true);
     setLiveMessage('Opening your invitation.');
     onTransitionStart?.();
@@ -226,7 +277,7 @@ export const Hero: React.FC<HeroProps> = ({
 
     await wait(INVITE_EXIT_MS);
     onOpen();
-  }, [isExiting, onOpen, onTransitionStart, phase, reduceMotion]);
+  }, [isExiting, onOpen, onTransitionStart, phase, reduceMotion, irisR, irisX, irisY]);
 
   const runOpenSequence = useCallback(async () => {
     if (reduceMotion) {
@@ -237,30 +288,30 @@ export const Hero: React.FC<HeroProps> = ({
 
     setLiveMessage('Pressing seal.');
     setPhase('seal-press');
-    await wait(160);
+    await wait(160 * speed);
 
     setLiveMessage('Breaking seal.');
     setPhase('seal-break');
-    await wait(280);
+    await wait(280 * speed);
 
     setLiveMessage('Opening envelope.');
     setPhase('flap-open');
-    await wait(1100);
+    await wait(1100 * speed);
 
     setLiveMessage('Invitation rising.');
     setPhase('rising');
-    await wait(3000);
+    await wait(3000 * speed);
 
     setLiveMessage('Photos revealing.');
     setPhase('photos');
-    await wait(3600);
+    await wait(3600 * speed);
 
     setPhase('revealed');
-    await wait(650);
+    await wait(650 * speed);
 
     setPhase('cta');
     setLiveMessage('Invitation ready.');
-  }, [reduceMotion]);
+  }, [reduceMotion, speed]);
 
   const handleSealClick = useCallback(
     (e: React.MouseEvent | React.KeyboardEvent) => {
@@ -273,12 +324,20 @@ export const Hero: React.FC<HeroProps> = ({
   );
 
   /* Keep envelope tilt on Y only — parent rotateX breaks the flap hinge in 3D */
-  const envelopeVariants: Variants = {
-    idle: { rotateX: 0, rotateY: -2, scale: 1, y: 0 },
-    press: { rotateX: 0, rotateY: -2, scale: 0.988, y: 1 },
-    opening: { rotateX: 0, rotateY: 0, scale: 1.012, y: 3 },
-    open: { rotateX: 0, rotateY: 0, scale: 1, y: 6 },
-  };
+  const envelopeVariants: Variants = realistic
+    ? {
+        // the drawn flap is a sibling of the body: keep the body still so flap and body stay joined at the hinge
+        idle: { rotateX: 0, rotateY: 0, scale: 1, y: 0 },
+        press: { rotateX: 0, rotateY: 0, scale: 1, y: 0 },
+        opening: { rotateX: 0, rotateY: 0, scale: 1, y: 0 },
+        open: { rotateX: 0, rotateY: 0, scale: 1, y: 0 },
+      }
+    : {
+        idle: { rotateX: 0, rotateY: -2, scale: 1, y: 0 },
+        press: { rotateX: 0, rotateY: -2, scale: 0.988, y: 1 },
+        opening: { rotateX: 0, rotateY: 0, scale: 1.012, y: 3 },
+        open: { rotateX: 0, rotateY: 0, scale: 1, y: 6 },
+      };
 
   /* Match reference sample: single flap, rotateX(180deg) positive, origin top center */
   const flapVariants: Variants = {
@@ -296,49 +355,64 @@ export const Hero: React.FC<HeroProps> = ({
     Letter emerges like the polaroids — anchored at the pocket floor,
     slides upward through the lip. Positive y = inside; negative y = above pocket.
   */
+  /*
+    How far the letter is drawn out depends on the photos, so its bottom always stays tucked in the envelope:
+      3 photos → a little higher (its text sits at the top, above the fanned photos)
+      2 photos → centred, photos beside it
+      none     → a wider letter on its own
+  */
+  // 2 photos: the letter's bottom sits below the bottom flap's point (≈51% up the envelope), so no liner shows under it
+  const letterRise = photoLayout === 'three' ? '-56%' : photoLayout === 'two' ? '-27%' : '-66%';
   const letterVariants: Variants = {
     hidden: { y: '6%', scale: 0.86, opacity: 1, rotate: -0.5 },
-    rising: { y: '-88%', scale: 1, opacity: 1, rotate: 0 },
-    out: { y: '-88%', scale: 1, opacity: 1, rotate: 0 },
-    exitPortal: {
-      y: '-122%',
-      scale: 2.75,
-      opacity: 1,
-      rotate: 0,
-      zIndex: 48,
-    },
+    rising: { y: letterRise, scale: 1, opacity: 1, rotate: 0 },
+    out: { y: letterRise, scale: 1, opacity: 1, rotate: 0 },
+    // stays put — the paper portal (above) grows out of it
+    exitPortal: { y: letterRise, scale: 1, opacity: 1, rotate: 0 },
   };
 
   /*
     Photos stay anchored at the card bottom (y ≥ 0) so nothing slips below the edge.
     They rise upward and fan out from behind the letter.
   */
-  const photoLeftVariants: Variants = {
-    hidden: { y: '7%', x: '2%', rotate: -2, scale: 0.86, opacity: 0, zIndex: 18 },
-    emerge: { y: '-50%', x: '-8%', rotate: -6, scale: 1, opacity: 1, zIndex: 18 },
-    hover: { y: '-56%', x: '-8%', rotate: -7, scale: 1.04, opacity: 1, zIndex: 24 },
-    press: { y: '-53%', x: '-8%', rotate: -6.5, scale: 1.02, opacity: 1, zIndex: 22 },
-    lifted: { y: '-64%', x: '-8%', rotate: -7, scale: 1.06, opacity: 1, zIndex: 28 },
-    exit: { y: '-18%', x: '-108%', rotate: -24, scale: 0.68, opacity: 0, zIndex: 10 },
+  /*
+    Polaroids: bottoms stay inside the envelope.
+      3 photos → smaller and lower, fanned in front of the letter's lower half
+      2 photos → pushed out to the sides of the letter (left and right), not over it
+  */
+  const photoVariants = (side: PhotoSide): Variants => {
+    const dir = side === 'left' ? -1 : side === 'right' ? 1 : 0;
+    const two = photoLayout === 'two';
+    const x = (v: number) => `${dir * v}%`;
+    // 2 photos: tucked in at the letter's sides, inside the envelope's width
+    const ex = two ? 5 : 8; // how far out from its slot
+    const rot = two ? 5 : side === 'center' ? 1 : 6;
+    const y = two ? -22 : side === 'center' ? -26 : -30;
+    const sc = two ? 1 : 0.9;
+    const r = dir * rot || rot;
+    return {
+      // below the photo band's bottom edge = clipped away, behind the front of the envelope
+      hidden: { y: '105%', x: x(0), rotate: 0, scale: sc * 0.94, opacity: 1, zIndex: 18 },
+      // entrance: straight up out of the pocket, a small overshoot, then fan out and tilt into place
+      // dramatic entrance: shoots up past its place, swells and swings past its tilt, dips, then settles
+      pop: {
+        y: ['105%', `${y - 24}%`, `${y + 3}%`, `${y}%`],
+        x: [x(0), x(ex * 0.55), x(ex * 1.08), x(ex)],
+        rotate: [0, r * 1.6 + (dir === 0 ? -4 : 0), r * 0.8, r],
+        scale: [sc * 0.88, sc * 1.12, sc * 0.98, sc],
+        opacity: 1,
+        zIndex: side === 'center' ? 19 : 18,
+      },
+      emerge: { y: `${y}%`, x: x(ex), rotate: dir * rot || rot, scale: sc, opacity: 1, zIndex: side === 'center' ? 19 : 18 },
+      hover: { y: `${y - 6}%`, x: x(ex), rotate: (dir * rot || rot) + dir, scale: sc * 1.04, opacity: 1, zIndex: 24 },
+      press: { y: `${y - 3}%`, x: x(ex), rotate: dir * rot || rot, scale: sc * 1.02, opacity: 1, zIndex: 22 },
+      lifted: { y: `${y - 14}%`, x: x(ex), rotate: (dir * rot || rot) + dir, scale: sc * 1.06, opacity: 1, zIndex: 28 },
+      exit: { y: side === 'center' ? '-108%' : '-18%', x: x(108), rotate: dir * 24 || 10, scale: 0.68, opacity: 0, zIndex: 10 },
+    };
   };
-
-  const photoCenterVariants: Variants = {
-    hidden: { y: '6%', x: '0%', rotate: 0, scale: 0.84, opacity: 0, zIndex: 18 },
-    emerge: { y: '-46%', x: '0%', rotate: 1, scale: 1, opacity: 1, zIndex: 19 },
-    hover: { y: '-52%', x: '0%', rotate: 1.5, scale: 1.04, opacity: 1, zIndex: 25 },
-    press: { y: '-49%', x: '0%', rotate: 1.2, scale: 1.02, opacity: 1, zIndex: 23 },
-    lifted: { y: '-60%', x: '0%', rotate: 2, scale: 1.06, opacity: 1, zIndex: 29 },
-    exit: { y: '-108%', x: '0%', rotate: 10, scale: 0.72, opacity: 0, zIndex: 10 },
-  };
-
-  const photoRightVariants: Variants = {
-    hidden: { y: '7%', x: '-2%', rotate: 2, scale: 0.86, opacity: 0, zIndex: 18 },
-    emerge: { y: '-50%', x: '8%', rotate: 6, scale: 1, opacity: 1, zIndex: 18 },
-    hover: { y: '-56%', x: '8%', rotate: 7, scale: 1.04, opacity: 1, zIndex: 24 },
-    press: { y: '-53%', x: '8%', rotate: 6.5, scale: 1.02, opacity: 1, zIndex: 22 },
-    lifted: { y: '-64%', x: '8%', rotate: 7, scale: 1.06, opacity: 1, zIndex: 28 },
-    exit: { y: '-18%', x: '108%', rotate: 24, scale: 0.68, opacity: 0, zIndex: 10 },
-  };
+  const photoLeftVariants = photoVariants('left');
+  const photoCenterVariants = photoVariants('center');
+  const photoRightVariants = photoVariants('right');
 
   const revealCopyContainerVariants: Variants = {
     hidden: {},
@@ -390,8 +464,9 @@ export const Hero: React.FC<HeroProps> = ({
     idle: { y: 'clamp(3.75rem, 9dvh, 5.25rem)' },
     opening: { y: 'clamp(2.85rem, 6.5dvh, 4rem)' },
     photos: { y: 'clamp(2.85rem, 6.5dvh, 4rem)' },
-    revealed: { y: 'clamp(1.65rem, 4dvh, 2.5rem)' },
-    cta: { y: 'clamp(1.1rem, 2.75dvh, 1.75rem)' },
+    // sits a little lower once open, so the drawn-out letter has room above it
+    revealed: { y: 'clamp(2.6rem, 6.25dvh, 3.75rem)' },
+    cta: { y: 'clamp(2.1rem, 5dvh, 3rem)' },
   };
 
   const daysToGoVariants: Variants = {
@@ -405,7 +480,7 @@ export const Hero: React.FC<HeroProps> = ({
     exit: { opacity: 0, y: -12, scale: 0.94, filter: 'blur(4px)' },
   };
 
-  if (!mounted) return null;
+  if (!mounted || !c.show) return null;
 
   const letterState =
     phase === 'idle' ||
@@ -441,8 +516,9 @@ export const Hero: React.FC<HeroProps> = ({
     phase === 'idle' ? 'idle' : phase === 'seal-press' ? 'press' : 'break';
 
   return (
+    <>
     <motion.div
-      className={`env-invite-screen ${visible ? '' : 'is-hidden'}`}
+      className={`env-invite-screen env-invite-screen--photos-${photoLayout} ${realistic ? 'env-invite-screen--realistic' : ''} ${visible ? '' : 'is-hidden'}`}
       data-phase={isExiting ? 'exiting' : phase}
       aria-hidden={!visible}
       initial={
@@ -452,12 +528,7 @@ export const Hero: React.FC<HeroProps> = ({
       }
       animate={
         isExiting
-          ? {
-              opacity: 0,
-              scale: 1.08,
-              y: '-4%',
-              filter: 'blur(16px)',
-            }
+          ? { opacity: 1, scale: 1, y: 0, filter: 'blur(0px)' }
           : {
               opacity: 1,
               scale: 1,
@@ -466,14 +537,21 @@ export const Hero: React.FC<HeroProps> = ({
             }
       }
       transition={
-        isExiting ? inviteExitEase : enterFromLoading ? inviteEnterEase : { duration: 0.01 }
+        isExiting ? { duration: 0.01 } : enterFromLoading ? inviteEnterEase : { duration: 0.01 }
       }
       style={{
         pointerEvents: isExiting ? 'none' : undefined,
         transformOrigin: '50% 38%',
+        ...(isExiting && iris && !reduceMotion ? { WebkitMaskImage: irisMask, maskImage: irisMask } : {}),
+        ...(envelopeCssVars(c, siteConfig.couple.monogram) as CSSProperties),
+        ['--env-seal-monogram' as string]: safeColor(c.seal.monogramColor, '#5B1F2E'),
+        ['--env-seal-monogram-image' as string]: `url("${siteConfig.couple.monogram.replace(/"/g, '%22')}")`,
       }}
     >
-      {!reduceMotion && (
+      {/* Background: marquee photos, plain colours or a slideshow (dashboard → Envelope) */}
+      <SceneBackdrop bg={c.backdrop} />
+
+      {!reduceMotion && c.showParticles && (
         <div className="env-invite-particles pointer-events-none" aria-hidden="true">
           <InviteParticles count={28} />
         </div>
@@ -483,21 +561,22 @@ export const Hero: React.FC<HeroProps> = ({
 
       <div className="env-invite-corner env-invite-corner--tl pointer-events-none" aria-hidden="true">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/decoration/deco/left-top-corner.png" alt="" className={CORNER_DECO_CLASS} />
+        {corners.topLeft && <img src={corners.topLeft} alt="" className={CORNER_DECO_CLASS} />}
       </div>
       <div className="env-invite-corner env-invite-corner--tr pointer-events-none" aria-hidden="true">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/decoration/deco/right-top-corner.png" alt="" className={CORNER_DECO_CLASS} />
+        {corners.topRight && <img src={corners.topRight} alt="" className={CORNER_DECO_CLASS} />}
       </div>
       <div className="env-invite-corner env-invite-corner--bl pointer-events-none" aria-hidden="true">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/decoration/deco/left-bottom-corner.png" alt="" className={CORNER_DECO_CLASS} />
+        {corners.bottomLeft && <img src={corners.bottomLeft} alt="" className={CORNER_DECO_CLASS} />}
       </div>
       <div className="env-invite-corner env-invite-corner--br pointer-events-none" aria-hidden="true">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/decoration/deco/right-bottom-corner.png" alt="" className={CORNER_DECO_CLASS} />
+        {corners.bottomRight && <img src={corners.bottomRight} alt="" className={CORNER_DECO_CLASS} />}
       </div>
 
+      {c.showGhostDate && (
       <div className="env-invite-ghost-date pointer-events-none select-none" aria-hidden="true">
         <span className="env-invite-ghost-date-part">{weddingDateGhost.month}</span>
         <span className="env-invite-ghost-date-sep" aria-hidden="true" />
@@ -505,50 +584,6 @@ export const Hero: React.FC<HeroProps> = ({
         <span className="env-invite-ghost-date-sep" aria-hidden="true" />
         <span className="env-invite-ghost-date-part">{weddingDateGhost.year}</span>
       </div>
-
-      {isExiting && !reduceMotion && (
-        <>
-          <motion.div
-            className="env-invite-exit-ring"
-            aria-hidden="true"
-            initial={{ scale: 0.55, opacity: 0 }}
-            animate={{ scale: 3.2, opacity: [0, 0.55, 0] }}
-            transition={{ duration: 1.45, ease: [0.22, 1, 0.36, 1], times: [0, 0.32, 1] }}
-          />
-          <motion.div
-            className="env-invite-exit-bloom"
-            aria-hidden="true"
-            initial={{ opacity: 0, scale: 0.35 }}
-            animate={{ opacity: [0, 0.92, 0.65, 0], scale: [0.35, 1.15, 1.45, 1.65] }}
-            transition={{
-              duration: 1.55,
-              ease: [0.22, 1, 0.36, 1],
-              times: [0, 0.28, 0.62, 1],
-              delay: 0.08,
-            }}
-          />
-          <motion.div
-            className="env-invite-exit-shimmer"
-            aria-hidden="true"
-            initial={{ x: '-130%', opacity: 0 }}
-            animate={{ x: '130%', opacity: [0, 0.75, 0] }}
-            transition={{ duration: 1.15, ease: 'easeInOut', delay: 0.18 }}
-          />
-          <motion.div
-            className="env-invite-exit-curtain env-invite-exit-curtain--left"
-            aria-hidden="true"
-            initial={{ x: '-105%' }}
-            animate={{ x: 0 }}
-            transition={{ duration: 0.9, delay: 1.05, ease: [0.65, 0, 0.35, 1] }}
-          />
-          <motion.div
-            className="env-invite-exit-curtain env-invite-exit-curtain--right"
-            aria-hidden="true"
-            initial={{ x: '105%' }}
-            animate={{ x: 0 }}
-            transition={{ duration: 0.9, delay: 1.05, ease: [0.65, 0, 0.35, 1] }}
-          />
-        </>
       )}
 
       <p className="env-invite-live" aria-live="polite">
@@ -567,9 +602,7 @@ export const Hero: React.FC<HeroProps> = ({
           <motion.div
             className="env-invite-scene"
             animate={
-              isExiting
-                ? { opacity: 0, scale: 0.9, filter: 'blur(10px)' }
-                : { opacity: 1, scale: 1, filter: 'blur(0px)' }
+              { opacity: 1, scale: 1, filter: 'blur(0px)' }
             }
             transition={
               isExiting
@@ -591,7 +624,16 @@ export const Hero: React.FC<HeroProps> = ({
               transition={flapEase}
               style={{ transformOrigin: 'top center' }}
               aria-hidden="true"
-            />
+            >
+              {realistic && (
+                <>
+                  <span className="env-art-flap-out">
+                    <FlapOuter p={palette} />
+                  </span>
+                  <FlapInner />
+                </>
+              )}
+            </motion.div>
 
             <motion.div
               className="env-invite-envelope-body"
@@ -611,13 +653,14 @@ export const Hero: React.FC<HeroProps> = ({
               <div className="env-invite-contents">
                 <div className="env-invite-emerge-stack">
                   <motion.div
+                    ref={letterRef}
                     className="env-invite-letter"
                     variants={letterVariants}
                     initial="hidden"
                     animate={isExiting ? 'exitPortal' : letterState}
                     transition={
                       isExiting
-                        ? { ...letterExitEase, delay: 0.06 }
+                        ? { duration: 0.01 }
                         : letterState === 'rising'
                           ? {
                               ...letterEmergenceEase,
@@ -628,59 +671,81 @@ export const Hero: React.FC<HeroProps> = ({
                   >
                     <div className="env-invite-letter-frame" aria-hidden="true" />
                     <div className="env-invite-letter-inner">
-                      <span className="env-invite-letter-label">Save the Date</span>
-                      <span className="env-invite-letter-date">{letterDateNumeric}</span>
-                      <span className="env-invite-letter-invited">You are Invited</span>
-                      <div
-                        className="env-invite-letter-names"
-                        style={letterNamesMaskStyle(COUPLE_NAME_IMAGE)}
-                        role="img"
-                        aria-label={coupleNames}
+                      {c.letter.showMonogram && siteConfig.couple.monogram && (
+                        <span
+                          className="env-invite-letter-monogram"
+                          style={{ ['--env-letter-monogram' as string]: `url("${siteConfig.couple.monogram.replace(/"/g, '%22')}")` }}
+                          aria-hidden="true"
+                        />
+                      )}
+                      {c.letter.label && <span className="env-invite-letter-label">{c.letter.label}</span>}
+                      {c.letter.showDate && (
+                        <span className={`env-invite-letter-date${c.letter.dateStyle === 'long' ? ' env-invite-letter-date--long' : ''}`}>
+                          {c.letter.dateStyle === 'long' ? siteConfig.ceremony.date || siteConfig.wedding.date : letterDateNumeric}
+                        </span>
+                      )}
+                      {c.letter.invited && <span className="env-invite-letter-invited">{c.letter.invited}</span>}
+                      <TitleArt
+                        art={c.letter.names}
+                        color="var(--env-ui-brand)"
+                        label={coupleNames}
+                        className={
+                          c.letter.names.mode === 'text'
+                            ? ''
+                            : c.letter.names.tint
+                              ? 'env-invite-letter-names'
+                              : 'w-[min(100%,calc(var(--env-letter-w)*0.72))]'
+                        }
+                        textClassName="m-0 text-center text-[clamp(1.35rem,calc(var(--env-letter-w)*0.13),2rem)]"
+                        aspect={1018 / 622}
                       />
+                      {c.letter.message && <span className="env-invite-letter-message">{c.letter.message}</span>}
+                      {c.letter.showVenue && (siteConfig.ceremony.location || siteConfig.wedding.venue) && (
+                        <span className="env-invite-letter-sub env-invite-letter-venue">{siteConfig.ceremony.location || siteConfig.wedding.venue}</span>
+                      )}
+                      {c.letter.footer && <span className="env-invite-letter-footer">{c.letter.footer}</span>}
                     </div>
+                    {/* important details at the bottom of the card (between the photos) */}
+                    {c.letter.showDetails && c.letter.details.trim() && photoLayout !== 'three' && (
+                      <div className="env-invite-letter-details">
+                        <span className="env-invite-letter-details-orn" aria-hidden="true" />
+                        {c.letter.details
+                          .split('\n')
+                          .map((line) => line.trim())
+                          .filter(Boolean)
+                          .map((line, i) => (
+                            <span key={i} className={i === 0 ? 'env-invite-letter-details-lead' : undefined}>
+                              {line}
+                            </span>
+                          ))}
+                      </div>
+                    )}
                   </motion.div>
 
+                  {shownPhotos.length > 0 && (
                   <div className="env-invite-photos-emerge">
-                    <PolaroidPhoto
-                      side="left"
-                      src={POLAROID_PHOTOS[0].src}
-                      alt={coupleNames}
-                      variants={photoLeftVariants}
-                      photoState={photoState}
-                      liftedPhoto={liftedPhoto}
-                      onToggle={toggleLiftedPhoto}
-                      interactive={photosInteractive}
-                      emergenceDelay={0.55}
-                      reduceMotion={reduceMotion}
-                      isExiting={isExiting}
-                    />
-                    <PolaroidPhoto
-                      side="center"
-                      src={POLAROID_PHOTOS[1].src}
-                      alt={coupleNames}
-                      variants={photoCenterVariants}
-                      photoState={photoState}
-                      liftedPhoto={liftedPhoto}
-                      onToggle={toggleLiftedPhoto}
-                      interactive={photosInteractive}
-                      emergenceDelay={1.0}
-                      reduceMotion={reduceMotion}
-                      isExiting={isExiting}
-                    />
-                    <PolaroidPhoto
-                      side="right"
-                      src={POLAROID_PHOTOS[2].src}
-                      alt={coupleNames}
-                      variants={photoRightVariants}
-                      photoState={photoState}
-                      liftedPhoto={liftedPhoto}
-                      onToggle={toggleLiftedPhoto}
-                      interactive={photosInteractive}
-                      emergenceDelay={1.45}
-                      reduceMotion={reduceMotion}
-                      isExiting={isExiting}
-                    />
+                    {shownPhotos.map((src, i) => {
+                      // two photos sit left and right; one sits in the middle
+                      const side = shownPhotos.length === 1 ? 'center' : PHOTO_SIDES[shownPhotos.length === 2 ? (i === 0 ? 0 : 2) : i];
+                      return (
+                        <PolaroidPhoto
+                          key={side}
+                          side={side}
+                          src={src}
+                          alt={coupleNames}
+                          variants={side === 'left' ? photoLeftVariants : side === 'right' ? photoRightVariants : photoCenterVariants}
+                          photoState={photoState}
+                          liftedPhoto={liftedPhoto}
+                          onToggle={toggleLiftedPhoto}
+                          interactive={photosInteractive}
+                          emergenceDelay={side === 'center' ? 0.15 : side === 'left' ? 0.65 : 1.05}
+                          reduceMotion={reduceMotion}
+                          isExiting={isExiting}
+                        />
+                      );
+                    })}
                   </div>
+                  )}
                 </div>
               </div>
             </div>
@@ -705,9 +770,17 @@ export const Hero: React.FC<HeroProps> = ({
 
             {/* Front pocket — solid panel + side folds, ALWAYS above contents */}
             <div className="env-invite-pocket" aria-hidden="true">
-              <div className="env-invite-pocket-front" />
-              <div className="env-invite-pocket-left" />
-              <div className="env-invite-pocket-right" />
+              {realistic ? (
+                <span className="env-art-front">
+                  <EnvelopeFront p={palette} />
+                </span>
+              ) : (
+                <>
+                  <div className="env-invite-pocket-front" />
+                  <div className="env-invite-pocket-left" />
+                  <div className="env-invite-pocket-right" />
+                </>
+              )}
             </div>
 
             <div className="env-invite-hinge" aria-hidden="true" />
@@ -722,7 +795,7 @@ export const Hero: React.FC<HeroProps> = ({
             >
               <motion.button
                 type="button"
-                className="env-invite-seal-btn"
+                className={`env-invite-seal-btn${c.seal.style === 'image' && c.seal.image ? ' env-invite-seal-btn--image' : realistic ? ' env-invite-seal-btn--wax' : ''}`}
                 variants={sealVariants}
                 initial="idle"
                 animate={sealState}
@@ -735,18 +808,27 @@ export const Hero: React.FC<HeroProps> = ({
                 disabled={phase !== 'idle'}
                 aria-label="Break the wax seal to open the invitation"
               >
-                <span className="env-invite-seal-wax-ring" aria-hidden="true" />
-                <span className="env-invite-seal-emboss" aria-hidden="true" />
-                <span className="env-invite-seal-monogram">
-                  <Image
-                    src={siteConfig.couple.monogram}
-                    alt=""
-                    fill
-                    className="object-contain env-invite-seal-monogram-img"
-                    sizes="72px"
-                    priority
-                  />
-                </span>
+                {c.seal.style === 'image' && c.seal.image ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={c.seal.image} alt="" className="env-invite-seal-image" />
+                ) : realistic ? (
+                  <>
+                    <WaxSeal color={safeColor(c.seal.color, '#8E2A35')} />
+                    {c.seal.showMonogram && siteConfig.couple.monogram && (
+                      <StampedMonogram src={siteConfig.couple.monogram} color={safeColor(c.seal.color, '#8E2A35')} />
+                    )}
+                  </>
+                ) : (
+                  <>
+                    <span className="env-invite-seal-wax-ring" aria-hidden="true" />
+                    <span className="env-invite-seal-emboss" aria-hidden="true" />
+                    {c.seal.showMonogram && (
+                      <span className="env-invite-seal-monogram">
+                        <span className="env-invite-seal-monogram-mask" aria-hidden="true" />
+                      </span>
+                    )}
+                  </>
+                )}
               </motion.button>
             </div>
 
@@ -804,9 +886,7 @@ export const Hero: React.FC<HeroProps> = ({
 
           </motion.div>
 
-          <p className="env-invite-hint">
-            Tap the Seal to Open
-          </p>
+          {c.hint && <p className="env-invite-hint">{c.hint}</p>}
         </div>
       </div>
 
@@ -822,12 +902,12 @@ export const Hero: React.FC<HeroProps> = ({
               : 'hidden'
         }
       >
-        <motion.h2 variants={revealCopyItemVariants}>
-          We can't wait to celebrate with you!
-        </motion.h2>
-        <motion.span className="script" variants={revealCopyItemVariants}>
-          With love, {coupleNames}
-        </motion.span>
+        {c.revealTitle && <motion.h2 variants={revealCopyItemVariants}>{c.revealTitle}</motion.h2>}
+        {c.revealScript && (
+          <motion.span className="script" variants={revealCopyItemVariants}>
+            {c.revealScript}
+          </motion.span>
+        )}
       </motion.div>
 
       <motion.button
@@ -856,9 +936,23 @@ export const Hero: React.FC<HeroProps> = ({
         onClick={handleEnterInvitation}
         disabled={phase !== 'cta' || isExiting}
       >
-        View the Invitation
+        {c.buttonLabel || 'View the Invitation'}
       </motion.button>
     </motion.div>
+
+    {/* A faint warm glow resting on the letter as the circle begins to open */}
+    {isExiting && iris && !reduceMotion && (
+      <div className="env-invite-fx" aria-hidden="true">
+        <motion.span
+          className="env-invite-fx-glow"
+          style={{ left: iris.x, top: iris.y }}
+          initial={{ scale: 0.6, opacity: 0 }}
+          animate={{ scale: [0.6, 1, 1.25], opacity: [0, 0.55, 0] }}
+          transition={{ duration: 1.6, times: [0, 0.4, 1], ease: 'easeInOut' }}
+        />
+      </div>
+    )}
+    </>
   );
 };
 
@@ -897,18 +991,28 @@ function PolaroidPhoto({
 }: PolaroidPhotoProps) {
   const canInteract = interactive && !reduceMotion && !isExiting;
 
+  // the entrance ('pop' keyframes) plays once; after that the photo rests on the matching static 'emerge'
+  const [popped, setPopped] = useState(false);
+  useEffect(() => {
+    if (photoState === 'hidden') setPopped(false);
+  }, [photoState]);
   const animateState = isExiting
     ? 'exit'
     : photoState === 'hidden'
       ? 'hidden'
       : liftedPhoto === side
         ? 'lifted'
-        : 'emerge';
+        : popped || reduceMotion
+          ? 'emerge'
+          : 'pop';
 
   return (
     <motion.button
       type="button"
       className={`env-invite-polaroid env-invite-polaroid--${side}${liftedPhoto === side ? ' is-lifted' : ''}`}
+      onAnimationComplete={(def) => {
+        if (def === 'pop') setPopped(true);
+      }}
       variants={variants}
       initial="hidden"
       animate={animateState}
@@ -921,7 +1025,7 @@ function PolaroidPhoto({
             ? { duration: 0.85, ease: [0.4, 0, 0.2, 1], delay: 0.12 }
             : photoState === 'hidden'
               ? { duration: 0.01 }
-              : animateState === 'emerge' && liftedPhoto === null
+              : animateState === 'pop'
                 ? { ...photoEmergenceEase, delay: emergenceDelay }
                 : photoInteractEase
       }

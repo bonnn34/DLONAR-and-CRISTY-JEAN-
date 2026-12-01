@@ -1,8 +1,6 @@
 import { type NextRequest, NextResponse } from "next/server"
-import { siteConfig } from "@/content/site"
+import { scriptFetch } from "@/lib/backend"
 
-// You'll need to replace this with your PrincipalSponsor Google Apps Script URL
-const PRINCIPAL_SPONSOR_SCRIPT_URL =  siteConfig.googleAPI.sponsors
 
 // PrincipalSponsor interface matching the Google Sheets structure
 export interface PrincipalSponsor {
@@ -13,7 +11,7 @@ export interface PrincipalSponsor {
 // GET: Fetch all principal sponsors
 export async function GET() {
   try {
-    const response = await fetch(PRINCIPAL_SPONSOR_SCRIPT_URL, {
+    const response = await scriptFetch("sponsors", {
       method: 'GET',
       headers: {
         'Content-Type': 'application/json',
@@ -54,7 +52,7 @@ export async function POST(request: NextRequest) {
       FemalePrincipalSponsor: FemalePrincipalSponsor?.trim() || '',
     }
 
-    const response = await fetch(PRINCIPAL_SPONSOR_SCRIPT_URL, {
+    const response = await scriptFetch("sponsors", {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -99,7 +97,7 @@ export async function PUT(request: NextRequest) {
       FemalePrincipalSponsor: FemalePrincipalSponsor?.trim() || '',
     }
 
-    const response = await fetch(PRINCIPAL_SPONSOR_SCRIPT_URL, {
+    const response = await scriptFetch("sponsors", {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -141,7 +139,7 @@ export async function DELETE(request: NextRequest) {
       MalePrincipalSponsor: MalePrincipalSponsor.trim(),
     }
 
-    const response = await fetch(PRINCIPAL_SPONSOR_SCRIPT_URL, {
+    const response = await scriptFetch("sponsors", {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',

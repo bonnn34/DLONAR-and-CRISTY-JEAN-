@@ -56,7 +56,8 @@ const nextConfig = {
     
     return [
       {
-        source: "/:path*",
+        // (guest photo images set their own long-lived Cache-Control)
+        source: "/((?!api/guest-photos/).*)",
         headers: [
           {
             key: "X-DNS-Prefetch-Control",

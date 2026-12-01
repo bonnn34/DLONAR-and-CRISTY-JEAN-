@@ -1,29 +1,66 @@
+import { DEFAULT_THEME } from "@/lib/theme"
+import { DEFAULT_DETAILS_SECTION } from "@/lib/details-content"
+import { DEFAULT_LOVE_STORY } from "@/lib/love-story-content"
+import { DEFAULT_RSVP } from "@/lib/rsvp-content"
+import { DEFAULT_REGISTRY } from "@/lib/registry-content"
+import { DEFAULT_DECORATIONS } from "@/lib/decorations"
+import { DEFAULT_PLAYLIST } from "@/lib/playlist-content"
+import { DEFAULT_SNAP_SHARE } from "@/lib/snap-share-content"
+import { DEFAULT_ACCOMMODATION } from "@/lib/accommodation-content"
+import { DEFAULT_PROPOSAL_PAGE } from "@/lib/proposal-page-content"
+import { DEFAULT_TIMELINE } from "@/lib/timeline-content"
+import { DEFAULT_ENTOURAGE } from "@/lib/entourage-content"
+import { DEFAULT_ENVELOPE, DEFAULT_HERO, DEFAULT_LOADING_SCREEN, DEFAULT_OPENING_CARD } from "@/lib/intro-content"
 import {
   proposalRoleDefinitions,
   proposalRoleIdAliases,
 } from "@/content/proposal-roles"
 
 export const siteConfig = {
+  // Colours, silk background and text size — edit in dashboard → Page Content → Theme & Colours
+  theme: DEFAULT_THEME,
+  // Opening of the invitation, in 3 layers — edit in dashboard → Page Content:
+  // 1 Opening Card (optional, tied with a ribbon) → 2 Loading Screen → 3 Envelope, then the Hero
+  openingCard: DEFAULT_OPENING_CARD,
+  loadingScreen: DEFAULT_LOADING_SCREEN,
+  envelope: DEFAULT_ENVELOPE,
+  hero: DEFAULT_HERO,
+  // Entourage layout (order, titles, one/two columns) — names come from the Entourage list; edit in dashboard → Page Content → Entourage
+  entourage: DEFAULT_ENTOURAGE,
+  // Wedding Timeline (moments, icons, closing words) — edit in dashboard → Page Content → Wedding Timeline
+  timeline: DEFAULT_TIMELINE,
+  // Background of each page section (empty = as designed) — edit in dashboard → Page Content → Section Backgrounds
+  sectionBackgrounds: {} as Record<string, unknown>,
+  // Menu that opens from the ☰ button — edit in dashboard → Page Content → Navigation Menu
+  navMenu: {
+    image: "/desktop-background/couples (2).webp",
+    imagePosition: "35%",
+    showDate: true,
+    showNames: true,
+    showVenue: true,
+  },
+  // Flower corners on every section — edit in dashboard → Page Content → Corner Decorations
+  decorations: DEFAULT_DECORATIONS,
   couple: {
     bride: "Jesie Kameel E. Erojo", //Noenyl Bryle M. Gonzaga
     brideNickname: "Kameel", //Ltryl
     groom: "Gilbert Kiling Pinongcos II", //Ltryl B. Benitez
     groomNickname: "Gilbert",
     monogram:"/monogram/monogram.png" ,//Ltryl
-    backgroundMusic:"/background_music/Mike Mains & The Branches - I Love You Always Forever (Lyric Video).mp3"
+    backgroundMusic:"/background_music/Mike Mains & The Branches - I Love You Always Forever (Lyric Video).mp3",
+    // Link preview shown when the invitation link is shared (Messenger, Facebook, Viber, WhatsApp…).
+    // Leave title/description empty to generate them from the names and date.
+    meta: {
+      title: "",
+      description: "",
+      previewImage: "/Details/newLinkPreview.png",
+      previewImageAlt: "",
+    },
   },
-  googleAPI:{
-    messageForm: "https://docs.google.com/forms/d/e/1FAIpQLSfnzqIGp1BR_ILvjTa4XLmzB9J7KdZ_WuX7s2rmEqNUJdm7KA/formResponse",   //done
-    message: "https://script.google.com/macros/s/AKfycbwK186d2jD_4NlHjQVg3o3o0A2dIuKnxRzJ1UMztoTKChpn2-OyHaT4PDWrbjRXVvdu3Q/exec",  //done
-    guestList: "https://script.google.com/macros/s/AKfycbykVUHnIeQkwhCa9mUoJ0-A9EdDC-2UyQPZw4tvD5kJy76RpHmDHzq2pksLJEUjW9fwMw/exec",  //done
-    guestRequest: "https://script.google.com/macros/s/AKfycbx406fkIvqLkbh3CwuhamZAarn_hR8RHXXBNLWvgtFoN58drr8whTUbtNWt9-GQh3T0ig/exec",   //done
-    entourage: "https://script.google.com/macros/s/AKfycbxJvLVUXm6BU86TflWK3V3hzzQAvZmBjMxGJ3pitGqJVoOrr8_-gKGly7Gn9oaKF_BwWQ/exec",  //done
-    sponsors: "https://script.google.com/macros/s/AKfycbxEVdRjUr_oGThiamflZXQ-rK6Hmq71zVMcESUJ--383Kb-yqHp1vaTY71tVZM-Yo2TPQ/exec",  //done 
-    proposalResponses: "https://script.google.com/macros/s/AKfycbwIUDKMoMIHVwbmr6KbgmBtlGRpMGj1Z9maeHSEwsFaXNi0dAH8WYhqbtiAfg_p5D4lgw/exec", // uses entourage script with action: proposal
-    weddingDetails: "https://script.google.com/macros/s/AKfycbz-wYIIdMsGf38BGfRRLlxbg8mfuRQgyQES7BUvEgnYfMVUSkxVaDxr0EdFuoBj2XhH9w/exec",   //done
-////google share 
-    googleShare: "https://docs.google.com/spreadsheets/d/1qFMmYURdS98lp_Ngwg43l1P3K7ce4AwrQDn1f3_KpJk/edit?usp=sharing", 
-  },
+  // Data lives in one Google Apps Script backend (google-apps-script/wedding-backend.js),
+  // configured with the APPS_SCRIPT_URL + APPS_SCRIPT_SECRET server environment variables.
+  // Link to that backend's spreadsheet, shown as "Open Spreadsheet" in the dashboard (leave "" to hide).
+  spreadsheetUrl: "",
   wedding: {
     date: "October 11, 2026",
     time: "4:00 PM",
@@ -38,18 +75,25 @@ export const siteConfig = {
     roles: proposalRoleDefinitions,
     roleIdAliases: proposalRoleIdAliases,
   },
+  // Texts, images and decorations of the proposal pages — edit in dashboard → Page Content → Proposal Page
+  proposalPage: DEFAULT_PROPOSAL_PAGE,
   details: {
     rsvp: {
       deadline: "August 30, 2026",
-      coordinator: "Gilbert / Kameel",
+      coordinator: "{groomNickname} / {brideNickname}",
       phone: "+63 967 697 8754",
     },
   },
+  // RSVP section text, search/open mode — edit in dashboard → Page Content → RSVP
+  rsvp: DEFAULT_RSVP,
   contact: {
     bridePhone: "to be announced",
     groomPhone: "to be announced",
     email: "to be announced",
   },
+  // Gift Registry section — edit in dashboard → Page Content → Gift Registry
+  registry: DEFAULT_REGISTRY,
+  // (old fixed QR entries — replaced by `registry.methods`, kept for older code)
   giftRegistry: {
     QR_1:{
     id: "BPI",
@@ -82,6 +126,8 @@ export const siteConfig = {
     guestsTime: "3:30 PM",
     image: ["/Details/ceremony.webp", "/Details/ceremony2.webp","/Details/ceremony3.webp"],
   },
+  // Details section layout, attire guide and gentle reminders — edit in dashboard → Page Content → Details
+  detailsSection: DEFAULT_DETAILS_SECTION,
   reception: {
     location: "Greenleaf Hotel Gensan - Pandan Hall A",
     venue: "1 Rizal Park, Ermita, Manila, 0913 Metro Manila",
@@ -136,178 +182,16 @@ export const siteConfig = {
       "Thank you for helping us bring our wedding vision to life. We can't wait to celebrate with you!",
     note: "We kindly request our guests to dress in attire following our wedding palette.",
   },
-  narratives: {
-    ourStory: `Once upon a signature…
-
-Our story began with a simple signature, one that slowly turned into something magical. He was my financial advisor, and I was there to sign documents. It was July 5, 2021, and we met at the Lobby of the building. Little did we know, that ordinary day would start a story neither of us expected.
-
-I wasn't looking for anything, yet somehow, our connection grew in its own gentle, unexpected way. And then, on June 1, 2022, our story truly began—we became us. We found a love that feels like home.
-
-Our journey wasn't rushed, but perfectly timed. We believe that God brought us together in His own way and season.
-
-With hearts full of gratitude, we step into this new chapter hand in hand, trusting His plan and celebrating a love rooted in faith, patience, and grace.
-
-Today, we choose each other- again and again- and we can't wait to celebrate this new chapter with the people we love most.`,
-    groom: `The first time Mark saw Catherine, time seemed to slow down. It was an ordinary day that instantly became unforgettable: one smile, one hello, and suddenly his world had a new center. He didn't have the perfect words ready, but he knew he had met someone who felt like home.
-
-Early conversations turned into late-night talks, sharing dreams, favorite meals, and whispered prayers for a future together. With every small adventure—coffee runs, long drives, quiet walks—Mark found himself choosing her over and over again. He loved how she laughed freely, how she listened with her whole heart, and how her faith steadied him.
-
-There were seasons of distance and long workdays, but every reunion reminded him why he stayed patient: because Catherine was worth every mile and every minute apart. When he finally knelt to ask for her hand, it wasn't a question of "if," only "when can we start forever?"`,
-    bride: `Catherine remembers the first time Mark said her name. It was gentle but sure, a kindness that made her feel both seen and safe. In that softness, she found a partner who met her with the same grace she prayed to give.
-
-Mark's steadiness won her heart: the way he showed up, even when schedules were tight, and how he always found lightness in the small things. He celebrated her wins, held space for her worries, and never hesitated to choose "us" in every decision.
-
-Now, as they prepare to say yes before God and the people they love most, Catherine is grateful for the patience, humor, and hope Mark brings to every day. She knows this next chapter is just the start of the love story they get to write together.`,
-  },
+  // Love Story chapters — edit in dashboard → Page Content → Love Story
+  loveStory: DEFAULT_LOVE_STORY,
   colors: {
     primary: "#87AE73",
     secondary: "#F5F5DC",
   },
-  playlist: {
-    title: "A Playlist from our hearts",
-    subtitle: "Songs that have been part of our journey together",
-    playlistName: "Gilbert and Kameel Wedding",
-    embedUrl:
-    //https://open.spotify.com/embed/playlist/7ArRR3Wuvez1Yjbqge4pyF?utm_source=generator&si=364420158fc548a3
-      "https://open.spotify.com/embed/playlist/7ArRR3Wuvez1Yjbqge4pyF?utm_source=generator&theme=0&si=364420158fc548a3",
-    spotifyUrl: "https://open.spotify.com/playlist/7ArRR3Wuvez1Yjbqge4pyF",
-  },
-  snapShare: {
-    googleDriveLink:
-      "https://drive.google.com/drive/folders/1DjjumaJ3e26-9NHtLkT8dADEXibc2Rsd?usp=sharing",
-    albumQR: "/QR/AlbumQR.png",
-    hashtag: ["#KAMEELfoundherforeBERT"],
-    instructions: "Please scan this QR Code and upload the photos and videos you have taken during our wedding reception. We are delighted to see your snaps too!",
-  },
-  accommodation: {
-    coordinator: {
-      name: "Gilbert / Kameel",
-      phone: "+63 967 697 8754",
-    },
-    hotels: [
-      {
-        name: "La Luna Resort",
-        discount: "Offered 20% discount for early booking",
-        facebook: "https://www.facebook.com/lalunabeachresortofficial",
-      },
-      {
-        name: "GOSAM Beach Resort",
-        discount: "Offered 10% discount",
-        facebook: "https://www.facebook.com/profile.php?id=100083461714073",
-      },
-      {
-        name: "Calicoan Villa",
-        discount: "Offered 10% discount",
-        facebook: "https://www.facebook.com/CalicoanVilla",
-      },
-      {
-        name: "G Camp Beachfront",
-        discount: "Offered 10% discount",
-        facebook: "https://www.facebook.com/profile.php?id=100085772194096",
-      },
-      {
-        name: "Punta Viajero Beach Resort",
-        discount: "Offered 15% discount",
-        phone: "0932 214 6408",
-        facebook: "https://www.facebook.com/puntoviajeroresort",
-      },
-      { name: "Balay Sunset" },
-      { name: "Balay Pacifico" },
-      { name: "Casa Nala" },
-      { name: "The Grey Inn" },
-    ],
-    carRentals: [
-      {
-        name: "Apex Car Rental Tacloban",
-        facebook: "https://www.facebook.com/profile.php?id=61574882327115",
-      },
-      {
-        name: "Cassey Wheels Car Rental",
-        facebook: "https://www.facebook.com/search/top?q=casseywheels%20car%20rental",
-      },
-    ],
-  },
+  // Wedding Playlist (Spotify or YouTube songs) — edit in dashboard → Page Content → Playlist
+  playlist: DEFAULT_PLAYLIST,
+  // Snap & Share section (texts, steps, tips, sharing) — edit in dashboard → Page Content → Snap & Share
+  snapShare: { ...DEFAULT_SNAP_SHARE, hashtag: ["#KAMEELfoundherforeBERT"] },
+  // Accommodation & Travel section (chapters, places, photos) — edit in dashboard → Page Content → Accommodation
+  accommodation: DEFAULT_ACCOMMODATION,
 }
-
-export const entourage = [
-  // Best Man & Maid/Matron of Honor
-  { role: "Best Man", name: "Red Casallo" },
-  { role: "Matron of Honor", name: "Imeeliza Timpug" },
-
-  // Parents of the Bride
-  { role: "Father", name: "Jaime Balajadia (Uncle)", group: "kate-family" },
-  { role: "Mother", name: "Eloida Ricohermoso", group: "kate-family" },
-
-  // Parents of the Groom
-  { role: "Brother", name: "Perry Ticbaen (Brother)", group: "christian-family" },
-  { role: "Mother", name: "Felicitas Ticbaen", group: "christian-family" },
-
-  // Bridesmaids
-  { role: "Bridesmaid", name: "Thea Lynn Dela Cruz" },
-  { role: "Bridesmaid", name: "Keara Zane A Cariño" },
-  { role: "Bridesmaid", name: "Fidnah Gracia Padallan" },
-  { role: "Bridesmaid", name: "Lorna Ladisla" },
-  { role: "Bridesmaid", name: "Carla Vanessa Tabilin" },
-  { role: "Bridesmaid", name: "Romela Tolentino" },
-  { role: "Bridesmaid", name: "Emmalyn Lipio" },
-  { role: "Bridesmaid", name: "Carmen Pascual" },
-  { role: "Bridesmaid", name: "Ciddie Manota" },
-
-  // Groomsmen
-  { role: "Groomsman", name: "Noah Alcaria" },
-  { role: "Groomsman", name: "Jervin Garcia" },
-  { role: "Groomsman", name: "Myric Mateo" },
-  { role: "Groomsman", name: "Caughvan Faustino" },
-  { role: "Groomsman", name: "Jayson Torquiano" },
-  { role: "Groomsman", name: "Jendah Egino" },
-  { role: "Groomsman", name: "Vincent Saguinsin" },
-  { role: "Groomsman", name: "Frederick Manota" },
-  { role: "Groomsman", name: "Emerson Sulit" },
-
-  // Secondary Sponsors
-  // Candle Sponsors
-  { role: "Bridesmaid", name: "Romela Tolentino", group: "candle" },
-  // Cord Sponsors
-  { role: "Bridesmaid", name: "Emmalyn Lipio", group: "cord" },
-
-  // Flower Girls and Little Bride
-  { role: "Flower Girl", name: "Kirsten Elija Leyson" },
-  { role: "Flower Girl", name: "Blake Juan" },
-  { role: "Flower Girl", name: "Reign Arastel Rivera" },
-  { role: "Little Bride", name: "Paige Yael Ticbaen" },
-
-  // Ring / Coin Bearers
-  { role: "Ring Bearer", name: "Khaleb Dwayne M. Beltran" },
-  { role: "Coin Bearer", name: "Lucas Rhaiden Beltran" },
-  { role: "Ring Bearer", name: "Dean James Ticbaen" },
-]
-
-export const principalSponsors = [
-  // Paired from provided Male and Female Sponsors (order-based)
-  { name: "Mr. Jony Balao", spouse: "Mrs. Conception Balao" },
-  { name: "Mr. Cresencio Francisco", spouse: "Dr. Editha Francisco" },
-  { name: "Mr. Aurelio Sab-it", spouse: "Mrs. Ester Sab-it" },
-  { name: "Mr. Pio McLiing", spouse: "Mrs. Edna Boloma" },
-  { name: "Mr. Fabian Dupiano", spouse: "Mrs. Mary Christine Dupiano" },
-  { name: "Mr. Roberto Dosdos", spouse: "Mrs. Angelica Dosdos" },
-  { name: "Mr. George Sacla", spouse: "Mrs. Minda De Bolt Sacla" },
-  { name: "Mr. Elmo Casallo", spouse: "Mrs. Nora Casallo" },
-  { name: "Engr. Jimmy Atayoc Sr", spouse: "Mrs. Mercedes Atayoc" },
-  { name: "Mr. Tomas Moyongan", spouse: "Mrs. Betty Moyongan" },
-  { name: "Mr. Roger Balantin", spouse: "Mrs. Delia Balantin" },
-  { name: "Honorable Mayor Roderick Awingan", spouse: "Mrs. ____ Awingan" },
-  { name: "Engr Roy Kepes", spouse: "Vice Gove MaryRose Kepes Fongwan" },
-  { name: "Mr. Bobos Nestor Fongwan", spouse: "Mrs. Marga Sison" },
-  { name: "Mr. Junvic Suguinsin", spouse: "Mrs. Lavenia Inson" },
-  { name: "Mr. Salino Dosdos Jr", spouse: "Mrs. Gina Guiang" },
-  { name: "Mr. Pampilo Balajadia", spouse: "Mrs. Angelica Balajadia" },
-  { name: "Mr. Alan M. Serduar", spouse: "Mrs. Oliva Serduar" },
-  { name: "Mr. Miguel Franco", spouse: "Mrs. Angela Balajadia" },
-  // Remaining Female Sponsors without paired male
-  { name: "Mrs. Carina C. Watanabe", spouse: "" },
-  { name: "Mrs. Cecile Palilio", spouse: "" },
-  { name: "Mrs. Nida Saguinsin", spouse: "" },
-  { name: "Mrs. Araceli Pitogo", spouse: "" },
-  { name: "Mrs. Alda Unidad", spouse: "" },
-  { name: "Mrs. Reine Bernadeth Bolanos", spouse: "" },
-]

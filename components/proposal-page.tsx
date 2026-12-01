@@ -20,6 +20,7 @@ import { parseWeddingDate } from "@/lib/wedding-date"
 import { sectionType, welcomeTitleSize } from "@/lib/section-typography"
 import { siteConfig as defaultSiteConfig } from "@/content/site"
 import type { ProposalRole, ProposalResponse } from "@/lib/proposal-types"
+import { normalizeProposalPage, paragraphs, withRole, type ProposalPageContent } from "@/lib/proposal-page-content"
 
 const Silk = dynamic(() => import("@/components/silk"), { ssr: false })
 
@@ -30,6 +31,10 @@ const cinzel = Cinzel({
 
 const theSeasons = localFont({
   src: "../Font/Fontspring-DEMO-theseasons-reg.otf",
+  // Demo font: only use it for letters — punctuation/digits render as a demo glyph, so let them fall back
+  declarations: [{ prop: "unicode-range", value: "U+0020, U+0041-005A, U+0061-007A" }],
+  fallback: ["Georgia", "Times New Roman", "serif"],
+  adjustFontFallback: "Times New Roman",
   display: "swap",
   variable: "--font-the-seasons",
 })
@@ -214,8 +219,8 @@ function LayeredProposalTitle({
   )
 }
 
-function ProposalPersonalInvitationTitle() {
-  return <LayeredProposalTitle main="A Special Invitation" script="just for you" />
+function ProposalPersonalInvitationTitle({ main, script }: { main: string; script: string }) {
+  return <LayeredProposalTitle main={main} script={script} />
 }
 
 function ProposalFlowHeader({
@@ -450,7 +455,17 @@ function DividerLine({ className = "w-16 sm:w-24 md:w-32" }: { className?: strin
   return <span className={`h-px ${className}`} style={dividerLineStyle} aria-hidden />
 }
 
-function ProposalCard({ children, className = "" }: { children: ReactNode; className?: string }) {
+type Decorations = ProposalPageContent["decorations"]
+
+function ProposalCard({ children, className = "", deco }: { children: ReactNode; className?: string; deco: Decorations }) {
+  const corners = deco.show
+    ? ([
+        ["left-0 top-0", deco.topLeft],
+        ["right-0 top-0", deco.topRight],
+        ["bottom-0 left-0", deco.bottomLeft],
+        ["bottom-0 right-0", deco.bottomRight],
+      ] as const)
+    : []
   return (
     <div className={`relative w-full ${className}`}>
       <div className="relative">
@@ -460,41 +475,17 @@ function ProposalCard({ children, className = "" }: { children: ReactNode; class
           aria-hidden
         />
         <div
-          className="relative overflow-hidden rounded-xl border backdrop-blur-xl sm:rounded-2xl sm:backdrop-blur-2xl"
+          className="relative overflow-hidden rounded-xl border backdrop-blur-xl sm:rounded-2xl"
           style={cardStyle}
         >
-          <div className="pointer-events-none absolute left-0 top-0 z-10">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src="/decoration/decorations/top-left-corner.png"
-              alt=""
-              className={CORNER_DECO_CLASS}
-            />
-          </div>
-          <div className="pointer-events-none absolute right-0 top-0 z-10">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src="/decoration/decorations/top-right-corner.png"
-              alt=""
-              className={CORNER_DECO_CLASS}
-            />
-          </div>
-          <div className="pointer-events-none absolute bottom-0 left-0 z-10">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src="/decoration/decorations/bottom-left-corner.png"
-              alt=""
-              className={CORNER_DECO_CLASS}
-            />
-          </div>
-          <div className="pointer-events-none absolute bottom-0 right-0 z-10">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src="/decoration/decorations/bottom-right-corner.png"
-              alt=""
-              className={CORNER_DECO_CLASS}
-            />
-          </div>
+          {corners.map(([pos, src]) =>
+            src ? (
+              <div key={pos} className={`pointer-events-none absolute z-10 ${pos}`}>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={src} alt="" className={CORNER_DECO_CLASS} />
+              </div>
+            ) : null,
+          )}
 
           <div
             className="pointer-events-none absolute inset-0 bg-gradient-to-br from-white/40 via-white/10 to-transparent"
@@ -522,7 +513,7 @@ function ProposalCard({ children, className = "" }: { children: ReactNode; class
   )
 }
 
-function ProposalIntroSection() {
+function ProposalIntroSection({ c }: { c: ProposalPageContent["intro"] }) {
   const siteConfig = useSiteConfig()
 
   const groomNickname = siteConfig.couple.groomNickname || siteConfig.couple.groom
@@ -550,8 +541,8 @@ function ProposalIntroSection() {
       style={{ color: palette.body, WebkitFontSmoothing: "antialiased" }}
     >
       <header className="space-y-3 px-1 sm:space-y-3.5 sm:px-2 md:space-y-4">
-        <CoupleLabel groom={groomNickname} bride={brideNickname} />
-        <ProposalPersonalInvitationTitle />
+        {c.showCoupleLabel && <CoupleLabel groom={groomNickname} bride={brideNickname} />}
+        <ProposalPersonalInvitationTitle main={c.title} script={c.script} />
         <div className="pt-2 sm:pt-2.5">
           <OrnamentalDivider compact />
         </div>
@@ -561,25 +552,23 @@ function ProposalIntroSection() {
         className={`font-goudy-italic mx-auto max-w-xl space-y-3 px-1 text-pretty sm:space-y-3.5 sm:px-2 ${sectionType.textRelaxed}`}
         style={{ color: palette.body }}
       >
-        <p>
-          As we prepare for our wedding day, we keep coming back to the people who have meant the
-          most to us — and you are one of them.
-        </p>
-        <p>
-          This is not a general invitation. It is a personal ask, from our hearts to yours: we would
-          love for you to be part of our celebration in a way that is truly special.
-        </p>
+        {paragraphs(c.text).map((p, i) => (
+          <p key={i} className="whitespace-pre-line">{p}</p>
+        ))}
       </div>
 
+      {c.showDate && c.dateLabel && (
       <p
         className={`${cinzel.className} ${sectionType.label} font-semibold uppercase tracking-[0.14em] sm:tracking-[0.18em] md:tracking-[0.22em]`}
         style={{ color: palette.label }}
       >
-        Our wedding day
+        {c.dateLabel}
       </p>
+      )}
 
       {/* <CoupleNameImage groom={groomNickname} bride={brideNickname} className="my-1 sm:my-2" /> */}
 
+      {c.showDate && (
       <ProposalDateBlock
         month={month}
         dayShort={ceremonyDayShort}
@@ -587,13 +576,16 @@ function ProposalIntroSection() {
         time={ceremonyTime}
         year={year}
       />
+      )}
 
+      {c.showVenue && venue && (
       <p
         className={`${cinzel.className} ${sectionType.subheader} font-medium uppercase tracking-[0.22em] sm:tracking-[0.26em] md:tracking-[0.3em]`}
         style={{ color: palette.heading }}
       >
         {venue}
       </p>
+      )}
 
       <div className="pt-1 sm:pt-2">
         <OrnamentalDivider compact />
@@ -609,12 +601,14 @@ const secondaryBtnClass =
   `${cinzel.className} cursor-pointer rounded-sm border px-5 py-3 text-[0.65rem] font-semibold uppercase tracking-[0.2em] transition-all duration-300 hover:-translate-y-0.5 hover:shadow-md sm:px-7 sm:py-3.5 sm:text-xs sm:tracking-[0.24em] md:px-8 md:py-4 md:tracking-[0.28em]`
 
 function ProposalAskSection({
+  q,
   roleSingular,
   description,
   coAttendants,
   onYes,
   onNo,
 }: {
+  q: ProposalPageContent["question"]
   roleSingular: string
   description: string
   coAttendants: string[]
@@ -701,7 +695,7 @@ function ProposalAskSection({
                 className={`font-goudy-italic mx-auto max-w-lg ${sectionType.textRelaxed} sm:text-left`}
                 style={{ color: palette.body }}
               >
-                &ldquo;{description}&rdquo;
+                {q.showQuotes ? <>&ldquo;{description}&rdquo;</> : description}
               </p>
             </div>
 
@@ -711,19 +705,20 @@ function ProposalAskSection({
                 className={`${primaryBtnClass} min-w-0 flex-1`}
                 style={primaryBtnStyle}
               >
-                Yes, I&apos;d Be Honored
+                {q.yesLabel}
               </button>
               <button
                 onClick={onNo}
                 className={`${secondaryBtnClass} min-w-0 flex-1`}
                 style={secondaryBtnStyle}
               >
-                Regretfully Decline
+                {q.noLabel}
               </button>
             </div>
           </div>
 
           {/* Couple illustration — desktop */}
+          {q.showImage && q.image && (
           <motion.div
             initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
@@ -740,16 +735,15 @@ function ProposalAskSection({
               className="relative w-full sm:aspect-[3/4] sm:translate-y-4 md:translate-y-6"
               style={questionHeight ? { minHeight: "var(--ask-image-h)" } : undefined}
             >
-              <Image
-                src="/Details/coupleImage.png"
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={q.image}
                 alt=""
-                fill
-                className="object-contain object-bottom drop-shadow-[0_20px_48px_rgba(42,37,32,0.12)]"
-                sizes="(max-width: 640px) 44vw, 300px"
-                priority
+                className="absolute inset-0 h-full w-full object-contain object-bottom drop-shadow-[0_20px_48px_rgba(42,37,32,0.12)]"
               />
             </div>
           </motion.div>
+          )}
 
           <div className="flex w-full flex-row gap-2.5 sm:hidden">
             <button
@@ -757,14 +751,14 @@ function ProposalAskSection({
               className={`${primaryBtnClass} min-h-11 min-w-0 flex-1 px-4 py-3.5`}
               style={primaryBtnStyle}
             >
-              Yes
+              {q.yesLabelPhone}
             </button>
             <button
               onClick={onNo}
               className={`${secondaryBtnClass} min-h-11 min-w-0 flex-1 px-4 py-3.5`}
               style={secondaryBtnStyle}
             >
-              Decline
+              {q.noLabelPhone}
             </button>
           </div>
         </div>
@@ -785,6 +779,11 @@ interface ProposalPageProps {
 }
 
 export function ProposalPage({ role }: ProposalPageProps) {
+  const siteConfig = useSiteConfig()
+  const c = useMemo(
+    () => normalizeProposalPage((siteConfig as { proposalPage?: unknown }).proposalPage),
+    [siteConfig],
+  )
   const [isReady, setIsReady] = useState(false)
   const [flowState, setFlowState] = useState<ProposalFlowState>("question")
   const [preferredName, setPreferredName] = useState("")
@@ -860,22 +859,24 @@ export function ProposalPage({ role }: ProposalPageProps) {
   }
 
   const roleSingular = getRoleSingular(role.title)
+  const r = (text: string) => withRole(text, role.title)
+  const showLoading = c.background.showLoadingScreen && !isReady
 
   return (
     <div className={`${theSeasons.variable} ${aboveTheBeyond.variable} relative min-h-screen select-none overflow-x-hidden px-3 py-10 sm:px-6 sm:py-16 md:py-20`}>
-      {process.env.NEXT_PUBLIC_ENABLE_DECOR !== "false" && (
+      {process.env.NEXT_PUBLIC_ENABLE_DECOR !== "false" && c.background.showSilk && (
         <div className="pointer-events-none fixed inset-0 z-0" aria-hidden>
           <Suspense fallback={<div className="h-full w-full bg-gradient-to-b from-primary/10 to-secondary/5" />}>
-            <Silk speed={5} scale={1.1} color="#FA9A84" noiseIntensity={0.8} rotation={0.3} />
+            <Silk speed={5} scale={1.1} color={c.background.silkColor || "#FA9A84"} noiseIntensity={0.8} rotation={0.3} />
           </Suspense>
         </div>
       )}
 
-      {!isReady && <LoadingScreen onComplete={handleLoadingComplete} />}
+      {showLoading && <LoadingScreen onComplete={handleLoadingComplete} />}
 
       <motion.div
         initial={{ opacity: 0, y: 24 }}
-        animate={isReady ? { opacity: 1, y: 0 } : { opacity: 0, y: 24 }}
+        animate={isReady || !c.background.showLoadingScreen ? { opacity: 1, y: 0 } : { opacity: 0, y: 24 }}
         transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
         className="relative z-10 mx-auto flex w-full max-w-2xl flex-col items-center justify-center lg:max-w-4xl min-h-[calc(100dvh-5rem)] sm:min-h-[calc(100dvh-8rem)]"
         style={{ color: palette.body }}
@@ -889,13 +890,13 @@ export function ProposalPage({ role }: ProposalPageProps) {
               exit={{ opacity: 0, scale: 0.96 }}
               transition={{ duration: 0.6, ease: "easeOut" }}
             >
-              <ProposalCard>
+              <ProposalCard deco={c.decorations}>
               <div className="relative z-10 w-full space-y-6 pt-2 sm:space-y-9 sm:pt-3">
-                <ProposalIntroSection />
+                <ProposalIntroSection c={c.intro} />
 
-                <div
-                  className="mx-auto max-w-xl space-y-4 px-1 py-6 sm:space-y-5 sm:px-2 sm:py-9"
-                >
+                {c.letter.show && (
+                <div className="mx-auto max-w-xl space-y-4 px-1 py-6 sm:space-y-5 sm:px-2 sm:py-9">
+                  {c.letter.quote && (
                   <figure
                     className="rounded-md border px-4 py-3.5 sm:rounded-lg sm:px-5 sm:py-4"
                     style={{
@@ -904,42 +905,34 @@ export function ProposalPage({ role }: ProposalPageProps) {
                     }}
                   >
                     <blockquote>
-                      <p
-                        className={`font-goudy-italic ${sectionType.textSnug}`}
-                        style={{ color: palette.body }}
-                      >
-                        In choosing who will stand with us, we did not begin with titles — we began
-                        with the people who have walked with us, believed in us, and loved us along
-                        the way.
+                      <p className={`font-goudy-italic whitespace-pre-line ${sectionType.textSnug}`} style={{ color: palette.body }}>
+                        {r(c.letter.quote)}
                       </p>
                     </blockquote>
                   </figure>
+                  )}
 
                   <div
                     className={`font-goudy-italic space-y-3 text-pretty sm:space-y-3.5 ${sectionType.textRelaxed}`}
                     style={{ color: palette.body }}
                   >
-                    <p>
-                      You have been a blessing in our lives — through your kindness, your laughter,
-                      and the love you have shown us. That is why we are reaching out to you
-                      personally, and not to everyone.
-                    </p>
-                    <p>
-                      We cannot imagine this day without the people who matter most standing close
-                      beside us. If your heart is open to it, it would mean the world to us to
-                      have you there not only as someone we cherish, but as an important part of
-                      our wedding.
-                    </p>
+                    {paragraphs(r(c.letter.text)).map((p, i) => (
+                      <p key={i} className="whitespace-pre-line">{p}</p>
+                    ))}
+                    {c.letter.ask && (
                     <p
                       className={`${cinzel.className} ${sectionType.label} font-semibold uppercase tracking-[0.1em] sm:tracking-[0.14em] md:tracking-[0.16em]`}
                       style={{ color: palette.heading }}
                     >
-                      With sincerity and gratitude, we ask — would you stand with us as our:
+                      {r(c.letter.ask)}
                     </p>
+                    )}
                   </div>
                 </div>
+                )}
 
                 <ProposalAskSection
+                  q={c.question}
                   roleSingular={roleSingular}
                   description={role.description}
                   coAttendants={coAttendants}
@@ -960,38 +953,36 @@ export function ProposalPage({ role }: ProposalPageProps) {
               exit={{ opacity: 0, scale: 0.95 }}
               transition={{ duration: 0.4 }}
             >
-              <ProposalCard>
+              <ProposalCard deco={c.decorations}>
               <div className="relative z-10 w-full space-y-4 py-1 sm:space-y-6 sm:py-3">
                 <ProposalFlowHeader
                   icon={<Check className="h-6 w-6 text-emerald-600" />}
                   iconClassName="border border-emerald-200/80 bg-emerald-50/90"
-                  main="We are Honored"
-                  script="you said yes"
+                  main={r(c.accepted.title)}
+                  script={r(c.accepted.script)}
                 />
 
-                <ProposalFlowSubheader>A few details to complete your response</ProposalFlowSubheader>
+                {c.accepted.subheader && <ProposalFlowSubheader>{r(c.accepted.subheader)}</ProposalFlowSubheader>}
 
                 <ProposalFlowBody className="mb-2 max-w-md text-center sm:mb-3">
-                  Thank you for accepting our invitation to stand with us. Your yes means more to
-                  us than we can easily put into words — we are truly grateful.
+                  {r(c.accepted.text)}
                 </ProposalFlowBody>
 
                 <p
                   className={`font-goudy-italic mx-auto mb-1 max-w-md text-center ${sectionType.textSnug}`}
                   style={{ color: palette.bodySoft }}
                 >
-                  Please enter the exact name you would like displayed on our wedding invitation
-                  and guest lists:
+                  {r(c.accepted.nameHint)}
                 </p>
 
                 <div className="mx-auto max-w-md text-left">
                   <label className={`${cinzel.className} mb-2 block text-[10px] font-semibold tracking-[0.16em] uppercase sm:text-[12px]`} style={labelStyle(palette.label)}>
-                    Your Preferred Name <span style={{ color: palette.accent }}>*</span>
+                    {c.accepted.nameLabel} <span style={{ color: palette.accent }}>*</span>
                   </label>
                   <input
                     type="text"
                     required
-                    placeholder="e.g. Aunt Maria Clara / Mr. James Bond"
+                    placeholder={c.accepted.namePlaceholder}
                     value={preferredName}
                     onChange={(e) => setPreferredName(e.target.value)}
                     className="font-goudy-italic w-full rounded-xl px-4 py-2.5 text-xs transition-all focus:outline-none focus:ring-2 sm:py-3 sm:text-sm"
@@ -1019,7 +1010,7 @@ export function ProposalPage({ role }: ProposalPageProps) {
                     className={`${primaryBtnClass} flex-1`}
                     style={primaryBtnStyle}
                   >
-                    {submitting ? "Saving..." : "Submit Response"}
+                    {submitting ? "Saving..." : c.accepted.submitLabel}
                   </button>
                   <button
                     type="button"
@@ -1027,7 +1018,7 @@ export function ProposalPage({ role }: ProposalPageProps) {
                     className={secondaryBtnClass}
                     style={secondaryBtnStyle}
                   >
-                    Cancel
+                    {c.accepted.cancelLabel}
                   </button>
                 </div>
               </div>
@@ -1042,7 +1033,7 @@ export function ProposalPage({ role }: ProposalPageProps) {
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 0.95 }}
             >
-              <ProposalCard>
+              <ProposalCard deco={c.decorations}>
               <div className="relative z-10 space-y-4">
                 <ProposalFlowHeader
                   animated
@@ -1054,11 +1045,11 @@ export function ProposalPage({ role }: ProposalPageProps) {
                     backgroundColor: INNER_SURFACE,
                     boxShadow: "0 8px 24px rgba(45, 67, 79, 0.08)",
                   }}
-                  main="It's Official"
-                  script="thank you"
+                  main={r(c.acceptedDone.title)}
+                  script={r(c.acceptedDone.script)}
                 />
 
-                <ProposalFlowSubheader>Your response has been received</ProposalFlowSubheader>
+                {c.acceptedDone.subheader && <ProposalFlowSubheader>{r(c.acceptedDone.subheader)}</ProposalFlowSubheader>}
 
                 <div
                   className="mx-auto mb-2 max-w-sm rounded-2xl px-6 py-4 shadow-sm backdrop-blur-sm sm:mb-4"
@@ -1068,7 +1059,7 @@ export function ProposalPage({ role }: ProposalPageProps) {
                     className={`${cinzel.className} mb-1 block text-[10px] font-semibold tracking-[0.16em] uppercase sm:text-[12px]`}
                     style={labelStyle(palette.label)}
                   >
-                    Registered name
+                    {c.acceptedDone.nameLabel}
                   </span>
                   <p
                     className={`font-goudy-italic ${sectionType.text} font-medium`}
@@ -1080,13 +1071,12 @@ export function ProposalPage({ role }: ProposalPageProps) {
                     className={`${cinzel.className} mt-2 block text-[10px] font-semibold tracking-[0.14em] uppercase sm:text-[11px]`}
                     style={{ color: palette.bodySoft }}
                   >
-                    Standing as our {role.title}
+                    {r(c.acceptedDone.roleLine)}
                   </span>
                 </div>
 
                 <ProposalFlowBody className="mb-8 max-w-md text-center sm:mb-10">
-                  Having you stand with us fills our hearts with joy and gratitude. We cannot wait
-                  to celebrate this beautiful day together with you by our side.
+                  {r(c.acceptedDone.text)}
                 </ProposalFlowBody>
 
                 <div className="flex items-center justify-center pb-2 sm:pb-3">
@@ -1098,7 +1088,7 @@ export function ProposalPage({ role }: ProposalPageProps) {
                   className={`${primaryBtnClass} mx-auto inline-block w-full max-w-sm`}
                   style={primaryBtnStyle}
                 >
-                  Return to Wedding Page
+                  {c.acceptedDone.buttonLabel}
                 </Link>
               </div>
               </ProposalCard>
@@ -1112,21 +1102,19 @@ export function ProposalPage({ role }: ProposalPageProps) {
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 0.95 }}
             >
-              <ProposalCard>
+              <ProposalCard deco={c.decorations}>
               <div className="relative z-10 space-y-4">
                 <ProposalFlowHeader
                   icon={<X className="h-6 w-6 text-rose-500" />}
                   iconClassName="border border-rose-200/80 bg-rose-50/90"
-                  main="Thank You"
-                  script="for responding"
+                  main={r(c.declined.title)}
+                  script={r(c.declined.script)}
                 />
 
-                <ProposalFlowSubheader>We understand and appreciate your honesty</ProposalFlowSubheader>
+                {c.declined.subheader && <ProposalFlowSubheader>{r(c.declined.subheader)}</ProposalFlowSubheader>}
 
                 <ProposalFlowBody className="mb-8 max-w-lg text-center sm:mb-10">
-                  While we&apos;re saddened that you won&apos;t be able to join us in this role, we
-                  truly appreciate your support and well wishes as we begin this new chapter
-                  together.
+                  {r(c.declined.text)}
                 </ProposalFlowBody>
 
                 <div className="flex items-center justify-center pt-4">
@@ -1138,14 +1126,14 @@ export function ProposalPage({ role }: ProposalPageProps) {
                     disabled={submitting}
                     className={`${cinzel.className} flex-1 cursor-pointer rounded-sm border border-rose-500 bg-rose-500 px-8 py-4 text-[11px] font-semibold tracking-[0.18em] text-white uppercase shadow-md transition-all duration-300 hover:border-rose-600 hover:bg-rose-600 disabled:opacity-50`}
                   >
-                    {submitting ? "Sending..." : "Send Response"}
+                    {submitting ? "Sending..." : c.declined.submitLabel}
                   </button>
                   <button
                     onClick={() => setFlowState("question")}
                     className={secondaryBtnClass}
                     style={secondaryBtnStyle}
                   >
-                    Go Back
+                    {c.declined.backLabel}
                   </button>
                 </div>
               </div>
@@ -1159,7 +1147,7 @@ export function ProposalPage({ role }: ProposalPageProps) {
               initial={{ opacity: 0, scale: 0.95 }}
               animate={{ opacity: 1, scale: 1 }}
             >
-              <ProposalCard>
+              <ProposalCard deco={c.decorations}>
               <div className="relative z-10 space-y-4">
                 <ProposalFlowHeader
                   icon={<Heart className="h-6 w-6" style={{ color: palette.heading }} />}
@@ -1168,16 +1156,14 @@ export function ProposalPage({ role }: ProposalPageProps) {
                     border: `1px solid ${BORDER_SOFT}`,
                     backgroundColor: INNER_SURFACE,
                   }}
-                  main="Response Sent"
-                  script="successfully"
+                  main={r(c.declinedDone.title)}
+                  script={r(c.declinedDone.script)}
                 />
 
-                <ProposalFlowSubheader>Your message has reached us</ProposalFlowSubheader>
+                {c.declinedDone.subheader && <ProposalFlowSubheader>{r(c.declinedDone.subheader)}</ProposalFlowSubheader>}
 
                 <ProposalFlowBody className="mb-6 max-w-md text-center sm:mb-8">
-                  We have received your response. Your love, support, and well wishes mean the
-                  world to us regardless. We look forward to celebrating other special milestones
-                  with you in the future.
+                  {r(c.declinedDone.text)}
                 </ProposalFlowBody>
 
                 <div className="flex items-center justify-center pb-2 sm:pb-3">
@@ -1189,7 +1175,7 @@ export function ProposalPage({ role }: ProposalPageProps) {
                   className={`${secondaryBtnClass} mx-auto inline-block w-full max-w-sm`}
                   style={secondaryBtnStyle}
                 >
-                  Return to Wedding Page
+                  {c.declinedDone.buttonLabel}
                 </Link>
               </div>
               </ProposalCard>
