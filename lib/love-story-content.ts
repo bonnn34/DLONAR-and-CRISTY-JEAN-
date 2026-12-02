@@ -1,3 +1,5 @@
+import { DEFAULT_DECORATIONS } from "@/lib/decorations"
+
 /**
  * Love Story section (dashboard → Page Content → Love Story).
  */
@@ -7,6 +9,8 @@ export type ChapterBackground = "auto" | "color" | "image"
 
 export interface StoryChapter {
   title: string
+  /** Small line under the title, e.g. a date or place ("" = none) */
+  subtitle?: string
   /** Blank lines start a new paragraph */
   text: string
   image: string
@@ -17,8 +21,24 @@ export interface StoryChapter {
   overlay: number
   /** "" = chosen automatically for contrast */
   textColor: string
+  /** Photo height as width/height, e.g. "2/3" (taller) — "" = default */
+  imageAspect?: string
   hidden?: boolean
 }
+
+/** Photo heights offered per chapter (value = CSS aspect-ratio width/height). */
+export const STORY_PHOTO_HEIGHTS: { id: string; label: string }[] = [
+  { id: "", label: "Default (2:3)" },
+  { id: "1/1", label: "Square" },
+  { id: "4/5", label: "Medium" },
+  { id: "3/4", label: "Tall" },
+  { id: "2/3", label: "Taller" },
+  { id: "9/16", label: "Tallest (full phone photo)" },
+]
+export const DEFAULT_STORY_PHOTO_ASPECT = "2/3"
+const ASPECT_RE = /^\d{1,2}\/\d{1,2}$/
+/** Safe CSS aspect-ratio for a chapter photo */
+export const storyPhotoAspect = (v: string | undefined) => (v && ASPECT_RE.test(v) ? v : DEFAULT_STORY_PHOTO_ASPECT)
 
 export interface LoveStoryContent {
   title: string
@@ -44,8 +64,9 @@ export function imageSide(layout: StoryLayout, index: number): "left" | "right" 
   return layout === "alternate" ? (even ? "left" : "right") : even ? "right" : "left"
 }
 
-const chapter = (image: string, text: string): StoryChapter => ({
-  title: "",
+const chapter = (image: string, title: string, subtitle: string, text: string): StoryChapter => ({
+  title,
+  subtitle,
   text,
   image,
   background: "auto",
@@ -53,34 +74,89 @@ const chapter = (image: string, text: string): StoryChapter => ({
   backgroundImage: "",
   overlay: 40,
   textColor: "",
+  imageAspect: "",
 })
 
 export const DEFAULT_LOVE_STORY: LoveStoryContent = {
   title: "Our Love Story",
-  subtitle: "Our Journey to Forever",
+  subtitle: "From May 2013 to Forever",
   layout: "alternate",
+  // Joy & Vester — photos 1–11 in order (public/mobile-background/couples (1)…(11) → pnpm images:webp)
   chapters: [
-    chapter("/mobile-background/couples (1).webp", "In 2018, what started as two strangers meeting turned into a beautiful journey neither of them expected."),
-    chapter("/mobile-background/couples (2).webp", "From playful conversations and {groomNickname}'s endless teasing of {brideNickname}, a friendship slowly grew into something deeper."),
-    chapter("/mobile-background/couples (3).webp", "Behind the jokes and little arguments was a love that continued to grow stronger every day."),
-    chapter("/mobile-background/couples (4).webp", "Then in 2024, came the season of distance. As they began their long-distance relationship, they learned that love is not measured by the miles between them, but by the choice to keep choosing each other."),
-    chapter("/mobile-background/couples (5).webp", "Through countless calls, prayers, patience, and waiting, they proved that love can overcome any distance."),
-    chapter("/mobile-background/couples (6).webp", "In 2025, in Taiwan, {groomNickname} asked {brideNickname} the most important question of their lives."),
-    chapter("/mobile-background/couples (7).webp", "And with a heart full of love, {brideNickname} said yes."),
-    chapter("/mobile-background/couples (8).webp", "Now in 2026, surrounded by the people who mean the most to them, they begin their forever."),
-    chapter("/mobile-background/couples (9).webp", "From strangers, to best friends, to forever partners."),
-    chapter("/mobile-background/couples (10).webp", "Their greatest adventure begins — a lifetime of love, chosen again and again, no matter the distance."),
     chapter(
-      "/mobile-background/couples (11).webp",
-      'From two strangers meeting in 2018, through years of teasing, laughter, distance, and prayer, to a yes in Taiwan — {groomNickname} and {brideNickname} are ready to say "I do."\n\nJoin us as we begin forever.',
+      "/images/story1-m.webp",
+      "Where It All Began",
+      "May 2013",
+      "It all began in May 2013, in the middle of an election campaign. Neither of us knew that one ordinary day would quietly change our lives forever.",
+    ),
+    chapter(
+      "/images/story2-m.webp",
+      "There for Family",
+      "An unexpected blessing",
+      "We were simply there for our families — never expecting to find something so special along the way.",
+    ),
+    chapter(
+      "/images/story3-m.webp",
+      "Finding Each Other",
+      "Between campaign days",
+      "Somewhere between long campaign days, easy conversations, and little shared moments, we found each other.",
+    ),
+    chapter(
+      "/images/story4-m.webp",
+      "Never Planned, Forever Grateful",
+      "The beginning of us",
+      "What started as an unexpected meeting slowly grew into something we never planned — and will always be grateful for.",
+    ),
+    chapter(
+      "/images/story5-m.webp",
+      "Young and Unaware",
+      "Making memories",
+      "We were young, making memories without knowing that one day, those simple moments would mean everything to us.",
+    ),
+    chapter(
+      "/images/story6-m.webp",
+      "Thirteen Years Together",
+      "Growing side by side",
+      "Thirteen years of laughter, adventures, challenges, and growing together — always side by side.",
+    ),
+    chapter(
+      "/images/story7-m.webp",
+      "Imperfect, Yet Ours",
+      "Every chapter counts",
+      "Not every chapter was perfect, but every chapter brought us closer to the love we share today.",
+    ),
+    chapter(
+      "/images/story8-m.webp",
+      "Love Is a Choice",
+      "Through every season",
+      "Through every season of life, we learned that love is not just a feeling — it is a choice we keep making, again and again.",
+    ),
+    chapter(
+      "/images/story9-m.webp",
+      "Coming Home",
+      "My favorite person",
+      "After all these years, you are still my favorite person to come home to.",
+    ),
+    chapter(
+      "/images/story10-m.webp",
+      "Always Worth It",
+      "Choosing each other",
+      "From an unexpected beginning to a lifetime of choosing each other — our story has always been worth it.",
+    ),
+    chapter(
+      "/images/story11-m.webp",
+      "Our Forever Begins",
+      "May 2013 — January 20, 2027",
+      "Thirteen years in the making. From May 2013 to forever.\n\nAnd now, we finally get to call this our beginning. 🤍",
     ),
   ],
   quote: { show: true, text: "I have found the one whom my soul loves.", source: "Song of Solomon 3: 4" },
+  // same as Corner Decorations until a different image is chosen for this section
   decorations: {
-    topLeft: "/decoration/deco/left-top-corner.webp",
-    topRight: "/decoration/deco/right-top-corner.webp",
-    bottomLeft: "/decoration/deco/left-bottom-corner.webp",
-    bottomRight: "/decoration/deco/right-bottom-corner.webp",
+    topLeft: DEFAULT_DECORATIONS.topLeft,
+    topRight: DEFAULT_DECORATIONS.topRight,
+    bottomLeft: DEFAULT_DECORATIONS.bottomLeft,
+    bottomRight: DEFAULT_DECORATIONS.bottomRight,
   },
 }
 

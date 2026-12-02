@@ -1,6 +1,6 @@
 "use client"
 
-import type { CSSProperties } from "react"
+import { useEffect, useState, type CSSProperties } from "react"
 import localFont from "next/font/local"
 import { Cinzel, Cormorant_Garamond, Great_Vibes } from "next/font/google"
 import type { TitleArt as TitleArtContent, TitleFont } from "@/lib/intro-content"
@@ -49,11 +49,14 @@ export function TitleArt({
   imageClassName?: string
   textClassName?: string
   textStyle?: CSSProperties
-  /** Aspect ratio of the image box (keeps layout stable) */
+  /** Aspect ratio of the image box until the image's own shape is known (keeps layout stable) */
   aspect?: number
   /** Extra CSS filter for untinted images (e.g. a shadow) */
   imageFilter?: string
 }) {
+  // the box follows the real artwork's shape, so any uploaded image fits without empty space
+  const natural = useNaturalAspect(art.mode === "text" ? "" : art.image)
+  if (natural) aspect = natural
   if (art.mode === "text") {
     const f = FONT_STYLE[art.font] ?? FONT_STYLE.script
     return (
@@ -81,4 +84,22 @@ export function TitleArt({
     // eslint-disable-next-line @next/next/no-img-element
     <img src={art.image} alt={label} className={`object-contain ${className} ${imageClassName}`} style={{ aspectRatio: aspect, filter: imageFilter }} />
   )
+}
+
+/** Width ÷ height of an image once it has loaded (null until then or on error). */
+function useNaturalAspect(src: string): number | null {
+  const [ratio, setRatio] = useState<{ src: string; value: number } | null>(null)
+  useEffect(() => {
+    if (!src) return
+    let cancelled = false
+    const img = new window.Image()
+    img.onload = () => {
+      if (!cancelled && img.naturalWidth && img.naturalHeight) setRatio({ src, value: img.naturalWidth / img.naturalHeight })
+    }
+    img.src = src
+    return () => {
+      cancelled = true
+    }
+  }, [src])
+  return ratio && ratio.src === src ? ratio.value : null
 }

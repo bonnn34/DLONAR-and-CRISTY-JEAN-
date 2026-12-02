@@ -22,6 +22,7 @@ export const PAGE_SECTIONS = [
   { id: "registry", label: "Registry" },
   { id: "snap-share", label: "Snap & Share" },
   { id: "guest-photos", label: "Guest Gallery (shared photos)" },
+  { id: "prewedding-film", label: "Prewedding Film" },
 ] as const
 
 export type PageSectionId = (typeof PAGE_SECTIONS)[number]["id"]

@@ -24,7 +24,7 @@ const rollerEase = [0.16, 1, 0.3, 1] as const;
 const ROLLER_TRANSITION_MS = 680;
 const STATUS_LINE_HEIGHT_REM = 2.85;
 const SAVE_THE_DATE_ASPECT = 637 / 108;
-const COUPLE_NAME_ASPECT = 1018 / 622;
+const COUPLE_NAME_ASPECT = 1708 / 920; // public/decoration/coupleNamenew — corrected from the image once loaded
 
 const CORNER_DECO_CLASS =
   'block h-auto w-auto max-w-[200px] sm:max-w-[240px] md:max-w-[280px] opacity-75';

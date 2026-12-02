@@ -1,3 +1,5 @@
+import { DEFAULT_DECORATIONS } from "@/lib/decorations"
+
 /**
  * Content of the Details section (dashboard → Page Content → Details).
  * Ceremony/reception facts live in `ceremony` / `reception`; this holds layout, attire and reminders.
@@ -27,6 +29,8 @@ export interface AttireCard {
   imageAspect: string
   paletteTitle: string
   paletteSubtitle: string
+  /** Small heading above the note, e.g. "Color Guide" ("" = hidden) */
+  paletteLabel?: string
   paletteNote: string
   palette: PaletteColor[]
   groups: AttireGroup[]
@@ -64,11 +68,12 @@ export const DEFAULT_DETAILS_SECTION: DetailsSectionContent = {
   eyebrow: "Our Celebration",
   intro: "Everything you need to know about our special day.",
   combinedLabel: "Ceremony & Reception",
+  // same as Corner Decorations until a different image is chosen for this section
   decorations: {
-    topLeft: "/decoration/deco/left-top-corner.webp",
-    topRight: "/decoration/deco/right-top-corner.webp",
-    bottomLeft: "/decoration/deco/left-bottom-corner.webp",
-    bottomRight: "/decoration/deco/right-bottom-corner.webp",
+    topLeft: DEFAULT_DECORATIONS.topLeft,
+    topRight: DEFAULT_DECORATIONS.topRight,
+    bottomLeft: DEFAULT_DECORATIONS.bottomLeft,
+    bottomRight: DEFAULT_DECORATIONS.bottomRight,
   },
   attire: {
     show: true,
@@ -77,10 +82,11 @@ export const DEFAULT_DETAILS_SECTION: DetailsSectionContent = {
     cards: [
       {
         title: "Guests",
-        image: "/Details/entourage.png",
+        image: "", // add an attire image in dashboard → Page Content → Details
         imageAspect: "500/400",
         paletteTitle: "Dress Code Palette",
         paletteSubtitle: "Long Gown and Barong Tagalog",
+        paletteLabel: "Color Guide",
         paletteNote: "Please refer to the exact colors below for dress code.",
         palette: [
           { name: "Purple Orchid", hex: "#9B4CB5" },
@@ -113,7 +119,8 @@ export const DEFAULT_DETAILS_SECTION: DetailsSectionContent = {
     show: true,
     title: "Gentle Reminders",
     intro: "A few thoughtful notes to help everyone enjoy our celebration.",
-    images: ["/envelope/box (1).jpg", "/envelope/box (5).jpg", "/envelope/box (6).jpg", "/envelope/box (4).jpg"],
+    // placeholders — replace in dashboard → Page Content → Details
+    images: ["/mobile-background/couples (22).webp", "/mobile-background/couples (23).webp", "/mobile-background/couples (24).webp", "/mobile-background/couples (25).webp"],
     items: [
       {
         title: "Adults-Only Celebration",

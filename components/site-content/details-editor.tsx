@@ -4,7 +4,7 @@ import { BellRing, ChevronDown, Church, Flower2, LayoutTemplate, PartyPopper, Sh
 import { cn } from "@/lib/utils"
 import { InfoTip } from "@/components/site-content/info-tip"
 import { EyeToggle, ObjectFields, type Json } from "@/components/site-content/fields"
-import { DETAILS_LAYOUTS, type DetailsLayout } from "@/lib/details-content"
+import { DEFAULT_DETAILS_SECTION, DETAILS_LAYOUTS, type DetailsLayout } from "@/lib/details-content"
 
 /**
  * Details tab: one place for the Details section — layout, ceremony, reception,
@@ -94,7 +94,33 @@ export function DetailsEditor({ values, onChange }: { values: Values; onChange: 
     ...(layout === "combined" ? { combinedLabel: section.combinedLabel ?? "" } : {}),
   }
   const dressSummary: Record<string, Json> = { theme: dressCode.theme ?? "", note: dressCode.note ?? "" }
-  const attire = isObject(section.attire) ? section.attire : {}
+  const savedAttire = isObject(section.attire) ? section.attire : {}
+  // cards saved before a field existed still get it in the form (e.g. "Palette label")
+  const cardFields = DEFAULT_DETAILS_SECTION.attire.cards[0] as unknown as Record<string, Json>
+  const attire: Record<string, Json> = Array.isArray(savedAttire.cards)
+    ? {
+        ...savedAttire,
+        cards: savedAttire.cards.map((c) =>
+          isObject(c)
+            ? {
+                ...cardFields,
+                palette: [],
+                groups: [],
+                ...c,
+                paletteLabel: c.paletteLabel ?? "Color Guide",
+                // a colour added as plain text becomes { name, hex } so it shows a colour picker
+                ...(Array.isArray(c.palette)
+                  ? {
+                      palette: c.palette.map((p) =>
+                        isObject(p) ? p : { name: "", hex: typeof p === "string" && /^#[0-9a-f]{3,8}$/i.test(p) ? p : "#FFFFFF" },
+                      ),
+                    }
+                  : {}),
+              }
+            : c,
+        ),
+      }
+    : savedAttire
   const reminders = isObject(section.reminders) ? section.reminders : {}
   // "show" is controlled by the eye in the panel header, so it isn't repeated in the form
   const withoutShow = (o: Record<string, Json>) => Object.fromEntries(Object.entries(o).filter(([k]) => k !== "show"))

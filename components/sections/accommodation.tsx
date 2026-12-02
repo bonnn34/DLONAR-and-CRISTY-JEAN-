@@ -120,7 +120,7 @@ export function Accommodation() {
           {c.coverImage && (
             <div className="relative">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={c.coverImage} alt="" className="aspect-[16/7] w-full object-cover sm:aspect-[16/6]" />
+              <img loading="lazy" decoding="async" src={c.coverImage} alt="" className="aspect-[16/7] w-full object-cover sm:aspect-[16/6]" />
               <div className="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-[var(--color-welcome-bg)] to-transparent" aria-hidden />
             </div>
           )}

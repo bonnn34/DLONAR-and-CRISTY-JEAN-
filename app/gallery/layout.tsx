@@ -49,8 +49,9 @@ export default function GalleryLayout({ children }: { children: React.ReactNode 
             }}
           >
             <span aria-hidden>←</span>
-            <span className="hidden xs:inline">Back to main page</span>
-            <span className="xs:hidden">Back</span>
+            {/* full label from 400px wide (there is no "xs" breakpoint in this project) */}
+            <span className="hidden min-[400px]:inline">Back to main page</span>
+            <span className="min-[400px]:hidden">Back</span>
           </Link>
           <div
             className={`${cinzel.className} text-[0.625rem] font-semibold uppercase tracking-[0.24em] sm:text-[0.6875rem] sm:tracking-[0.28em]`}

@@ -127,7 +127,7 @@ export function PrincipalSponsors() {
       >
         {/* Background image - matching gallery */}
         <div className="absolute inset-0 pointer-events-none overflow-hidden">
-          <img
+          <img loading="lazy" decoding="async"
             src="/Details/newBackground.jpg"
             alt=""
             aria-hidden="true"

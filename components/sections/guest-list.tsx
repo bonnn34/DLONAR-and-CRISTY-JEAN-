@@ -70,11 +70,11 @@ const innerSurfaceStyle = {
   borderColor: "color-mix(in srgb, var(--color-motif-deep) 10%, transparent)",
 } as const
 
-const modalInputClass = `w-full rounded-lg border bg-white px-2.5 py-1.5 font-goudy-italic ${sectionType.text} transition-all duration-300 focus:ring-2 focus:ring-[color-mix(in_srgb,var(--color-welcome-green)_25%,transparent)] sm:px-3 sm:py-2`
+const modalInputClass = `w-full rounded-lg border bg-white placeholder:text-[#a1a1aa] px-2.5 py-1.5 font-goudy-italic ${sectionType.text} transition-all duration-300 focus:ring-2 focus:ring-[color-mix(in_srgb,var(--color-welcome-green)_25%,transparent)] sm:px-3 sm:py-2`
 
 /** Compact RSVP input — 16px on phones so iOS doesn't zoom on focus */
 const rsvpInputClass =
-  "box-border block h-10 w-full min-w-0 rounded-lg border bg-white px-3 font-goudy-italic text-[16px] sm:text-sm transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-[color-mix(in_srgb,var(--color-welcome-green)_25%,transparent)]"
+  "box-border block h-10 w-full min-w-0 rounded-lg border bg-white px-3 font-goudy-italic placeholder:text-[#a1a1aa] text-[16px] sm:text-sm transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-[color-mix(in_srgb,var(--color-welcome-green)_25%,transparent)]"
 
 const modalInputStyle = {
   borderColor: "color-mix(in srgb, var(--color-motif-deep) 14%, transparent)",
@@ -644,7 +644,7 @@ export function GuestList() {
                     onChange={(e) => setSearchQuery(e.target.value)}
                     autoComplete={isOpenMode ? "name" : "off"}
                     placeholder={isOpenMode ? t.open.placeholder : t.search.placeholder}
-                    className="w-full pl-8 sm:pl-10 pr-2.5 sm:pr-3 py-2 sm:py-2.5 md:py-3 border-2 border-motif-deep/60 focus:border-motif-deep rounded-lg text-xs sm:text-sm font-sans text-motif-deep placeholder:text-motif-medium/70 transition-all duration-300 hover:border-motif-deep/70 focus:ring-2 focus:ring-motif-deep/20 bg-white shadow-sm focus:shadow-md"
+                    className="w-full pl-8 sm:pl-10 pr-2.5 sm:pr-3 py-2 sm:py-2.5 md:py-3 border-2 border-motif-deep/60 focus:border-motif-deep rounded-lg text-xs sm:text-sm font-sans text-motif-deep placeholder:text-[#a1a1aa] transition-all duration-300 hover:border-motif-deep/70 focus:ring-2 focus:ring-motif-deep/20 bg-white shadow-sm focus:shadow-md"
                   />
                 </div>
                 {isOpenMode && (

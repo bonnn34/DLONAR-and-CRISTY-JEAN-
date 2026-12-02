@@ -140,25 +140,26 @@
   /* ─── Motif palette — edit here, affects every component ─── */
 /* ==========================================
    MOTIF COLORS
-   Theme: Botanical Cream + Olive + Dusty Rose + Orchid + Gold
+   Theme: Dusty Pink + Champagne White + Ivory (classic chandelier)
+   (first-paint fallback — the dashboard's Theme & Colours sets these at runtime)
 ========================================== */
 
 /* Background */
---color-motif-cream:   #F9F4E8; /* Parchment cream */
+--color-motif-cream:   #FFFBF6; /* Ivory */
 
 /* Primary Highlight */
---color-motif-yellow:  #C5A059; /* Champagne gold */
+--color-motif-yellow:  #E9D8BC; /* Champagne */
 
 /* Secondary */
---color-motif-soft:    #FDFBF5; /* Soft ivory sections */
---color-motif-accent:  #C67283; /* Dusty rose */
+--color-motif-soft:    #FFFBF6; /* Soft ivory sections */
+--color-motif-accent:  #D6668A; /* Cameo pink */
 
 /* Primary Brand */
---color-motif-deep:    #7D7D46; /* Olive green */
---color-motif-medium:  #8B5DA3; /* Orchid purple */
+--color-motif-deep:    #B5486A; /* Vintage rose */
+--color-motif-medium:  #E8899A; /* Rose dust */
 
 /* Neutral */
---color-motif-silver:  #F5F1E6; /* Warm alternate backgrounds */
+--color-motif-silver:  #F7EDE6; /* Champagne white alternate backgrounds */
 
 /* ==========================================
    WELCOME SECTION
@@ -168,20 +169,20 @@
 --color-welcome-bg-soft:   color-mix(in srgb, var(--color-motif-cream) 25%, white);
 
 /* Paragraphs */
---color-welcome-text:      #4A453E;
---color-welcome-text-soft: #7A756C;
+--color-welcome-text:      #4A3439;
+--color-welcome-text-soft: #8A7378;
 
 /* Small Headings */
---color-welcome-heading:   #7D7D46;
+--color-welcome-heading:   #B5486A;
 
 /* Script Font */
---color-welcome-script:    #C67283;
+--color-welcome-script:    #D6668A;
 
 /* Main Hero Heading */
---color-welcome-navy:      #988C38;
+--color-welcome-navy:      #8E3355;
 
 /* Buttons / Decorative Lines / Icons */
---color-welcome-green:     #E76A32;
+--color-welcome-green:     #B5486A;
 }
 
 @theme inline {
@@ -239,6 +240,12 @@
   }
   body {
     @apply text-foreground;
+  }
+  /* Placeholders: soft gray so hints never look like typed text (inputs that inherit a dark colour) */
+  input::placeholder,
+  textarea::placeholder {
+    color: #a1a1aa;
+    opacity: 1;
   }
 }
 

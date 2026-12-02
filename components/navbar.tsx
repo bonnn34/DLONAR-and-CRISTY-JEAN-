@@ -2,12 +2,11 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import Link from "next/link"
-import Image from "next/image"
 import { Cormorant_Garamond } from "next/font/google"
 import { AnimatePresence, motion } from "motion/react"
 import { useSiteConfig } from "@/hooks/use-site-config"
 import { goToSection } from "@/lib/nav-scroll"
-import { NavMenu, type NavLink } from "@/components/nav-menu"
+import { MonogramImage, NavMenu, type NavLink } from "@/components/nav-menu"
 import type { PageSectionId, SectionLayoutItem } from "@/lib/section-layout"
 
 const cormorant = Cormorant_Garamond({ subsets: ["latin"], weight: ["400", "500", "600"], style: ["normal", "italic"] })
@@ -34,6 +33,7 @@ const SECTION_NAV: Record<PageSectionId, NavLink | null> = {
   registry: { href: "#registry", label: "Gifts" },
   "snap-share": { href: "#snap-share", label: "Snap & Share" },
   "guest-photos": { href: "#guest-photos", label: "Guest Photos" },
+  "prewedding-film": { href: "#prewedding-film", label: "Our Film" },
 }
 
 const HOME: NavLink = { href: "#home", label: "Home" }
@@ -179,10 +179,10 @@ export function Navbar({ sections }: { sections?: SectionLayoutItem[] | null }) 
           <div className="flex h-14 items-center justify-between gap-3 md:h-16">
             <Link href="#home" onClick={onLinkClick("#home")} className="group relative z-10 flex shrink-0 items-center" aria-label="Home">
               <span className="relative block h-9 w-9 md:h-10 md:w-10">
-                <Image
+                <MonogramImage
                   src={couple.monogram}
                   alt={`${names} monogram`}
-                  fill
+                  sizes="40px"
                   className="object-contain drop-shadow-[0_1px_4px_rgba(0,0,0,0.35)] transition-transform duration-500 group-hover:scale-105"
                   style={{ filter: "brightness(0) invert(1)" }}
                 />
@@ -256,7 +256,7 @@ export function Navbar({ sections }: { sections?: SectionLayoutItem[] | null }) 
                 aria-label="Back to top"
                 className="relative h-9 w-9 shrink-0 rounded-full transition-colors hover:bg-white/10"
               >
-                <Image src={couple.monogram} alt="" fill sizes="36px" className="object-contain p-1.5" style={{ filter: "brightness(0) invert(1)" }} />
+                <MonogramImage src={couple.monogram} sizes="36px" className="object-contain p-1.5" style={{ filter: "brightness(0) invert(1)" }} />
               </button>
               {currentLabel && (
                 <span className={`${cormorant.className} max-w-[8.5rem] truncate px-1.5 text-[0.95rem] italic text-white/85`}>

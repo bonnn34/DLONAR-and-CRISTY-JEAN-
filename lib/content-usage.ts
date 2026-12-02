@@ -67,7 +67,18 @@ export const CONTENT_USAGE: Record<string, Usage> = {
   entourage: { places: ["Entourage"], note: "How the entourage is laid out. The names themselves are managed in Entourage & Sponsors; each block lists which RoleCategory values it shows." },
   timeline: { places: ["Wedding Timeline"], note: "The moments of the day, in order. Each has a built-in icon or your own uploaded icon (PNG with a transparent background — it shows in white)." },
   "timeline.closing": { places: ["Wedding Timeline"], note: "Words under the timeline. {coupleNames} fills in your names." },
+  coupleVideo: { places: ["Couple Video"], note: "The video section near the top. Show, hide or move it in Page Sections." },
+  "coupleVideo.video": { places: ["Couple Video"], note: "Paste a YouTube link, upload a video, or choose one already on the site. Big files load slowly on phones — a YouTube link is lightest." },
+  "coupleVideo.poster": { places: ["Couple Video"], note: "Picture shown before the video plays. Leave empty to use the YouTube thumbnail or the video's first frame." },
+  preweddingFilm: { places: ["Prewedding Film"], note: "The film near the bottom of the invitation. Show, hide or move it in Page Sections." },
+  "preweddingFilm.video": { places: ["Prewedding Film"], note: "Paste a YouTube link, upload a video, or choose one already on the site. Big files load slowly on phones — a YouTube link is lightest." },
+  "preweddingFilm.poster": { places: ["Prewedding Film"], note: "Picture shown before the film plays. Leave empty to use the YouTube thumbnail or the film's first frame." },
   sectionBackgrounds: { places: ["Every section"], note: "Choose a background for each section. “As designed” keeps it as built; theme colours follow Theme & Colours." },
+
+  // Gallery
+  gallery: { places: ["Gallery", "Full gallery page"], note: "The photos start as placeholders — replace each one with Upload or Choose photo, add or remove photos, and drag the order with the arrows." },
+  "gallery.photos": { places: ["Gallery", "Full gallery page"], note: "Shown in this order. Portrait (tall) photos look best. Captions appear in the photo viewer." },
+  "gallery.fullGallery.includeSitePhotos": { places: ["Full gallery page"], note: "Also show every placeholder photo from the site after your photos. Turn off once you have added your own." },
 
   // Navigation menu
   navMenu: { places: ["Navigation menu"], note: "The menu that opens from the ☰ button. Its links follow Page Sections (only visible sections are listed)." },
@@ -89,7 +100,7 @@ export const CONTENT_USAGE: Record<string, Usage> = {
   "loveStory.chapters.image": { places: ["Love Story"], note: "Shown in a tilted frame, cropped to portrait (3:4)." },
   "loveStory.chapters.background": { places: ["Love Story"], note: "Auto alternates light and accent colours. Colour and Image replace it for this chapter only; text colour adjusts automatically for contrast." },
   "loveStory.quote": { places: ["Love Story"], note: "Closing line at the end of the story." },
-  "loveStory.decorations": { places: ["Love Story"], note: "Ornaments in the corners above and below the story. Leave empty to hide one." },
+  "loveStory.decorations": { places: ["Love Story"], note: "Ornaments in the corners above and below the story. They follow Corner Decorations until you choose a different image here; clear one to hide it." },
 
   // RSVP
   rsvp: { places: ["Guest List / RSVP"] },
@@ -112,7 +123,7 @@ export const CONTENT_USAGE: Record<string, Usage> = {
   "detailsSection.attire.cards.groups": { places: ["Details"], note: "Ladies / Gentlemen notes. “Highlight” words are shown bold and underlined; colours show as a rounded strip." },
   "detailsSection.reminders": { places: ["Details"], note: "The Gentle Reminders card, with the small rotating photos at the top." },
   "detailsSection.reminders.items": { places: ["Details"], note: "Each reminder card. Blank lines start a new paragraph; colours show after the first paragraph." },
-  "detailsSection.decorations": { places: ["Details"], note: "Flowers/ornaments in the four corners of the Details section. Leave empty to hide one." },
+  "detailsSection.decorations": { places: ["Details"], note: "Flowers/ornaments in the four corners of the Details section. They follow Corner Decorations until you choose a different image here; clear one to hide it." },
 
   // Others
   dressCode: { places: ["FAQ"], note: "Only the theme and note are used (in the FAQ). The attire cards on the page are edited under Attire guide." },

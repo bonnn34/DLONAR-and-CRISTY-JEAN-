@@ -1,5 +1,5 @@
 import { type NextRequest, NextResponse } from "next/server"
-import { revalidateTag } from "next/cache"
+import { revalidatePath, revalidateTag } from "next/cache"
 import { SITE_CONTENT_TAG } from "@/lib/site-config"
 import { isBackendConfigured } from "@/lib/backend"
 import { isDashboardRequest } from "@/lib/dashboard-auth"
@@ -46,6 +46,7 @@ export async function PUT(request: NextRequest) {
     const overrides = { ...(await getSiteOverrides()), [group]: value }
     await saveContentKey(SITE_CONTENT_KEY, overrides)
     revalidateTag(SITE_CONTENT_TAG) // link preview / page metadata pick up the change
+    revalidatePath("/gallery") // full gallery page shows the new Page Content → Gallery photos
     return NextResponse.json({ status: "ok", overrides })
   } catch (error) {
     console.error("Error saving page content:", error)

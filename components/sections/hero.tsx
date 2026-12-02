@@ -13,7 +13,7 @@ import { normalizeHero } from "@/lib/intro-content"
 const HERO_TEXT = "var(--color-motif-cream)"
 const HERO_TEXT_MUTED = "rgba(255, 246, 233, 0.9)"
 const HERO_TITLE_SHADOW = "0 2px 10px rgba(0, 0, 0, 0.65)"
-const COUPLE_NAME_ASPECT = 828 / 629
+const COUPLE_NAME_ASPECT = 1708 / 920 // public/decoration/coupleNamenew — corrected from the image once loaded
 
 const cinzel = Cinzel({
   subsets: ["latin"],

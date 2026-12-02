@@ -4,6 +4,7 @@ import type { CSSProperties, ReactNode } from "react"
 import { ImageIcon, Plus, Trash2, Type } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { AssetField, EyeToggle } from "@/components/site-content/fields"
+import type { LibraryTab } from "@/components/site-content/photo-library"
 import { FONT_STYLE } from "@/components/title-art"
 import { TITLE_FONTS, envelopeCssVars, safeColor, type EnvelopeContent, type TitleArt, type TitleFont } from "@/lib/intro-content"
 import { EnvelopeFront, FLAP_INNER_CLIP, FLAP_LINER_CLIP, FlapOuter, StampedMonogram, WaxSeal, envPalette } from "@/components/loader/envelope-art"
@@ -138,7 +139,7 @@ export function TitleArtField({ label, value, onChange, sampleBg = "#FFFCF8", sa
         <>
           <div>
             <span className={cn(labelClass, "flex items-center gap-1")}><ImageIcon className="h-3 w-3" /> Image (PNG with transparent background works best)</span>
-            <AssetField value={value.image} onChange={(image) => set({ image })} kind="image" />
+            <AssetField value={value.image} onChange={(image) => set({ image })} kind="image" prefer="decorations" />
           </div>
           <Toggle label="Colour it to match the theme" hint="Off = show the image's own colours" on={value.tint} onChange={(tint) => set({ tint })} />
         </>
@@ -170,10 +171,23 @@ export function TitleArtField({ label, value, onChange, sampleBg = "#FFFCF8", sa
   )
 }
 
-const sampleText = (t: string) => (t.replace(/\{[^}]+\}/g, "").replace(/\s*&\s*$/, "").trim() || "Gilbert & Kameel").slice(0, 22)
+const sampleText = (t: string) => (t.replace(/\{[^}]+\}/g, "").replace(/\s*&\s*$/, "").trim() || "Vester & Joy").slice(0, 22)
 
 /** Editable list of image paths with upload per item. */
-export function ImageList({ label, value, onChange, max = 12 }: { label: string; value: string[]; onChange: (v: string[]) => void; max?: number }) {
+export function ImageList({
+  label,
+  value,
+  onChange,
+  max = 12,
+  prefer,
+}: {
+  label: string
+  value: string[]
+  onChange: (v: string[]) => void
+  max?: number
+  /** Media-library tab to open on */
+  prefer?: LibraryTab
+}) {
   return (
     <div>
       <span className={labelClass}>{label}</span>
@@ -182,7 +196,7 @@ export function ImageList({ label, value, onChange, max = 12 }: { label: string;
           <div key={i} className="flex items-start gap-1.5">
             <span className="mt-2 w-5 shrink-0 text-center text-[11px] font-semibold text-[#9CA3AF]">{i + 1}</span>
             <div className="min-w-0 flex-1">
-              <AssetField value={src} onChange={(v) => onChange(value.map((x, j) => (j === i ? v : x)))} kind="image" />
+              <AssetField value={src} onChange={(v) => onChange(value.map((x, j) => (j === i ? v : x)))} kind="image" prefer={prefer} />
             </div>
             <button type="button" onClick={() => onChange(value.filter((_, j) => j !== i))} className="mt-1.5 rounded p-1 text-[#9CA3AF] hover:bg-red-50 hover:text-red-600" aria-label="Remove">
               <Trash2 className="h-3.5 w-3.5" />

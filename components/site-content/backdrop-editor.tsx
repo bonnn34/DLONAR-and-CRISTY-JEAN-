@@ -113,7 +113,7 @@ export function BackdropEditor({
 
       {value.type === "marquee" && (
         <Group title="Moving photos">
-          <ImageList label="Photos (landscape works best)" value={value.marquee.images} onChange={(images) => marquee({ images })} max={24} />
+          <ImageList label="Photos (landscape works best)" value={value.marquee.images} onChange={(images) => marquee({ images })} max={24} prefer="landscape" />
           <div className="grid gap-2.5 sm:grid-cols-2">
             <Slider label="Rows" value={value.marquee.rows} min={1} max={4} onChange={(rows) => marquee({ rows })} />
             <Slider label="Space between photos" value={value.marquee.gap} min={0} max={30} unit="px" onChange={(gap) => marquee({ gap })} />
@@ -135,8 +135,8 @@ export function BackdropEditor({
             on={value.slideshow.single}
             onChange={(single) => slide({ single })}
           />
-          <ImageList label={value.slideshow.single ? "Photo (only the first is used)" : "Photos (computers & tablets)"} value={value.slideshow.images} onChange={(images) => slide({ images })} max={16} />
-          <ImageList label="Phone photos (optional, portrait — empty = use the ones above)" value={value.slideshow.mobileImages} onChange={(mobileImages) => slide({ mobileImages })} max={16} />
+          <ImageList label={value.slideshow.single ? "Photo (only the first is used)" : "Photos (computers & tablets)"} value={value.slideshow.images} onChange={(images) => slide({ images })} max={16} prefer="landscape" />
+          <ImageList label="Phone photos (optional, portrait — empty = use the ones above)" value={value.slideshow.mobileImages} onChange={(mobileImages) => slide({ mobileImages })} max={16} prefer="portrait" />
           {!value.slideshow.single && (
             <>
               <Choice label="Transition" value={value.slideshow.transition} options={SLIDE_TRANSITIONS.map((t) => [t, TRANSITION_LABELS[t]] as const)} onChange={(transition) => slide({ transition })} />

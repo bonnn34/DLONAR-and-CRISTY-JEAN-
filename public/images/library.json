@@ -1,0 +1,826 @@
+{
+ "mobile": [
+  "/mobile-background/couples (1).webp",
+  "/mobile-background/couples (2).webp",
+  "/mobile-background/couples (3).webp",
+  "/mobile-background/couples (4).webp",
+  "/mobile-background/couples (5).webp",
+  "/mobile-background/couples (6).webp",
+  "/mobile-background/couples (7).webp",
+  "/mobile-background/couples (8).webp",
+  "/mobile-background/couples (9).webp",
+  "/mobile-background/couples (10).webp",
+  "/mobile-background/couples (11).webp",
+  "/mobile-background/couples (12).webp",
+  "/mobile-background/couples (13).webp",
+  "/mobile-background/couples (14).webp",
+  "/mobile-background/couples (15).webp",
+  "/mobile-background/couples (16).webp",
+  "/mobile-background/couples (17).webp",
+  "/mobile-background/couples (18).webp",
+  "/mobile-background/couples (19).webp",
+  "/mobile-background/couples (20).webp",
+  "/mobile-background/couples (21).webp",
+  "/mobile-background/couples (22).webp",
+  "/mobile-background/couples (23).webp",
+  "/mobile-background/couples (24).webp",
+  "/mobile-background/couples (25).webp",
+  "/mobile-background/couples (26).webp",
+  "/mobile-background/couples (27).webp",
+  "/mobile-background/couples (28).webp",
+  "/mobile-background/couples (29).webp",
+  "/mobile-background/couples (30).webp",
+  "/mobile-background/couples (31).webp",
+  "/mobile-background/couples (32).webp",
+  "/mobile-background/couples (33).webp",
+  "/mobile-background/couples (34).webp"
+ ],
+ "desktop": [
+  "/desktop-background/couples (1).webp",
+  "/desktop-background/couples (2).webp",
+  "/desktop-background/couples (3).webp",
+  "/desktop-background/couples (4).webp",
+  "/desktop-background/couples (5).webp",
+  "/desktop-background/couples (6).webp",
+  "/desktop-background/couples (7).webp",
+  "/desktop-background/couples (8).webp",
+  "/desktop-background/couples (9).webp",
+  "/desktop-background/couples (10).webp",
+  "/desktop-background/couples (11).webp",
+  "/desktop-background/couples (12).webp",
+  "/desktop-background/couples (13).webp",
+  "/desktop-background/couples (14).webp",
+  "/desktop-background/couples (15).webp",
+  "/desktop-background/couples (16).webp",
+  "/desktop-background/couples (17).webp",
+  "/desktop-background/couples (18).webp",
+  "/desktop-background/couples (19).webp",
+  "/desktop-background/couples (20).webp",
+  "/desktop-background/couples (21).webp",
+  "/desktop-background/couples (22).webp",
+  "/desktop-background/couples (23).webp",
+  "/desktop-background/couples (24).webp",
+  "/desktop-background/couples (25).webp",
+  "/desktop-background/couples (26).webp",
+  "/desktop-background/couples (27).webp",
+  "/desktop-background/couples (28).webp",
+  "/desktop-background/couples (29).webp",
+  "/desktop-background/couples (30).webp",
+  "/desktop-background/couples (31).webp",
+  "/desktop-background/couples (32).webp",
+  "/desktop-background/couples (33).webp",
+  "/desktop-background/couples (34).webp",
+  "/desktop-background/couples (35).webp",
+  "/desktop-background/couples (36).webp",
+  "/desktop-background/couples (37).webp",
+  "/desktop-background/couples (38).webp",
+  "/desktop-background/couples (39).webp",
+  "/desktop-background/couples (40).webp",
+  "/desktop-background/couples (41).webp",
+  "/desktop-background/couples (42).webp",
+  "/desktop-background/couples (43).webp",
+  "/desktop-background/couples (44).webp",
+  "/desktop-background/couples (45).webp",
+  "/desktop-background/couples (46).webp",
+  "/desktop-background/couples (47).webp",
+  "/desktop-background/couples (48).webp",
+  "/desktop-background/couples (49).webp",
+  "/desktop-background/couples (50).webp",
+  "/desktop-background/couples (51).webp",
+  "/desktop-background/couples (52).webp",
+  "/desktop-background/couples (53).webp",
+  "/desktop-background/couples (54).webp",
+  "/desktop-background/couples (55).webp",
+  "/desktop-background/couples (56).webp"
+ ],
+ "defaults": [
+  "/images/ceremony1-d.webp",
+  "/images/ceremony2-d.webp",
+  "/images/ceremony3-d.webp",
+  "/images/envelope1.webp",
+  "/images/envelope2.webp",
+  "/images/envelope3.webp",
+  "/images/hero1-d.webp",
+  "/images/hero1-m.webp",
+  "/images/hero2-d.webp",
+  "/images/hero2-m.webp",
+  "/images/hero3-d.webp",
+  "/images/hero3-m.webp",
+  "/images/hero4-d.webp",
+  "/images/hero4-m.webp",
+  "/images/hero5-d.webp",
+  "/images/hero5-m.webp",
+  "/images/menu-d.webp",
+  "/images/reception1-d.webp",
+  "/images/reception2-d.webp",
+  "/images/reception3-d.webp",
+  "/images/story1-m.webp",
+  "/images/story2-m.webp",
+  "/images/story3-m.webp",
+  "/images/story4-m.webp",
+  "/images/story5-m.webp",
+  "/images/story6-m.webp",
+  "/images/story7-m.webp",
+  "/images/story8-m.webp",
+  "/images/story9-m.webp",
+  "/images/story10-m.webp",
+  "/images/story11-m.webp",
+  "/images/video-d.webp"
+ ],
+ "details": [
+  "/Details/ceremony (1).jpg",
+  "/Details/ceremony (2).jpg",
+  "/Details/ceremony (3).jpg",
+  "/Details/reception (1).jpg",
+  "/Details/reception (1).png",
+  "/Details/reception (2).png"
+ ],
+ "decorations": [
+  "/decoration/coupleNamenew.webp",
+  "/decoration/deco/left-bottom-corner.webp",
+  "/decoration/deco/left-bottom.png",
+  "/decoration/deco/left-top-corner.webp",
+  "/decoration/deco/right-bottom-corner.webp",
+  "/decoration/deco/right-bottom.png",
+  "/decoration/deco/right-top-corner.webp",
+  "/decoration/deco/top-left.png",
+  "/decoration/deco/top-right.png",
+  "/decoration/LinkPreview.png",
+  "/decoration/saveTheDate.png",
+  "/loading-deco/front-card.png",
+  "/loading-deco/front-card2.png",
+  "/loading-deco/Knot.png",
+  "/loading-deco/ribbon-band.png",
+  "/loading-deco/ribbon-whole.png",
+  "/weddingtimeline/arrival.png",
+  "/weddingtimeline/arrivalimage.png",
+  "/weddingtimeline/assemble.png",
+  "/weddingtimeline/cakecutting.png",
+  "/weddingtimeline/CockTailHour.png",
+  "/weddingtimeline/dance.png",
+  "/weddingtimeline/DinnerService.png",
+  "/weddingtimeline/PhotoSession.png",
+  "/weddingtimeline/reception welcom.png",
+  "/weddingtimeline/SendOff.png",
+  "/weddingtimeline/WeddingCeremony.png",
+  "/weddingTimeline/coupleImage-removebg.png",
+  "/weddingTimeline/Send-off.png",
+  "/monogram/monogram.png",
+  "/QR/BPI.png",
+  "/QR/MariBank.png",
+  "/QR/pleaseProvideQR.png"
+ ],
+ "music": [
+  "/background_music/Mike Mains & The Branches - I Love You Always Forever (Lyric Video).mp3",
+  "/background_music/Tauren Wells - Like You Love Me (Official Music Video).mp3"
+ ],
+ "sizes": {
+  "/mobile-background/couples (1).webp": [
+   1080,
+   1920
+  ],
+  "/mobile-background/couples (2).webp": [
+   1080,
+   1620
+  ],
+  "/mobile-background/couples (3).webp": [
+   1080,
+   1620
+  ],
+  "/mobile-background/couples (4).webp": [
+   1080,
+   1620
+  ],
+  "/mobile-background/couples (5).webp": [
+   1080,
+   1620
+  ],
+  "/mobile-background/couples (6).webp": [
+   1080,
+   1620
+  ],
+  "/mobile-background/couples (7).webp": [
+   1080,
+   1620
+  ],
+  "/mobile-background/couples (8).webp": [
+   1080,
+   1621
+  ],
+  "/mobile-background/couples (9).webp": [
+   1080,
+   1620
+  ],
+  "/mobile-background/couples (10).webp": [
+   1080,
+   1620
+  ],
+  "/mobile-background/couples (11).webp": [
+   1080,
+   1620
+  ],
+  "/mobile-background/couples (12).webp": [
+   1080,
+   1620
+  ],
+  "/mobile-background/couples (13).webp": [
+   1080,
+   1620
+  ],
+  "/mobile-background/couples (14).webp": [
+   1080,
+   1620
+  ],
+  "/mobile-background/couples (15).webp": [
+   1080,
+   1620
+  ],
+  "/mobile-background/couples (16).webp": [
+   1080,
+   1620
+  ],
+  "/mobile-background/couples (17).webp": [
+   1080,
+   1620
+  ],
+  "/mobile-background/couples (18).webp": [
+   1080,
+   1620
+  ],
+  "/mobile-background/couples (19).webp": [
+   1080,
+   1620
+  ],
+  "/mobile-background/couples (20).webp": [
+   1080,
+   1620
+  ],
+  "/mobile-background/couples (21).webp": [
+   1080,
+   1620
+  ],
+  "/mobile-background/couples (22).webp": [
+   1080,
+   1620
+  ],
+  "/mobile-background/couples (23).webp": [
+   1080,
+   1620
+  ],
+  "/mobile-background/couples (24).webp": [
+   1080,
+   1621
+  ],
+  "/mobile-background/couples (25).webp": [
+   1080,
+   1620
+  ],
+  "/mobile-background/couples (26).webp": [
+   1080,
+   1620
+  ],
+  "/mobile-background/couples (27).webp": [
+   1080,
+   1620
+  ],
+  "/mobile-background/couples (28).webp": [
+   1080,
+   1620
+  ],
+  "/mobile-background/couples (29).webp": [
+   1080,
+   1620
+  ],
+  "/mobile-background/couples (30).webp": [
+   1080,
+   1620
+  ],
+  "/mobile-background/couples (31).webp": [
+   1080,
+   1620
+  ],
+  "/mobile-background/couples (32).webp": [
+   1080,
+   1620
+  ],
+  "/mobile-background/couples (33).webp": [
+   1080,
+   1620
+  ],
+  "/mobile-background/couples (34).webp": [
+   1080,
+   1620
+  ],
+  "/desktop-background/couples (1).webp": [
+   1920,
+   1280
+  ],
+  "/desktop-background/couples (2).webp": [
+   1920,
+   1280
+  ],
+  "/desktop-background/couples (3).webp": [
+   1920,
+   1280
+  ],
+  "/desktop-background/couples (4).webp": [
+   1920,
+   1280
+  ],
+  "/desktop-background/couples (5).webp": [
+   1920,
+   1280
+  ],
+  "/desktop-background/couples (6).webp": [
+   1920,
+   1280
+  ],
+  "/desktop-background/couples (7).webp": [
+   1920,
+   1280
+  ],
+  "/desktop-background/couples (8).webp": [
+   1920,
+   1280
+  ],
+  "/desktop-background/couples (9).webp": [
+   1920,
+   1280
+  ],
+  "/desktop-background/couples (10).webp": [
+   1920,
+   1280
+  ],
+  "/desktop-background/couples (11).webp": [
+   1920,
+   1280
+  ],
+  "/desktop-background/couples (12).webp": [
+   1920,
+   1280
+  ],
+  "/desktop-background/couples (13).webp": [
+   1920,
+   1280
+  ],
+  "/desktop-background/couples (14).webp": [
+   1920,
+   1280
+  ],
+  "/desktop-background/couples (15).webp": [
+   1920,
+   1280
+  ],
+  "/desktop-background/couples (16).webp": [
+   1920,
+   1280
+  ],
+  "/desktop-background/couples (17).webp": [
+   1920,
+   1280
+  ],
+  "/desktop-background/couples (18).webp": [
+   1920,
+   1280
+  ],
+  "/desktop-background/couples (19).webp": [
+   1920,
+   1280
+  ],
+  "/desktop-background/couples (20).webp": [
+   1920,
+   1280
+  ],
+  "/desktop-background/couples (21).webp": [
+   1920,
+   1280
+  ],
+  "/desktop-background/couples (22).webp": [
+   1920,
+   1280
+  ],
+  "/desktop-background/couples (23).webp": [
+   1920,
+   1280
+  ],
+  "/desktop-background/couples (24).webp": [
+   1920,
+   1280
+  ],
+  "/desktop-background/couples (25).webp": [
+   1920,
+   1280
+  ],
+  "/desktop-background/couples (26).webp": [
+   1920,
+   1280
+  ],
+  "/desktop-background/couples (27).webp": [
+   1920,
+   1280
+  ],
+  "/desktop-background/couples (28).webp": [
+   1920,
+   1280
+  ],
+  "/desktop-background/couples (29).webp": [
+   1920,
+   1280
+  ],
+  "/desktop-background/couples (30).webp": [
+   1920,
+   1280
+  ],
+  "/desktop-background/couples (31).webp": [
+   1920,
+   1280
+  ],
+  "/desktop-background/couples (32).webp": [
+   1920,
+   1280
+  ],
+  "/desktop-background/couples (33).webp": [
+   1920,
+   1280
+  ],
+  "/desktop-background/couples (34).webp": [
+   1920,
+   1280
+  ],
+  "/desktop-background/couples (35).webp": [
+   1920,
+   1280
+  ],
+  "/desktop-background/couples (36).webp": [
+   1920,
+   1280
+  ],
+  "/desktop-background/couples (37).webp": [
+   1920,
+   1280
+  ],
+  "/desktop-background/couples (38).webp": [
+   1920,
+   1280
+  ],
+  "/desktop-background/couples (39).webp": [
+   1920,
+   1280
+  ],
+  "/desktop-background/couples (40).webp": [
+   1920,
+   1280
+  ],
+  "/desktop-background/couples (41).webp": [
+   1920,
+   1280
+  ],
+  "/desktop-background/couples (42).webp": [
+   1920,
+   1280
+  ],
+  "/desktop-background/couples (43).webp": [
+   1920,
+   1280
+  ],
+  "/desktop-background/couples (44).webp": [
+   1920,
+   1280
+  ],
+  "/desktop-background/couples (45).webp": [
+   1920,
+   1280
+  ],
+  "/desktop-background/couples (46).webp": [
+   1920,
+   1280
+  ],
+  "/desktop-background/couples (47).webp": [
+   1920,
+   1280
+  ],
+  "/desktop-background/couples (48).webp": [
+   1920,
+   1280
+  ],
+  "/desktop-background/couples (49).webp": [
+   1920,
+   1280
+  ],
+  "/desktop-background/couples (50).webp": [
+   1920,
+   1280
+  ],
+  "/desktop-background/couples (51).webp": [
+   1920,
+   1280
+  ],
+  "/desktop-background/couples (52).webp": [
+   1920,
+   1280
+  ],
+  "/desktop-background/couples (53).webp": [
+   1920,
+   1280
+  ],
+  "/desktop-background/couples (54).webp": [
+   1920,
+   1280
+  ],
+  "/desktop-background/couples (55).webp": [
+   1920,
+   1280
+  ],
+  "/desktop-background/couples (56).webp": [
+   1920,
+   1280
+  ],
+  "/images/ceremony1-d.webp": [
+   405,
+   720
+  ],
+  "/images/ceremony2-d.webp": [
+   1080,
+   1920
+  ],
+  "/images/ceremony3-d.webp": [
+   1440,
+   1920
+  ],
+  "/images/envelope1.webp": [
+   360,
+   640
+  ],
+  "/images/envelope2.webp": [
+   427,
+   640
+  ],
+  "/images/envelope3.webp": [
+   427,
+   640
+  ],
+  "/images/hero1-d.webp": [
+   1920,
+   1280
+  ],
+  "/images/hero1-m.webp": [
+   1080,
+   1920
+  ],
+  "/images/hero2-d.webp": [
+   1920,
+   1280
+  ],
+  "/images/hero2-m.webp": [
+   1080,
+   1620
+  ],
+  "/images/hero3-d.webp": [
+   1920,
+   1280
+  ],
+  "/images/hero3-m.webp": [
+   1080,
+   1620
+  ],
+  "/images/hero4-d.webp": [
+   1920,
+   1280
+  ],
+  "/images/hero4-m.webp": [
+   1080,
+   1620
+  ],
+  "/images/hero5-d.webp": [
+   1920,
+   1280
+  ],
+  "/images/hero5-m.webp": [
+   1080,
+   1620
+  ],
+  "/images/menu-d.webp": [
+   1920,
+   1280
+  ],
+  "/images/reception1-d.webp": [
+   1920,
+   1005
+  ],
+  "/images/reception2-d.webp": [
+   700,
+   469
+  ],
+  "/images/reception3-d.webp": [
+   711,
+   467
+  ],
+  "/images/story1-m.webp": [
+   1080,
+   1920
+  ],
+  "/images/story2-m.webp": [
+   1080,
+   1620
+  ],
+  "/images/story3-m.webp": [
+   1080,
+   1620
+  ],
+  "/images/story4-m.webp": [
+   1080,
+   1620
+  ],
+  "/images/story5-m.webp": [
+   1080,
+   1620
+  ],
+  "/images/story6-m.webp": [
+   1080,
+   1620
+  ],
+  "/images/story7-m.webp": [
+   1080,
+   1620
+  ],
+  "/images/story8-m.webp": [
+   1080,
+   1621
+  ],
+  "/images/story9-m.webp": [
+   1080,
+   1620
+  ],
+  "/images/story10-m.webp": [
+   1080,
+   1620
+  ],
+  "/images/story11-m.webp": [
+   1080,
+   1620
+  ],
+  "/images/video-d.webp": [
+   1920,
+   1280
+  ],
+  "/Details/ceremony (1).jpg": [
+   1536,
+   2048
+  ],
+  "/Details/ceremony (2).jpg": [
+   1080,
+   1920
+  ],
+  "/Details/ceremony (3).jpg": [
+   405,
+   720
+  ],
+  "/Details/reception (1).jpg": [
+   2048,
+   1072
+  ],
+  "/Details/reception (1).png": [
+   700,
+   469
+  ],
+  "/Details/reception (2).png": [
+   711,
+   467
+  ],
+  "/decoration/coupleNamenew.webp": [
+   1400,
+   754
+  ],
+  "/decoration/deco/left-bottom-corner.webp": [
+   655,
+   704
+  ],
+  "/decoration/deco/left-bottom.png": [
+   843,
+   1053
+  ],
+  "/decoration/deco/left-top-corner.webp": [
+   815,
+   917
+  ],
+  "/decoration/deco/right-bottom-corner.webp": [
+   741,
+   805
+  ],
+  "/decoration/deco/right-bottom.png": [
+   843,
+   1053
+  ],
+  "/decoration/deco/right-top-corner.webp": [
+   738,
+   808
+  ],
+  "/decoration/deco/top-left.png": [
+   1199,
+   1312
+  ],
+  "/decoration/deco/top-right.png": [
+   987,
+   949
+  ],
+  "/decoration/LinkPreview.png": [
+   1733,
+   908
+  ],
+  "/decoration/saveTheDate.png": [
+   637,
+   108
+  ],
+  "/loading-deco/front-card.png": [
+   943,
+   1667
+  ],
+  "/loading-deco/front-card2.png": [
+   942,
+   1669
+  ],
+  "/loading-deco/Knot.png": [
+   1322,
+   1190
+  ],
+  "/loading-deco/ribbon-band.png": [
+   1402,
+   1122
+  ],
+  "/loading-deco/ribbon-whole.png": [
+   1322,
+   1190
+  ],
+  "/weddingtimeline/arrival.png": [
+   503,
+   496
+  ],
+  "/weddingtimeline/arrivalimage.png": [
+   440,
+   566
+  ],
+  "/weddingtimeline/assemble.png": [
+   293,
+   247
+  ],
+  "/weddingtimeline/cakecutting.png": [
+   480,
+   519
+  ],
+  "/weddingtimeline/CockTailHour.png": [
+   448,
+   557
+  ],
+  "/weddingtimeline/dance.png": [
+   569,
+   439
+  ],
+  "/weddingtimeline/DinnerService.png": [
+   515,
+   484
+  ],
+  "/weddingtimeline/PhotoSession.png": [
+   557,
+   448
+  ],
+  "/weddingtimeline/reception welcom.png": [
+   523,
+   477
+  ],
+  "/weddingtimeline/SendOff.png": [
+   565,
+   441
+  ],
+  "/weddingtimeline/WeddingCeremony.png": [
+   519,
+   480
+  ],
+  "/weddingTimeline/coupleImage-removebg.png": [
+   497,
+   477
+  ],
+  "/weddingTimeline/Send-off.png": [
+   162,
+   135
+  ],
+  "/monogram/monogram.png": [
+   1122,
+   1402
+  ],
+  "/QR/BPI.png": [
+   235,
+   236
+  ],
+  "/QR/MariBank.png": [
+   382,
+   387
+  ],
+  "/QR/pleaseProvideQR.png": [
+   494,
+   474
+  ]
+ },
+ "videos": [
+  "/background_music/PRE WEDDING FILM.mp4"
+ ]
+}

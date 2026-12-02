@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react"
 import { Check, ExternalLink, ImageIcon, Info, Loader2, Upload, X } from "lucide-react"
 import { cn } from "@/lib/utils"
+import { PhotoLibraryButton } from "@/components/site-content/photo-library"
 import { blobToBase64 } from "@/lib/image-compress"
 
 /**
@@ -143,6 +144,22 @@ export function LinkPreviewEditor({
     }
   }
 
+  // a photo from the media library is cropped to 1200×630 JPG and uploaded like a new file,
+  // so Messenger / Facebook / Viber always get a format they support
+  const pickLibraryPhoto = async (src: string) => {
+    setError(null)
+    try {
+      const path = src.split("/").map((p, i) => (i === 0 ? p : encodeURIComponent(p))).join("/")
+      const blob = await fetch(path).then((r) => {
+        if (!r.ok) throw new Error("Couldn't load that photo")
+        return r.blob()
+      })
+      await upload(new File([blob], src.split("/").pop() || "photo", { type: blob.type || "image/jpeg" }))
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Couldn't use that photo")
+    }
+  }
+
   const ratio = info ? info.w / info.h : 0
   const typeOk = info?.type ? /jpe?g|png/.test(info.type) : /\.(jpe?g|png)(\?|$)/i.test(value.previewImage) ? true : null
 
@@ -183,13 +200,14 @@ export function LinkPreviewEditor({
             {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Upload className="h-4 w-4" />}
             {busy ? "Preparing…" : value.previewImage ? "Replace image" : "Upload image"}
           </button>
+          <PhotoLibraryButton value={value.previewImage} onChoose={(src) => void pickLibraryPhoto(src)} prefer="landscape" />
           <span className="text-xs text-[#6B7280]">Any photo works — it&apos;s cropped to 1200×630 and compressed for you.</span>
         </div>
         <input
           className={cn(inputClass, "mt-2 h-8 py-1 text-xs")}
           value={value.previewImage}
           onChange={(e) => set({ previewImage: e.target.value })}
-          placeholder="/Details/newLinkPreview.png or https://…"
+          placeholder="/decoration/LinkPreview.png or https://…"
         />
         {error && <p className="mt-1 text-xs text-red-600">{error}</p>}
         <input
@@ -251,7 +269,7 @@ export function LinkPreviewEditor({
 
       <label className="block">
         <span className="mb-1 block text-xs font-semibold text-[#4B5563]">Image description (for screen readers)</span>
-        <input className={inputClass} value={value.previewImageAlt} onChange={(e) => set({ previewImageAlt: e.target.value })} placeholder="e.g. Gilbert and Kameel smiling at the beach" />
+        <input className={inputClass} value={value.previewImageAlt} onChange={(e) => set({ previewImageAlt: e.target.value })} placeholder="e.g. Joy and Vester smiling at the beach" />
       </label>
 
       <div className="flex items-start gap-2 rounded-lg border border-blue-100 bg-blue-50 p-3 text-xs text-blue-900">

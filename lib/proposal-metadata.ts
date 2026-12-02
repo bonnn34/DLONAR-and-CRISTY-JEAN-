@@ -6,7 +6,7 @@ const siteUrl =
   "https://carlo-and-nina-wedding.weddinginvitationrsvp.com/"
 const canonicalBase = siteUrl.replace(/\/$/, "")
 
-export const PROPOSAL_OG_IMAGE_PATH = "/Details/linkPreviewnewone.jpg"
+export const PROPOSAL_OG_IMAGE_PATH = "/decoration/LinkPreview.png"
 export const PROPOSAL_OG_IMAGE_URL = `${canonicalBase}${PROPOSAL_OG_IMAGE_PATH}`
 
 const coupleNames = `${siteConfig.couple.groomNickname} & ${siteConfig.couple.brideNickname}`

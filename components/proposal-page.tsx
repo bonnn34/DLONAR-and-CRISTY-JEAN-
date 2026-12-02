@@ -440,7 +440,7 @@ function CoupleNameImage({
       className={`relative mx-auto aspect-[528/473] w-full max-w-[min(88vw,18rem)] sm:max-w-xs md:max-w-sm ${className}`}
     >
       <Image
-        src="/Details/couplename.png"
+        src="/decoration/coupleNamenew.webp"
         alt={`${groom} and ${bride}`}
         fill
         className="object-contain drop-shadow-[0_10px_28px_rgba(45,67,79,0.14)]"
@@ -679,7 +679,7 @@ function ProposalAskSection({
               style={{ shapeOutside: "margin-box" }}
             >
               <Image
-                src="/Details/coupleImage.png"
+                src="/weddingTimeline/coupleImage-removebg.png"
                 alt=""
                 fill
                 className="object-contain object-bottom drop-shadow-[0_20px_48px_rgba(42,37,32,0.12)]"

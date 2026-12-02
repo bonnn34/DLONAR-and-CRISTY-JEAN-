@@ -82,11 +82,11 @@ function MethodCard({
         <div className="space-y-2.5 border-t border-[#F3F4F6] p-2.5">
           <div>
             <span className={labelClass}>QR code</span>
-            <AssetField value={m.image} onChange={(v) => set({ image: v })} kind="image" />
+            <AssetField value={m.image} onChange={(v) => set({ image: v })} kind="image" prefer="decorations" />
           </div>
           <div className="grid gap-2.5 sm:grid-cols-2">
             <Text label="Name on the tab" value={m.label} onChange={(v) => set({ label: v })} placeholder="e.g. GCash" />
-            <Text label="Account name" value={m.accountName} onChange={(v) => set({ accountName: v })} placeholder="e.g. Kameel Erojo" />
+            <Text label="Account name" value={m.accountName} onChange={(v) => set({ accountName: v })} placeholder="e.g. Rosette Joy" />
             <Text label="Account number" value={m.accountNumber} onChange={(v) => set({ accountNumber: v })} placeholder="e.g. 0917 123 4567" />
             <Text label="Payment link (optional)" value={m.link} onChange={(v) => set({ link: v })} placeholder="https://…" />
             {m.link && <Text label="Link button text" value={m.linkLabel} onChange={(v) => set({ linkLabel: v })} placeholder="Open" />}

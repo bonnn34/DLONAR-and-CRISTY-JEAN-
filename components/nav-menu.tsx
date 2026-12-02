@@ -1,6 +1,7 @@
 "use client"
 
-import { useEffect, useRef } from "react"
+import { useEffect, useRef, useState } from "react"
+import Image, { getImageProps } from "next/image"
 import { AnimatePresence, motion } from "motion/react"
 import { X } from "lucide-react"
 import { Cormorant_Garamond } from "next/font/google"
@@ -17,6 +18,58 @@ const ACCENT = "var(--color-welcome-green)"
 const MUTED = "color-mix(in srgb, var(--color-welcome-navy) 78%, transparent)"
 const HAIRLINE = "color-mix(in srgb, var(--color-motif-deep) 14%, transparent)"
 const BG = "var(--color-welcome-bg)"
+
+/** Bundled monogram used if the saved one (e.g. an uploaded Google image) fails to load. */
+const FALLBACK_MONOGRAM = "/monogram/monogram.png"
+
+/**
+ * Monogram through next/image (served from our own domain, so hosts that block direct
+ * browser hot-linking still work), falling back to the bundled file on error.
+ * Parent must be `relative` with a size.
+ */
+export function MonogramImage({
+  src,
+  alt = "",
+  sizes,
+  className = "object-contain",
+  style,
+  tint,
+}: {
+  src: string
+  alt?: string
+  sizes: string
+  className?: string
+  style?: React.CSSProperties
+  /**
+   * Recolour the monogram (any CSS colour, e.g. "var(--color-welcome-green)"): its shape is used
+   * as a mask filled with this colour, so it follows the motif / theme colours.
+   */
+  tint?: string
+}) {
+  const [failed, setFailed] = useState(false)
+  useEffect(() => setFailed(false), [src])
+  const url = failed || !src ? FALLBACK_MONOGRAM : src
+  const onError = () => !failed && setFailed(true)
+
+  if (!tint) {
+    return <Image src={url} alt={alt} fill sizes={sizes} className={className} style={style} onError={onError} />
+  }
+
+  // Same-origin optimized URL (/_next/image?…): masks from other sites (e.g. Google) are blocked by the browser
+  const { props } = getImageProps({ src: url, alt, fill: true, sizes })
+  const mask = `url("${props.src.replace(/"/g, "%22")}") center / contain no-repeat`
+  return (
+    <>
+      {/* invisible copy: loads the same file so a broken monogram falls back to the bundled one */}
+      <Image src={url} alt={alt} fill sizes={sizes} className="pointer-events-none opacity-0" onError={onError} />
+      <span
+        aria-hidden
+        className="absolute inset-0"
+        style={{ background: tint, WebkitMask: mask, mask, ...style }}
+      />
+    </>
+  )
+}
 
 /**
  * Menu sheet: photo on top, couple + date, then a compact numbered two-column list.
@@ -128,16 +181,17 @@ export function NavMenu({
             </div>
 
             {/* Couple — monogram in a framed circle overlapping the photo */}
-            <div className="relative -mt-9 shrink-0 px-6 text-center">
+            <div className="relative -mt-11 shrink-0 px-6 text-center">
               {monogram && (
                 <span
-                  className="relative mx-auto flex h-[4.25rem] w-[4.25rem] items-center justify-center rounded-full shadow-[0_6px_18px_rgba(0,0,0,0.12)]"
-                  style={{ background: BG, boxShadow: `0 0 0 1px ${HAIRLINE}, 0 6px 18px rgba(0,0,0,0.12)` }}
+                  className="relative mx-auto flex h-[5.25rem] w-[5.25rem] items-center justify-center rounded-full"
+                  style={{ background: BG, boxShadow: `0 0 0 1px ${HAIRLINE}, 0 8px 22px rgba(0,0,0,0.14)` }}
                 >
                   {/* inner hairline ring */}
-                  <span className="absolute inset-[4px] rounded-full border" style={{ borderColor: "color-mix(in srgb, var(--color-welcome-green) 45%, transparent)" }} aria-hidden />
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={monogram} alt="" className="relative h-9 w-9 object-contain" />
+                  <span className="absolute inset-[5px] rounded-full border" style={{ borderColor: "color-mix(in srgb, var(--color-welcome-green) 45%, transparent)" }} aria-hidden />
+                  <span className="relative block h-[3.25rem] w-[3.25rem]">
+                    <MonogramImage src={monogram} sizes="52px" tint={ACCENT} />
+                  </span>
                 </span>
               )}
               {date && (

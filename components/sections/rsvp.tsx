@@ -69,28 +69,28 @@ export function RSVP({ onSuccess }: RSVPFormProps) {
         <div className="absolute bottom-1/4 left-0 w-full h-px bg-gradient-to-r from-transparent via-[#CDAC77]/25 to-transparent" />
         {/* Corner flowers (same asset, oriented per corner) */}
         {/* Top-right (base) */}
-        <img
+        <img loading="lazy" decoding="async"
           src="/decoration/corner_right-top.png"
           alt=""
           aria-hidden="true"
           className="absolute top-0 right-0 w-40 sm:w-56 md:w-64 lg:w-72 opacity-80 select-none"
         />
         {/* Top-left (mirror horizontally) */}
-        <img
+        <img loading="lazy" decoding="async"
           src="/decoration/corner_right-top.png"
           alt=""
           aria-hidden="true"
           className="absolute top-0 left-0 w-40 sm:w-56 md:w-64 lg:w-72 opacity-80 select-none transform scale-x-[-1]"
         />
         {/* Bottom-left (rotate 180) */}
-        <img
+        <img loading="lazy" decoding="async"
           src="/decoration/corner_right-top.png"
           alt=""
           aria-hidden="true"
           className="absolute bottom-0 left-0 w-40 sm:w-56 md:w-64 lg:w-72 opacity-80 select-none rotate-180"
         />
         {/* Bottom-right (rotate 180 + mirror) */}
-        <img
+        <img loading="lazy" decoding="async"
           src="/decoration/corner_right-top.png"
           alt=""
           aria-hidden="true"
@@ -156,7 +156,7 @@ export function RSVP({ onSuccess }: RSVPFormProps) {
                       name="name"
                       required
                       placeholder="Enter your full name"
-                      className="w-full px-3 sm:px-6 py-2 sm:py-4 border-2 border-[#402921]/20 focus:border-[#402921] rounded-lg sm:rounded-2xl text-sm sm:text-lg font-sans placeholder:text-[#402921]/40 transition-all duration-300 hover:border-[#402921]/40 focus:ring-4 focus:ring-[#402921]/10 bg-white/80 backdrop-blur-sm"
+                      className="w-full px-3 sm:px-6 py-2 sm:py-4 border-2 border-[#402921]/20 focus:border-[#402921] rounded-lg sm:rounded-2xl text-sm sm:text-lg font-sans placeholder:text-[#a1a1aa] transition-all duration-300 hover:border-[#402921]/40 focus:ring-4 focus:ring-[#402921]/10 bg-white/80 backdrop-blur-sm"
                     />
                     <div className="absolute inset-0 rounded-lg sm:rounded-2xl bg-gradient-to-r from-primary/5 to-secondary/5 opacity-0 hover:opacity-100 transition-opacity duration-300 pointer-events-none"></div>
                   </div>
@@ -196,7 +196,7 @@ export function RSVP({ onSuccess }: RSVPFormProps) {
                       name="message"
                       placeholder="Any special requests or dietary restrictions?"
                       rows={3}
-                      className="w-full px-3 sm:px-6 py-2.5 sm:py-4 border-2 border-[#402921]/20 focus:border-[#402921] rounded-lg sm:rounded-2xl min-h-[100px] sm:min-h-[160px] text-sm sm:text-lg font-sans placeholder:text-[#402921]/40 transition-all duration-300 hover:border-[#402921]/40 focus:ring-4 focus:ring-[#402921]/10 resize-none bg-white/80 backdrop-blur-sm"
+                      className="w-full px-3 sm:px-6 py-2.5 sm:py-4 border-2 border-[#402921]/20 focus:border-[#402921] rounded-lg sm:rounded-2xl min-h-[100px] sm:min-h-[160px] text-sm sm:text-lg font-sans placeholder:text-[#a1a1aa] transition-all duration-300 hover:border-[#402921]/40 focus:ring-4 focus:ring-[#402921]/10 resize-none bg-white/80 backdrop-blur-sm"
                     />
                     <div className="absolute inset-0 rounded-lg sm:rounded-2xl bg-gradient-to-r from-primary/5 to-secondary/5 opacity-0 hover:opacity-100 transition-opacity duration-300 pointer-events-none"></div>
                   </div>

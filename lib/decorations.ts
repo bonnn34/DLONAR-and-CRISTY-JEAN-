@@ -16,10 +16,10 @@ export interface DecorationsContent {
 
 export const DEFAULT_DECORATIONS: DecorationsContent = {
   show: true,
-  topLeft: "/decoration/deco/left-top-corner.webp",
-  topRight: "/decoration/deco/right-top-corner.webp",
-  bottomLeft: "/decoration/deco/left-bottom-corner.webp",
-  bottomRight: "/decoration/deco/right-bottom-corner.webp",
+  topLeft: "/decoration/deco/top-left.png",
+  topRight: "/decoration/deco/top-right.png",
+  bottomLeft: "/decoration/deco/left-bottom.png",
+  bottomRight: "/decoration/deco/right-bottom.png",
 }
 
 const CORNERS: Corner[] = ["topLeft", "topRight", "bottomLeft", "bottomRight"]
@@ -34,6 +34,16 @@ export function cornerImages(
 ): Record<Corner, string> {
   const d = { ...DEFAULT_DECORATIONS, ...(value ?? {}) }
   const out = {} as Record<Corner, string>
-  for (const c of CORNERS) out[c] = d.show === false ? "" : ((own ? own[c] : d[c]) ?? "")
+  for (const c of CORNERS) {
+    if (d.show === false) {
+      out[c] = ""
+      continue
+    }
+    const mine = own?.[c]
+    // A section's own corner that is still the built-in default follows Corner Decorations,
+    // so changing the corners in the dashboard updates every section (Love Story, Details…).
+    // An image chosen for the section stays; "" hides that corner.
+    out[c] = (own === undefined || mine === undefined || mine === DEFAULT_DECORATIONS[c] ? d[c] : mine) ?? ""
+  }
   return out
 }

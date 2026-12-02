@@ -8,6 +8,7 @@ import { AssetField, EyeToggle, type Json } from "@/components/site-content/fiel
 import {
   DEFAULT_LOVE_STORY,
   STORY_LAYOUTS,
+  STORY_PHOTO_HEIGHTS,
   imageSide,
   isDarkColor,
   type ChapterBackground,
@@ -96,14 +97,47 @@ function ChapterEditor({ c, onChange }: { c: StoryChapter; onChange: (c: StoryCh
         <span className={labelClass}>
           <ImageIcon className="h-3.5 w-3.5 text-[#A67C52]" /> Photo <InfoTip path="loveStory.chapters.image" />
         </span>
-        <AssetField value={c.image} onChange={(v) => set({ image: v })} kind="image" />
+        <AssetField value={c.image} onChange={(v) => set({ image: v })} kind="image" prefer="portrait" />
+        {/* Photo height: a tall frame for portrait photos, shorter for wide ones */}
+        <div className="mt-2">
+          <span className="mb-1 block text-[11px] font-semibold text-[#4B5563]">Photo height</span>
+          <div className="flex flex-wrap gap-1.5">
+            {STORY_PHOTO_HEIGHTS.map((h) => {
+              const on = (c.imageAspect ?? "") === h.id
+              const [w, ht] = (h.id || "2/3").split("/").map(Number)
+              return (
+                <button
+                  key={h.id || "default"}
+                  type="button"
+                  onClick={() => set({ imageAspect: h.id })}
+                  aria-pressed={on}
+                  className={cn(
+                    "flex items-center gap-1.5 rounded-lg border px-2 py-1 text-[11px] font-semibold transition-colors",
+                    on ? "border-[#A67C52] bg-[#FFF8F0] text-[#6B4423]" : "border-[#E5E7EB] bg-white text-[#4B5563] hover:bg-gray-50",
+                  )}
+                >
+                  {/* tiny frame showing the shape */}
+                  <span className="inline-block rounded-[2px] border border-current opacity-70" style={{ width: 10, height: Math.round((10 * ht) / w) }} aria-hidden />
+                  {h.label}
+                </button>
+              )
+            })}
+          </div>
+        </div>
       </div>
 
       <label className="block">
         <span className={labelClass}>
           <Type className="h-3.5 w-3.5 text-[#A67C52]" /> Title <span className="font-normal text-[#9CA3AF]">(optional)</span>
         </span>
-        <input className={inputClass} value={c.title} onChange={(e) => set({ title: e.target.value })} placeholder="e.g. The Question, in Taiwan" />
+        <input className={inputClass} value={c.title} onChange={(e) => set({ title: e.target.value })} placeholder="e.g. Where It All Began" />
+      </label>
+
+      <label className="block">
+        <span className={labelClass}>
+          Subtitle <span className="font-normal text-[#9CA3AF]">(optional — a date or place under the title)</span>
+        </span>
+        <input className={inputClass} value={c.subtitle ?? ""} onChange={(e) => set({ subtitle: e.target.value })} placeholder="e.g. May 2013" />
       </label>
 
       <label className="block">
@@ -144,7 +178,7 @@ function ChapterEditor({ c, onChange }: { c: StoryChapter; onChange: (c: StoryCh
         {c.background === "color" && <ColorInput value={c.backgroundColor} onChange={(v) => set({ backgroundColor: v })} placeholder="#F5E6DA" />}
         {c.background === "image" && (
           <div className="space-y-3">
-            <AssetField value={c.backgroundImage} onChange={(v) => set({ backgroundImage: v })} kind="image" />
+            <AssetField value={c.backgroundImage} onChange={(v) => set({ backgroundImage: v })} kind="image" prefer="landscape" />
             <label className="block">
               <span className="mb-1 flex justify-between text-xs font-semibold text-[#4B5563]">
                 Darken image (so text is readable)
@@ -334,7 +368,7 @@ export function LoveStoryEditor({ value, onChange }: { value: Json; onChange: (v
           {(["topLeft", "topRight", "bottomLeft", "bottomRight"] as const).map((k) => (
             <div key={k}>
               <span className={labelClass}>{{ topLeft: "Top left", topRight: "Top right", bottomLeft: "Bottom left", bottomRight: "Bottom right" }[k]}</span>
-              <AssetField value={story.decorations[k]} onChange={(v) => save({ decorations: { ...story.decorations, [k]: v } })} kind="image" />
+              <AssetField value={story.decorations[k]} onChange={(v) => save({ decorations: { ...story.decorations, [k]: v } })} kind="image" prefer="decorations" />
             </div>
           ))}
         </div>

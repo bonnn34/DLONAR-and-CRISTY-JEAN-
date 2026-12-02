@@ -64,7 +64,7 @@ export const DEFAULT_PROPOSAL_PAGE: ProposalPageContent = {
   question: {
     showQuotes: true,
     showImage: true,
-    image: "/Details/coupleImage.png",
+    image: "/weddingTimeline/coupleImage-removebg.png",
     yesLabel: "Yes, I'd Be Honored",
     noLabel: "Regretfully Decline",
     yesLabelPhone: "Yes",
@@ -107,10 +107,11 @@ export const DEFAULT_PROPOSAL_PAGE: ProposalPageContent = {
   },
   decorations: {
     show: true,
-    topLeft: "/decoration/decorations/top-left-corner.png",
-    topRight: "/decoration/decorations/top-right-corner.png",
-    bottomLeft: "/decoration/decorations/bottom-left-corner.png",
-    bottomRight: "/decoration/decorations/bottom-right-corner.png",
+    // same corner flowers as the invitation (lib/decorations.ts)
+    topLeft: "/decoration/deco/top-left.png",
+    topRight: "/decoration/deco/top-right.png",
+    bottomLeft: "/decoration/deco/left-bottom.png",
+    bottomRight: "/decoration/deco/right-bottom.png",
   },
   background: { showSilk: true, silkColor: "#FA9A84", showLoadingScreen: true },
 }

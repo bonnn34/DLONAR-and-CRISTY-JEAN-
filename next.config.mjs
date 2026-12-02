@@ -107,13 +107,17 @@ const nextConfig = {
         ],
       },
       {
-        source: "/:all*\\.(js|css|svg|png|jpg|jpeg|gif|webp|ico|woff2?)",
+        // Files in /public keep their names when replaced (e.g. "couples (3).webp" after
+        // `pnpm images:webp`), so they must NOT be cached as immutable — otherwise browsers and the
+        // image optimizer keep showing the old photo. Cache for an hour, then re-check in the background.
+        // (not /_next/… — those build files get new names every build and stay cached for a year)
+        source: "/:all((?!_next/).*)\\.(js|css|svg|png|jpg|jpeg|gif|webp|avif|ico|woff2?)",
         headers: [
-          { 
-            key: "Cache-Control", 
-            value: isDevelopment 
-              ? "no-store, no-cache, must-revalidate" 
-              : "public, max-age=31536000, immutable" 
+          {
+            key: "Cache-Control",
+            value: isDevelopment
+              ? "no-store, no-cache, must-revalidate"
+              : "public, max-age=3600, stale-while-revalidate=86400",
           }
         ],
       },

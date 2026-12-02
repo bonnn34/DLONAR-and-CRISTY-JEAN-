@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react"
 import { Music2 } from "lucide-react"
-import { useAudio } from "@/contexts/audio-context"
+import { useMediaSession } from "@/contexts/audio-context"
 
 /** Spotify embed that pauses the background music while it plays. */
 
@@ -13,6 +13,7 @@ interface SpotifyPlaybackUpdate {
 interface SpotifyEmbedController {
   addListener: (event: "playback_update" | "playback_started" | "ready", cb: (e: { data: SpotifyPlaybackUpdate }) => void) => void
   destroy: () => void
+  pause?: () => void
 }
 
 interface SpotifyIframeApi {
@@ -56,7 +57,9 @@ export function SpotifyPlayer({ uri, title }: { uri: string; title: string }) {
   const hostRef = useRef<HTMLDivElement>(null)
   const [ready, setReady] = useState(false)
   const playingRef = useRef(false)
-  const { pauseMusic, resumeMusic } = useAudio()
+  const controllerRef = useRef<SpotifyEmbedController | null>(null)
+  // playing the playlist pauses the videos and the background music (and the other way round)
+  const media = useMediaSession(() => controllerRef.current?.pause?.())
 
   useEffect(() => {
     const host = hostRef.current
@@ -72,8 +75,8 @@ export function SpotifyPlayer({ uri, title }: { uri: string; title: string }) {
     const setPlaying = (playing: boolean) => {
       if (playing === playingRef.current) return
       playingRef.current = playing
-      if (playing) pauseMusic()
-      else resumeMusic()
+      if (playing) media.started()
+      else media.stopped()
     }
 
     loadSpotifyIframeApi((api) => {
@@ -81,6 +84,7 @@ export function SpotifyPlayer({ uri, title }: { uri: string; title: string }) {
       api.createController(mount, { uri, width: "100%", height: "352" }, (c) => {
         if (!mounted) return c.destroy()
         controller = c
+        controllerRef.current = c
         c.addListener("ready", () => mounted && setReady(true))
         c.addListener("playback_update", (e) => setPlaying(!e.data.isPaused))
         c.addListener("playback_started", () => setPlaying(true))
@@ -93,12 +97,13 @@ export function SpotifyPlayer({ uri, title }: { uri: string; title: string }) {
     return () => {
       mounted = false
       window.clearTimeout(fallback)
-      if (playingRef.current) resumeMusic()
+      if (playingRef.current) media.stopped()
       playingRef.current = false
+      controllerRef.current = null
       controller?.destroy()
       host.replaceChildren()
     }
-  }, [uri, pauseMusic, resumeMusic])
+  }, [uri, media])
 
   return (
     <div className="relative min-h-[352px] overflow-hidden rounded-xl" title={`${title} — Spotify playlist`}>

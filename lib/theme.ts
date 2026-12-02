@@ -51,24 +51,35 @@ export const TEXT_SIZES: { id: TextSize; label: string; scale: number }[] = [
   { id: "xlarge", label: "Extra large", scale: 1.16 },
 ]
 
+/**
+ * Joy & Vester — dusty pink, champagne white and ivory (classic chandelier wedding).
+ * Palette: Blush Veil #F7C8D4 · Petal Haze #F2A7B9 · Rose Dust #E8899A · Cameo Pink #D6668A ·
+ * Vintage Rose #B5486A · Berry Rose #8E3355 · Dusk Bloom #5E1D35
+ */
 export const DEFAULT_THEME: Theme = {
-  preset: "terracotta",
+  preset: "blush-champagne",
   colors: {
-    card: "#FCFAF4",
-    heading: "#988C38",
-    label: "#7D7D46",
-    text: "#4A453E",
-    script: "#C67283",
-    accent: "#E76A32",
-    border: "#7D7D46",
+    card: "#FFFBF6", // ivory
+    heading: "#8E3355", // Berry Rose
+    label: "#B5486A", // Vintage Rose
+    text: "#4A3439",
+    script: "#D6668A", // Cameo Pink
+    accent: "#B5486A", // Vintage Rose — buttons, lines, icons
+    border: "#B5486A",
     onBackground: "#FFFFFF",
   },
-  silk: { enabled: true, color: "#E86B33", speed: 8, scale: 0.9, rotation: 0.3, noise: 0 },
+  silk: { enabled: true, color: "#C9788A", speed: 8, scale: 0.9, rotation: 0.3, noise: 0 }, // dusty pink
   textSize: "default",
 }
 
 export const THEME_PRESETS: { id: string; label: string; colors: ThemeColors; silk: string }[] = [
-  { id: "terracotta", label: "Terracotta", colors: DEFAULT_THEME.colors, silk: "#E86B33" },
+  { id: "blush-champagne", label: "Blush & Champagne", colors: DEFAULT_THEME.colors, silk: "#C9788A" },
+  {
+    id: "terracotta",
+    label: "Terracotta",
+    colors: { card: "#FCFAF4", heading: "#988C38", label: "#7D7D46", text: "#4A453E", script: "#C67283", accent: "#E76A32", border: "#7D7D46", onBackground: "#FFFFFF" },
+    silk: "#E86B33",
+  },
   {
     id: "sage",
     label: "Sage Garden",

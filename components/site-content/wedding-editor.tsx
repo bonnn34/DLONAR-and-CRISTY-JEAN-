@@ -80,7 +80,7 @@ export function WeddingEditor({ value, onChange }: { value: Record<string, Json>
           </Field>
           <div className="sm:col-span-2">
             <Field label="Venue" path="wedding.venue" icon={MapPin}>
-              <input className={inputClass} value={str("venue")} onChange={(e) => set("venue", e.target.value)} placeholder="e.g. Greenleaf Hotel Gensan - Pandan Hall A" />
+              <input className={inputClass} value={str("venue")} onChange={(e) => set("venue", e.target.value)} placeholder="e.g. Coastal Gatherings by Villa Romana" />
             </Field>
           </div>
         </div>

@@ -25,6 +25,8 @@ const isDarkTheme = (theme: "dark" | "light") => theme === "dark"
 interface StorySectionProps {
   imageSrc: string
   title?: string
+  /** Small line under the title (date, place…) */
+  subtitle?: string
   text: React.ReactNode
   layout: "image-left" | "image-right"
   theme: "dark" | "light"
@@ -34,11 +36,14 @@ interface StorySectionProps {
   background?: { kind: "color"; color: string } | { kind: "image"; image: string; overlay: number }
   /** Text colour override ("" = automatic contrast) */
   textColor?: string
+  /** Photo frame shape as CSS aspect-ratio (width/height), e.g. "2/3" */
+  imageAspect?: string
 }
 
 export const StorySection: React.FC<StorySectionProps> = ({
   imageSrc,
   title,
+  subtitle,
   text,
   layout,
   theme,
@@ -46,6 +51,7 @@ export const StorySection: React.FC<StorySectionProps> = ({
   isLast = false,
   background,
   textColor,
+  imageAspect = "2/3",
 }) => {
   // Background: chosen colour, photo (with darkening overlay), or the alternating light/dark theme
   const bgColor = background?.kind === "color" ? background.color : isDarkTheme(theme) ? darkBg : lightBg
@@ -131,14 +137,14 @@ export const StorySection: React.FC<StorySectionProps> = ({
               style={reduceMotion ? undefined : { x: imgX, rotate: imgRotate, scale: imgScale, opacity: imgOpacity }}
             >
               <div className="w-full p-1.5 md:p-3" style={imageFrameStyle}>
-                <div className="group relative aspect-[3/4] w-full overflow-hidden">
+                <div className="group relative w-full overflow-hidden" style={{ aspectRatio: imageAspect }}>
                   <Image
                     src={imageSrc}
                     alt="Story Moment"
                     fill
                     sizes="(max-width: 768px) 45vw, (max-width: 1024px) 40vw, 33vw"
                     className="object-cover transition-transform duration-1000 group-hover:scale-105"
-                    quality={90}
+                    quality={80}
                     priority={false}
                   />
                   {isDark && (
@@ -164,6 +170,17 @@ export const StorySection: React.FC<StorySectionProps> = ({
               >
                 {title}
               </motion.h2>
+            )}
+            {subtitle && (
+              <motion.p
+                className="font-goudy-italic -mt-1 mb-3 text-[0.8rem] tracking-[0.06em] sm:-mt-2 sm:mb-4 sm:text-[0.9rem] md:-mt-4 md:mb-6 md:text-base"
+                style={{
+                  color: textColor || (isDark ? "color-mix(in srgb, var(--color-welcome-bg) 85%, transparent)" : "var(--color-welcome-script)"),
+                  ...(reduceMotion ? still : { x: titleX, opacity: titleOpacity }),
+                }}
+              >
+                {subtitle}
+              </motion.p>
             )}
 
             <motion.div

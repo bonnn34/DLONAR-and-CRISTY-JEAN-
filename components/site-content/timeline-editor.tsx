@@ -84,7 +84,7 @@ function EventCard({ e, index, count, open, onOpen, onChange, onMove, onRemove }
           </div>
           <div>
             <span className={labelClass}>Or upload your own icon (PNG with a transparent background — shown in white)</span>
-            <AssetField value={e.iconImage} onChange={(iconImage) => set({ iconImage })} kind="image" />
+            <AssetField value={e.iconImage} onChange={(iconImage) => set({ iconImage })} kind="image" prefer="decorations" />
             {e.iconImage && (
               <button type="button" onClick={() => set({ iconImage: "" })} className="mt-1 text-[11px] font-semibold text-[#A67C52] hover:underline">
                 Use the built-in icon instead

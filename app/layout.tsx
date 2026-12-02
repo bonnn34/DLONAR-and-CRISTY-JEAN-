@@ -9,7 +9,7 @@ import { ClientLayout } from "@/components/client-layout"
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://gilbert-and-kameel.weddinginvitationrsvp.com/"
 const canonicalUrl = siteUrl.replace(/\/$/, "")
-const DEFAULT_PREVIEW = "/Details/newLinkPreview.png"
+const DEFAULT_PREVIEW = "/decoration/LinkPreview.png"
 
 /** Absolute URL for a preview image (paths in /public are encoded so spaces work). */
 function absoluteImage(src: string | undefined): string {

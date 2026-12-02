@@ -23,9 +23,11 @@ function readImagesFromPublicDir(relativeDir: string): string[] {
   const dir = path.join(process.cwd(), "public", relativeDir)
   if (!fs.existsSync(dir)) return []
 
-  return fs
-    .readdirSync(dir)
-    .filter((file) => IMAGE_EXTENSIONS.has(path.extname(file).toLowerCase()))
+  const files = fs.readdirSync(dir).filter((file) => IMAGE_EXTENSIONS.has(path.extname(file).toLowerCase()))
+  // "couples (1).jpg" + "couples (1).webp" → keep only the small WebP (pnpm images:webp)
+  const hasWebp = new Set(files.filter((f) => path.extname(f).toLowerCase() === ".webp").map((f) => path.parse(f).name))
+  return files
+    .filter((file) => path.extname(file).toLowerCase() === ".webp" || !hasWebp.has(path.parse(file).name))
     .sort(naturalSort)
     .map((file) => `/${relativeDir}/${file}`)
 }

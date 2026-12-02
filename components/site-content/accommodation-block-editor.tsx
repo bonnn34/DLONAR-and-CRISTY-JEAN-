@@ -97,7 +97,7 @@ function PlaceCard({ p, index, count, open, onOpen, onChange, onMove, onRemove }
           <Text label="Map link (optional)" value={p.map} onChange={(v) => set({ map: v })} placeholder="https://maps.app.goo.gl/…" />
           <div className="sm:col-span-2">
             <span className={labelClass}>Photo (optional)</span>
-            <AssetField value={p.image} onChange={(v) => set({ image: v })} kind="image" />
+            <AssetField value={p.image} onChange={(v) => set({ image: v })} kind="image" prefer="details" />
           </div>
         </div>
       )}
@@ -119,7 +119,7 @@ export function BlockFields({ block, onChange }: { block: AccBlock; onChange: (b
 
       <div>
         <span className={cn(labelClass, "flex items-center gap-1")}><ImageIcon className="h-3 w-3" /> Photo (optional, shown above the text)</span>
-        <AssetField value={block.image} onChange={(v) => set({ image: v })} kind="image" />
+        <AssetField value={block.image} onChange={(v) => set({ image: v })} kind="image" prefer="details" />
       </div>
 
       {/* Highlighted box */}

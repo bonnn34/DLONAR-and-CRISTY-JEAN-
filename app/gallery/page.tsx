@@ -1,7 +1,9 @@
 import MasonryGallery from "@/components/masonry-gallery"
-import { getSiteConfig } from "@/lib/site-config"
+import { getCachedSiteConfig } from "@/lib/site-config"
 import { cornerImages } from "@/lib/decorations"
-import { fetchGalleryImages } from "@/lib/fetch-gallery-images"
+import { normalizeGallery } from "@/lib/gallery-content"
+// Written by `pnpm images:webp` — bundled at build time (the photo files themselves aren't on the server)
+import library from "@/public/images/library.json"
 import localFont from "next/font/local"
 import { Cinzel } from "next/font/google"
 import { Camera } from "lucide-react"
@@ -30,7 +32,45 @@ const aboveTheBeyond = localFont({
 const CORNER_DECO_CLASS =
   "block h-auto w-auto max-w-[120px] sm:max-w-[180px] md:max-w-[260px] lg:max-w-[320px] xl:max-w-[380px]"
 
-export const dynamic = "force-static"
+// Static, refreshed every 5 minutes (and when the dashboard saves) so Page Content → Gallery changes show up
+export const revalidate = 300
+
+type Lib = { mobile: string[]; desktop: string[]; sizes?: Record<string, [number, number]> }
+
+/** Same photo whether written "/a (1).webp" or "/a%20(1).webp" */
+const sameKey = (src: string) => {
+  try {
+    return decodeURI(src)
+  } catch {
+    return src
+  }
+}
+
+/** Photos for the page: the couple's gallery photos first, then (optionally) every site photo not already shown. */
+function galleryPageImages(photos: string[], includeSitePhotos: boolean) {
+  const lib = library as unknown as Lib
+  const seen = new Set<string>()
+  const list: string[] = []
+  for (const src of [...photos, ...(includeSitePhotos ? [...lib.mobile, ...lib.desktop] : [])]) {
+    const key = sameKey(src)
+    if (!src.trim() || seen.has(key)) continue
+    seen.add(key)
+    list.push(src)
+  }
+  return list.map((src) => {
+    const known = lib.sizes?.[sameKey(src)]
+    // unknown size (uploaded photo): assume portrait, like most phone photos
+    const [width, height] = known ?? [1080, 1350]
+    const portrait = height >= width
+    return {
+      src,
+      category: portrait ? ("mobile" as const) : ("desktop" as const),
+      width,
+      height,
+      orientation: portrait ? ("portrait" as const) : ("landscape" as const),
+    }
+  })
+}
 
 function GalleryCoupleLabel({ groom, bride }: { groom: string; bride: string }) {
   const lineStyle = {
@@ -71,7 +111,7 @@ function GalleryCoupleLabel({ groom, bride }: { groom: string; bride: string }) 
   )
 }
 
-function GalleryTitle() {
+function GalleryTitle({ title, subtitle }: { title: string; subtitle: string }) {
   return (
     <h1
       className="relative mx-auto w-full max-w-full text-center"
@@ -90,8 +130,9 @@ function GalleryTitle() {
           color: "var(--color-welcome-navy)",
         }}
       >
-        Gallery
+        {title}
       </span>
+      {subtitle && (
       <span
         aria-hidden
         className={`${aboveTheBeyond.className} relative z-10 mx-auto block w-fit max-w-full px-1 leading-[0.88] sm:leading-[0.9]`}
@@ -103,28 +144,22 @@ function GalleryTitle() {
             "0 1px 0 color-mix(in srgb, var(--color-welcome-bg) 95%, white), 0 0 10px color-mix(in srgb, var(--color-welcome-bg) 65%, white)",
         }}
       >
-        our favorite moments
+        {subtitle}
       </span>
-      <span className="sr-only">our favorite moments</span>
+      )}
+      {subtitle && <span className="sr-only">{subtitle}</span>}
     </h1>
   )
 }
 
 export default async function GalleryPage() {
-  const siteConfig = await getSiteConfig()
+  const siteConfig = await getCachedSiteConfig()
   const corners = cornerImages(siteConfig.decorations)
-  const allImages = await fetchGalleryImages()
-  const images = allImages.map((src) => ({
-    src,
-    category: src.includes("/desktop-background/")
-      ? ("desktop" as const)
-      : ("mobile" as const),
-    width: 1200,
-    height: 900,
-    orientation: src.includes("/mobile-background/")
-      ? ("portrait" as const)
-      : ("landscape" as const),
-  }))
+  const gallery = normalizeGallery(siteConfig.gallery)
+  const images = galleryPageImages(
+    gallery.photos.map((p) => p.image),
+    gallery.fullGallery.includeSitePhotos,
+  )
 
   return (
     <main
@@ -133,7 +168,7 @@ export default async function GalleryPage() {
     >
       <div className="pointer-events-none absolute left-0 top-0 z-10">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        {corners.topLeft && <img
+        {corners.topLeft && <img loading="lazy" decoding="async"
           src={corners.topLeft}
           alt=""
           className={CORNER_DECO_CLASS}
@@ -141,7 +176,7 @@ export default async function GalleryPage() {
       </div>
       <div className="pointer-events-none absolute right-0 top-0 z-10">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        {corners.topRight && <img
+        {corners.topRight && <img loading="lazy" decoding="async"
           src={corners.topRight}
           alt=""
           className={CORNER_DECO_CLASS}
@@ -149,7 +184,7 @@ export default async function GalleryPage() {
       </div>
       <div className="pointer-events-none absolute bottom-0 left-0 z-10">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        {corners.bottomLeft && <img
+        {corners.bottomLeft && <img loading="lazy" decoding="async"
           src={corners.bottomLeft}
           alt=""
           className={CORNER_DECO_CLASS}
@@ -157,7 +192,7 @@ export default async function GalleryPage() {
       </div>
       <div className="pointer-events-none absolute bottom-0 right-0 z-10">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        {corners.bottomRight && <img
+        {corners.bottomRight && <img loading="lazy" decoding="async"
           src={corners.bottomRight}
           alt=""
           className={CORNER_DECO_CLASS}
@@ -171,15 +206,16 @@ export default async function GalleryPage() {
             bride={siteConfig.couple.brideNickname}
           />
           <div className="my-4 sm:my-5 md:my-6">
-            <GalleryTitle />
+            <GalleryTitle title={gallery.title} subtitle={gallery.subtitle} />
           </div>
+          {gallery.description && (
           <p
             className="font-goudy-italic mx-auto max-w-2xl px-2 text-[0.75rem] leading-[1.62] sm:text-[0.8125rem] sm:leading-[1.65] md:text-[0.84375rem]"
             style={{ color: "var(--color-welcome-text)" }}
           >
-            From our first chapter to this beautiful season of commitment — every moment has been a
-            testament to love, faith, and grace.
+            {gallery.description}
           </p>
+          )}
 
           <div className="flex items-center justify-center gap-2 pt-3 sm:pt-4">
             <span
@@ -204,7 +240,13 @@ export default async function GalleryPage() {
           </div>
         </div>
 
-        {images.length > 0 && <MasonryGallery images={images} />}
+        {images.length > 0 ? (
+          <MasonryGallery images={images} />
+        ) : (
+          <p className="font-goudy-italic py-16 text-center text-sm" style={{ color: "var(--color-welcome-text)" }}>
+            Photos are coming soon.
+          </p>
+        )}
       </section>
     </main>
   )

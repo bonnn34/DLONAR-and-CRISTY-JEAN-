@@ -6,7 +6,7 @@ import { motion } from "motion/react"
 import { StorySection } from "@/components/StorySection"
 import { useSiteConfig } from "@/hooks/use-site-config"
 import { useCornerDecorations } from "@/hooks/use-corner-decorations"
-import { DEFAULT_LOVE_STORY, imageSide, type LoveStoryContent, type StoryChapter } from "@/lib/love-story-content"
+import { DEFAULT_LOVE_STORY, imageSide, storyPhotoAspect, type LoveStoryContent, type StoryChapter } from "@/lib/love-story-content"
 import { layeredSectionTitleSize, sectionType } from "@/lib/section-typography"
 
 const theSeasons = localFont({
@@ -148,7 +148,9 @@ export function LoveStory() {
           isFirst={i === 0}
           isLast={i === chapters.length - 1}
           title={c.title || undefined}
+          subtitle={c.subtitle || undefined}
           imageSrc={c.image}
+          imageAspect={storyPhotoAspect(c.imageAspect)}
           background={chapterBackground(c)}
           textColor={c.textColor || undefined}
           text={c.text

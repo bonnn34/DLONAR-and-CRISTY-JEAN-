@@ -176,7 +176,7 @@ const dressCodePalettePanelStyle = {
   color: "#3D3429",
 } as const
 
-function DressCodePaletteHeader({ title, subtitle, note }: { title: string; subtitle: string; note: string }) {
+function DressCodePaletteHeader({ title, subtitle, label, note }: { title: string; subtitle: string; label: string; note: string }) {
   return (
     <div
       className="border-t px-3 py-5 sm:px-4 sm:py-6 md:px-5 md:py-7"
@@ -201,11 +201,13 @@ function DressCodePaletteHeader({ title, subtitle, note }: { title: string; subt
           <span className="h-px flex-1 bg-[#3D3429]/30" />
         </div>
 
-        <p
-          className={`${cinzel.className} mt-3 text-[10px] font-bold uppercase tracking-[0.12em] sm:mt-4 sm:text-xs md:text-sm`}
-        >
-          Color Guide
-        </p>
+        {label && (
+          <p
+            className={`${cinzel.className} mt-3 text-[10px] font-bold uppercase tracking-[0.12em] sm:mt-4 sm:text-xs md:text-sm`}
+          >
+            {label}
+          </p>
+        )}
         {note && (
           <p className="font-goudy-italic mt-1.5 text-[10px] italic leading-relaxed sm:mt-2 sm:text-xs md:text-sm">{note}</p>
         )}
@@ -419,6 +421,7 @@ function AttireCard({
           </h4>
         </div>
 
+        {image && (
         <div className="relative flex w-full shrink-0 items-center justify-center overflow-hidden bg-[#FAF7F2]">
           <div className="relative w-full" style={{ aspectRatio: imageAspect }}>
             <Image
@@ -430,6 +433,7 @@ function AttireCard({
             />
           </div>
         </div>
+        )}
 
         {belowImage}
 
@@ -509,7 +513,6 @@ function EventVenueCard({
               fill
               className="object-cover"
               sizes="(max-width: 640px) 100vw, (max-width: 1024px) 90vw, 1280px"
-              priority
             />
           ) : (
             images.map((src, index) => {
@@ -531,7 +534,6 @@ function EventVenueCard({
                       isActive ? "scale-[1.08] group-hover:scale-[1.12]" : "scale-100"
                     }`}
                     sizes="(max-width: 640px) 100vw, (max-width: 1024px) 90vw, 1280px"
-                    priority={index === 0}
                   />
                 </div>
               )
@@ -976,7 +978,12 @@ export function Details() {
                 alt={`${card.title} attire guide`}
                 belowImage={
                   card.palette.length > 0 && (card.paletteTitle || card.paletteSubtitle) ? (
-                    <DressCodePaletteHeader title={card.paletteTitle} subtitle={card.paletteSubtitle} note={card.paletteNote} />
+                    <DressCodePaletteHeader
+                      title={card.paletteTitle}
+                      subtitle={card.paletteSubtitle}
+                      label={card.paletteLabel ?? "Color Guide"}
+                      note={card.paletteNote}
+                    />
                   ) : undefined
                 }
               >

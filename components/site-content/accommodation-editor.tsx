@@ -156,7 +156,7 @@ export function AccommodationEditor({ value, onChange }: { value: Json; onChange
           </div>
           <div>
             <span className={labelClass}>Cover photo (optional, wide image at the top)</span>
-            <AssetField value={c.coverImage} onChange={(v) => save({ coverImage: v })} kind="image" />
+            <AssetField value={c.coverImage} onChange={(v) => save({ coverImage: v })} kind="image" prefer="landscape" />
           </div>
           <div className="grid gap-2 sm:grid-cols-2">
             <Switch label="Numbers (01, 02…)" hint="Before each chapter title" on={c.numbered} onChange={(numbered) => save({ numbered })} />

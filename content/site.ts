@@ -1,6 +1,8 @@
 import { DEFAULT_THEME } from "@/lib/theme"
 import { DEFAULT_DETAILS_SECTION } from "@/lib/details-content"
 import { DEFAULT_LOVE_STORY } from "@/lib/love-story-content"
+import { DEFAULT_COUPLE_VIDEO, DEFAULT_PREWEDDING_FILM } from "@/lib/video-content"
+import { DEFAULT_GALLERY } from "@/lib/gallery-content"
 import { DEFAULT_RSVP } from "@/lib/rsvp-content"
 import { DEFAULT_REGISTRY } from "@/lib/registry-content"
 import { DEFAULT_DECORATIONS } from "@/lib/decorations"
@@ -33,7 +35,7 @@ export const siteConfig = {
   sectionBackgrounds: {} as Record<string, unknown>,
   // Menu that opens from the ☰ button — edit in dashboard → Page Content → Navigation Menu
   navMenu: {
-    image: "/desktop-background/couples (2).webp",
+    image: "/images/menu-d.webp",
     imagePosition: "35%",
     showDate: true,
     showNames: true,
@@ -42,18 +44,18 @@ export const siteConfig = {
   // Flower corners on every section — edit in dashboard → Page Content → Corner Decorations
   decorations: DEFAULT_DECORATIONS,
   couple: {
-    bride: "Jesie Kameel E. Erojo", //Noenyl Bryle M. Gonzaga
-    brideNickname: "Kameel", //Ltryl
-    groom: "Gilbert Kiling Pinongcos II", //Ltryl B. Benitez
-    groomNickname: "Gilbert",
-    monogram:"/monogram/monogram.png" ,//Ltryl
+    bride: "Rosette Joy",
+    brideNickname: "Joy",
+    groom: "Sylvester",
+    groomNickname: "Vester",
+    monogram: "/monogram/monogram.png",
     backgroundMusic:"/background_music/Mike Mains & The Branches - I Love You Always Forever (Lyric Video).mp3",
     // Link preview shown when the invitation link is shared (Messenger, Facebook, Viber, WhatsApp…).
     // Leave title/description empty to generate them from the names and date.
     meta: {
       title: "",
       description: "",
-      previewImage: "/Details/newLinkPreview.png",
+      previewImage: "/decoration/LinkPreview.png",
       previewImageAlt: "",
     },
   },
@@ -62,12 +64,13 @@ export const siteConfig = {
   // Link to that backend's spreadsheet, shown as "Open Spreadsheet" in the dashboard (leave "" to hide).
   spreadsheetUrl: "",
   wedding: {
-    date: "October 11, 2026",
-    time: "4:00 PM",
-    venue: "Greenleaf Hotel Gensan - Pandan Hall A",
-    tagline: "are getting married!!!!!",
-    theme: "Our wedding palette is inspired by timeless elegance and warmth.Motif Colors: Champagne Gold, Soft Beige, Warm Soft Brown",
-    motif: "#BBCED5, #B9C3A8, #F3D8C5, #D1C4D4, #ECD8BA, #F4E8D8, #E1DCCF",
+    date: "January 20, 2027",
+    time: "1:30 PM",
+    venue: "Mary Mediatrix of All Grace Parish of Ichon",
+    tagline: "are getting married!",
+    theme: "A classic chandelier wedding. Motif Colors: Dusty Pink, Champagne White and Ivory",
+    // Blush Veil, Petal Haze, Rose Dust, Cameo Pink, Vintage Rose, Berry Rose, Dusk Bloom, Champagne White, Ivory
+    motif: "#F7C8D4, #F2A7B9, #E8899A, #D6668A, #B5486A, #8E3355, #5E1D35, #F3E5D0, #FFFDF4",
   },
   proposal: {
     // Use "Maid of Honor" for unmarried, "Matron of Honor" for married
@@ -116,26 +119,28 @@ export const siteConfig = {
     // }
   },
   ceremony: {
-    location: "Greenleaf Hotel Gensan - Pandan Hall A",
-    venue: "San Miguel St, General Santos City, Philippines, 9500",
-    map: "https://maps.app.goo.gl/NjhHEUzecnRHSgsH8",
-    date: "October 11, 2026",
-    day: "Friday",
-    time: "4:00 PM",
-    entourageTime: "3:00 PM",
-    guestsTime: "3:30 PM",
-    image: ["/Details/ceremony.webp", "/Details/ceremony2.webp","/Details/ceremony3.webp"],
+    location: "Mary Mediatrix of All Grace Parish of Ichon",
+    venue: "Ichon, Macrohon, Southern Leyte",
+    map: "https://maps.app.goo.gl/8UU26yCDYDTEFMhx6",
+    date: "January 20, 2027",
+    day: "Wednesday",
+    time: "1:30 PM",
+    entourageTime: "12:30 PM",
+    guestsTime: "1:00 PM",
+    // made from public/Details/ceremony (3).jpg, (2).jpg, (1).jpg by `pnpm images:webp`
+    image: ["/images/ceremony1-d.webp", "/images/ceremony2-d.webp", "/images/ceremony3-d.webp"],
   },
   // Details section layout, attire guide and gentle reminders — edit in dashboard → Page Content → Details
   detailsSection: DEFAULT_DETAILS_SECTION,
   reception: {
-    location: "Greenleaf Hotel Gensan - Pandan Hall A",
-    venue: "1 Rizal Park, Ermita, Manila, 0913 Metro Manila",
-    map: "https://maps.app.goo.gl/E9dDgP9CVbsiu7AN9",
-    date: "October 11, 2026",
-    day: "Saturday",
-    time: "3:30 PM",
-    image: ["/Details/reception.webp", "/Details/reception4.png","/Details/reception3.png"],
+    location: "Coastal Gatherings by Villa Romana",
+    venue: "Ruperto K. Kangleon St, Brgy. Isagani, Maasin, Southern Leyte",
+    map: "https://maps.app.goo.gl/HvjnFtrLKFF8Hy3B7",
+    date: "January 20, 2027",
+    day: "Wednesday",
+    time: "To follow",
+    // made from public/Details/reception (1).jpg, (1).png, (2).png by `pnpm images:webp`
+    image: ["/images/reception1-d.webp", "/images/reception2-d.webp", "/images/reception3-d.webp"],
   },
   dressCode: {
     theme: "STRICTLY FORMAL",
@@ -144,13 +149,13 @@ export const siteConfig = {
       ninang: {
         label: "Ninang",
         description: "Long gown in the shade of silver gray.",
-        image: "/Details/Ninang.png",
+        image: "",
         palette: ["#D8D3CD", "#C0C0C0", "#A9A9A9", "#969090", "#8C8686"],
       },
       ninong: {
         label: "Ninong",
         description: "Barong Tagalog and black slacks.",
-        image: "/Details/Ninong.png",
+        image: "",
         palette: ["#D0A386", "#E3C5B3", "#E4DCD1"],
       },
     },
@@ -159,13 +164,13 @@ export const siteConfig = {
       bridesmaid: {
         label: "Bridesmaids",
         description: "Long gown that suits our color motif.",
-        image: "/Details/bridesmaid.png",
+        image: "",
         palette: ["#B4A3D4", "#C8A2C8"],
       },
       groomsmen: {
         label: "Groomsmen",
         description: "Long sleeve Barong Tagalog and black slacks.",
-        image: "/Details/Groomsmen.png",
+        image: "",
         palette: ["#D0A386", "#E3C5B3", "#E4DCD1"],
       },
     },
@@ -173,8 +178,8 @@ export const siteConfig = {
       title: "Guests",
       label: "Guests",
       description: "Formal attire and formal dress.",
-      image: "/Details/guest.png",
-      palette: ["#D9B8F5", "#A37CD2", "#E6DDD2", "#E4C5B2", "#727E40"],
+      image: "",
+      palette: ["#F7C8D4", "#F2A7B9", "#E8899A", "#D6668A", "#F3E5D0"],
     },
     paletteNote:
       "To create a cohesive and elegant celebration, we kindly encourage our guests to follow the suggested color palette above. To allow our wedding party to be easily distinguished, we respectfully ask that guests refrain from wearing white or black, as these colors are reserved for the couple and the wedding party.",
@@ -184,6 +189,12 @@ export const siteConfig = {
   },
   // Love Story chapters — edit in dashboard → Page Content → Love Story
   loveStory: DEFAULT_LOVE_STORY,
+  // Couple Video section (YouTube link or video file) — edit in dashboard → Page Content → Couple Video
+  coupleVideo: DEFAULT_COUPLE_VIDEO,
+  // Prewedding Film section (video, titles, cover picture) — edit in dashboard → Page Content → Prewedding Film
+  preweddingFilm: DEFAULT_PREWEDDING_FILM,
+  // Gallery section + full gallery page (photos, texts) — edit in dashboard → Page Content → Gallery
+  gallery: DEFAULT_GALLERY,
   colors: {
     primary: "#87AE73",
     secondary: "#F5F5DC",
@@ -191,7 +202,7 @@ export const siteConfig = {
   // Wedding Playlist (Spotify or YouTube songs) — edit in dashboard → Page Content → Playlist
   playlist: DEFAULT_PLAYLIST,
   // Snap & Share section (texts, steps, tips, sharing) — edit in dashboard → Page Content → Snap & Share
-  snapShare: { ...DEFAULT_SNAP_SHARE, hashtag: ["#KAMEELfoundherforeBERT"] },
+  snapShare: { ...DEFAULT_SNAP_SHARE, hashtag: ["#JOYfinitelyTheOneForVESTER"] },
   // Accommodation & Travel section (chapters, places, photos) — edit in dashboard → Page Content → Accommodation
   accommodation: DEFAULT_ACCOMMODATION,
 }

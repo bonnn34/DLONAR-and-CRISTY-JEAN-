@@ -256,14 +256,14 @@ export function Countdown() {
     >
       {/* Corner florals — matches hero / loading screen */}
       {/* <div className="pointer-events-none absolute left-0 top-0 z-0">
-        <img
+        <img loading="lazy" decoding="async"
           src="/decoration/decoration/left-top-decoration.png"
           alt=""
           className={CORNER_DECO_CLASS}
         />
       </div> */}
       {/* <div className="pointer-events-none absolute right-0 top-0 z-0">
-        <img
+        <img loading="lazy" decoding="async"
           src="/decoration/decoration/right-top-decoration.png"
           alt=""
           className={CORNER_DECO_CLASS}
@@ -271,7 +271,7 @@ export function Countdown() {
       </div> */}
       {/* <div className="pointer-events-none absolute bottom-0 left-0 z-0">
 
-        <img
+        <img loading="lazy" decoding="async"
           src="/decoration/decoration/left-bottom-decoration.png"
           alt=""
           className={CORNER_DECO_CLASS}
@@ -279,7 +279,7 @@ export function Countdown() {
       </div>
       <div className="pointer-events-none absolute bottom-0 right-0 z-0">
 
-        <img
+        <img loading="lazy" decoding="async"
           src="/decoration/decoration/right-bottom-decoration.png"
           alt=""
           className={CORNER_DECO_CLASS}

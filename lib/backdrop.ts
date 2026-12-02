@@ -73,12 +73,16 @@ const base = (p: Partial<Backdrop> = {}): Backdrop => ({
   ...p,
 })
 
-const SAMPLE_PHOTOS = [1, 2, 3, 4, 5, 6].map((n) => `/desktop-background/couples (${n}).webp`)
+// Default photos come from public/images — made by `pnpm images:webp` (scripts/convert-to-webp.ts)
+/** Small prints for the moving photo wall (c1…c12) */
+const SAMPLE_PHOTOS = Array.from({ length: 12 }, (_, i) => `/images/c${i + 1}.webp`)
+const HERO_DESKTOP = [1, 2, 3, 4, 5].map((n) => `/images/hero${n}-d.webp`)
+const HERO_MOBILE = [1, 2, 3, 4, 5].map((n) => `/images/hero${n}-m.webp`)
 
 /** Loader screens: keep their current look (theme background) until changed. */
 export const DEFAULT_LOADER_BACKDROP: Backdrop = base({
   marquee: { images: SAMPLE_PHOTOS, rows: 3, speed: "slow", alternate: true, tilt: true, gap: 12, rounded: true },
-  slideshow: { images: SAMPLE_PHOTOS.slice(0, 4), mobileImages: [], single: false, transition: "zoom", seconds: 5 },
+  slideshow: { images: HERO_DESKTOP.slice(0, 4), mobileImages: HERO_MOBILE.slice(0, 4), single: false, transition: "zoom", seconds: 5 },
 })
 
 /** Hero: the current photo slideshow. */
@@ -86,8 +90,8 @@ export const DEFAULT_HERO_BACKDROP: Backdrop = base({
   type: "slideshow",
   marquee: { images: SAMPLE_PHOTOS, rows: 3, speed: "slow", alternate: true, tilt: false, gap: 10, rounded: false },
   slideshow: {
-    images: [1, 2, 3, 4, 5].map((n) => `/desktop-background/couples (${n}).webp`),
-    mobileImages: [1, 2, 3, 4, 5].map((n) => `/mobile-background/couples (${n}).webp`),
+    images: HERO_DESKTOP,
+    mobileImages: HERO_MOBILE,
     single: false,
     transition: "fade",
     seconds: 5,

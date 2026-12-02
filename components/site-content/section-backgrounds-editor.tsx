@@ -156,7 +156,7 @@ function SectionRow({ label, bg, open, onOpen, onChange, monogram }: {
 
           {bg.kind === "image" && (
             <Group title="Photo">
-              <ImageList label="" value={bg.image ? [bg.image] : []} max={1} onChange={(v) => set({ image: v[0] ?? "" })} />
+              <ImageList label="" value={bg.image ? [bg.image] : []} max={1} onChange={(v) => set({ image: v[0] ?? "" })} prefer="landscape" />
               <div className="grid gap-2.5 sm:grid-cols-2">
                 <ColorField label="Tint (keeps text readable)" value={bg.tint} onChange={(tint) => set({ tint })} />
                 <Slider label="Tint strength" value={bg.tintStrength} min={0} max={95} unit="%" onChange={(tintStrength) => set({ tintStrength })} />

@@ -12,6 +12,7 @@ import { Section } from "@/components/section"
 import { useSiteConfig } from "@/hooks/use-site-config"
 import { useCornerDecorations } from "@/hooks/use-corner-decorations"
 import { sectionType, welcomeTitleSize } from "@/lib/section-typography"
+import { normalizeGallery } from "@/lib/gallery-content"
 
 const cinzel = Cinzel({
   subsets: ["latin"],
@@ -76,7 +77,7 @@ function GalleryCoupleLabel({ groom, bride }: { groom: string; bride: string }) 
   )
 }
 
-function GalleryTitle() {
+function GalleryTitle({ title, subtitle }: { title: string; subtitle: string }) {
   return (
     <h2
       className="welcome-title-lockup relative mx-auto w-full max-w-full text-center"
@@ -94,8 +95,9 @@ function GalleryTitle() {
           color: "var(--color-welcome-navy)",
         }}
       >
-        Gallery
+        {title}
       </span>
+      {subtitle && (
       <span
         aria-hidden
         className={`${aboveTheBeyond.className} mx-auto block w-fit max-w-full px-1 leading-[0.88] sm:leading-[0.9] mt-2 sm:mt-2.5 md:mt-3`}
@@ -104,27 +106,14 @@ function GalleryTitle() {
           color: "var(--color-welcome-green)",
         }}
       >
-        our favorite moments
+        {subtitle}
       </span>
-      <span className="sr-only">our favorite moments</span>
+      )}
+      {subtitle && <span className="sr-only">{subtitle}</span>}
     </h2>
   )
 }
 
-const galleryItems = [
-  { image: "/mobile-background/couples (10).webp", text: " " },
-  { image: "/mobile-background/couples (11).webp", text: " " },
-  { image: "/mobile-background/couples (12).webp", text: " " },
-  { image: "/mobile-background/couples (13).webp", text: " " },
-  { image: "/mobile-background/couples (14).webp", text: " " },
-  { image: "/mobile-background/couples (15).webp", text: " " },
-  { image: "/mobile-background/couples (16).webp", text: " " },
-  { image: "/mobile-background/couples (17).webp", text: " " },
-  { image: "/mobile-background/couples (18).webp", text: " " },
-  { image: "/mobile-background/couples (19).webp", text: " " },
-  { image: "/mobile-background/couples (20).webp", text: " " },
-
-]
 
 /** Bento grid: every so often a photo spans two rows or two columns */
 function bentoSpan(i: number) {
@@ -153,6 +142,10 @@ export function Gallery() {
   const corners = useCornerDecorations()
   const brideName = siteConfig.couple.brideNickname || siteConfig.couple.bride
   const groomName = siteConfig.couple.groomNickname || siteConfig.couple.groom
+
+  // photos and texts from dashboard → Page Content → Gallery (placeholders until replaced)
+  const gallery = normalizeGallery(siteConfig.gallery)
+  const galleryItems = gallery.photos.map((p) => ({ image: p.image, text: p.caption }))
 
   /** index of the photo open in the viewer (null = closed) */
   const [openIndex, setOpenIndex] = useState<number | null>(null)
@@ -212,15 +205,16 @@ export function Gallery() {
       <div className="relative z-20 mx-auto mb-6 max-w-5xl px-6 text-center @container/gallery sm:mb-8 sm:px-10 md:mb-10 md:px-12">
         <GalleryCoupleLabel groom={groomName} bride={brideName} />
         <div className="mt-6 mb-4 sm:mt-8 sm:mb-5 md:mt-10 md:mb-6">
-          <GalleryTitle />
+          <GalleryTitle title={gallery.title} subtitle={gallery.subtitle} />
         </div>
+        {gallery.description && (
         <p
           className={`font-goudy-italic mx-auto max-w-2xl px-2 ${sectionType.textRelaxed}`}
           style={{ color: "var(--color-welcome-text)" }}
         >
-          From our first chapter to this beautiful season of commitment — every moment has been a
-          testament to love, faith, and grace.
+          {gallery.description}
         </p>
+        )}
 
         <div className="flex items-center justify-center gap-2 pt-3 sm:pt-4">
           <span
@@ -307,6 +301,7 @@ export function Gallery() {
           ))}
         </div>
 
+        {gallery.fullGallery.show && (
         <div className="mt-10 flex justify-center sm:mt-12 md:mt-14">
           <Link
             href="/gallery"
@@ -318,9 +313,10 @@ export function Gallery() {
               boxShadow: "0 6px 20px color-mix(in srgb, var(--color-welcome-green) 35%, transparent)",
             }}
           >
-            View Full Gallery
+            {gallery.fullGallery.buttonLabel || "View Full Gallery"}
           </Link>
         </div>
+        )}
       </div>
 
       {/* Viewer (rendered above everything, incl. the navbar) */}

@@ -343,6 +343,7 @@ export function EnvelopeEditor({ value, onChange, monogram }: { value: Json; onC
               value={c.photos.images}
               max={c.photos.layout === "two" ? 2 : 3}
               onChange={(images) => save({ photos: { ...c.photos, images } })}
+              prefer="portrait"
             />
           )}
         </div>
@@ -375,7 +376,7 @@ export function EnvelopeEditor({ value, onChange, monogram }: { value: Json; onC
 
 /** Image upload without the list chrome. */
 function ImageOnly({ value, onChange }: { value: string; onChange: (v: string) => void }) {
-  return <ImageList label="" value={value ? [value] : []} max={1} onChange={(v) => onChange(v[0] ?? "")} />
+  return <ImageList label="" value={value ? [value] : []} max={1} onChange={(v) => onChange(v[0] ?? "")} prefer="decorations" />
 }
 
 /* ---------- Hero ---------- */
@@ -392,7 +393,7 @@ export function HeroEditor({ value, onChange }: { value: Json; onChange: (v: Jso
             onChange={(backdrop) => save({ backdrop })}
             themeBackground="#3F3A36"
             showOverlay={false}
-            previewContent={<span className="font-serif text-xl italic text-white drop-shadow-[0_2px_8px_rgba(0,0,0,.6)]">Gilbert &amp; Kameel</span>}
+            previewContent={<span className="font-serif text-xl italic text-white drop-shadow-[0_2px_8px_rgba(0,0,0,.6)]">Vester &amp; Joy</span>}
           />
           <Choice label="Darkening (keeps the white text readable)" value={c.overlay} options={[["light", "Light"], ["medium", "Medium"], ["dark", "Dark"]] as const} onChange={(overlay) => save({ overlay })} />
         </div>
@@ -504,7 +505,7 @@ export function OpeningCardEditor({ value, onChange }: { value: Json; onChange: 
           {CARD_IMAGES.map(({ key, label, hint }) => (
             <Group key={key} title={label}>
               <p className="-mt-1 text-[11px] text-[#9CA3AF]">{hint}</p>
-              <ImageList label="" value={c.images[key] ? [c.images[key]] : []} max={1} onChange={(v) => save({ images: { ...c.images, [key]: v[0] ?? "" } })} />
+              <ImageList label="" value={c.images[key] ? [c.images[key]] : []} max={1} onChange={(v) => save({ images: { ...c.images, [key]: v[0] ?? "" } })} prefer="decorations" />
             </Group>
           ))}
         </div>

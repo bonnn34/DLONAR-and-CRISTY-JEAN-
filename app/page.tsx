@@ -30,6 +30,7 @@ import { AppState } from "@/components/types"
 import { SnapShare } from "@/components/sections/snap-share"
 import { GuestPhotos } from "@/components/sections/guest-photos"
 import { CoupleVideo } from "@/components/sections/couple-video"
+import { PreweddingFilm } from "@/components/sections/prewedding-film"
 import {
   DEFAULT_SECTION_LAYOUT,
   normalizeSectionLayout,
@@ -59,6 +60,7 @@ const SECTION_COMPONENTS: Record<PageSectionId, ComponentType> = {
   registry: Registry,
   "snap-share": SnapShare,
   "guest-photos": GuestPhotos,
+  "prewedding-film": PreweddingFilm,
 }
 
 const mainEntryEase = [0.22, 1, 0.36, 1] as const

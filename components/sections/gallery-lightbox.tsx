@@ -2,9 +2,9 @@
 
 import { useCallback, useEffect, useRef, useState } from "react"
 import { createPortal } from "react-dom"
-import Image from "next/image"
+import Image, { getImageProps } from "next/image"
 import { AnimatePresence, motion, type PanInfo } from "motion/react"
-import { ChevronLeft, ChevronRight, X } from "lucide-react"
+import { ChevronLeft, ChevronRight, Loader2, X } from "lucide-react"
 
 /**
  * Full-screen photo viewer for the Gallery.
@@ -40,6 +40,8 @@ export function GalleryLightbox({
   const thumbsRef = useRef<HTMLDivElement>(null)
   const [mounted, setMounted] = useState(false)
   useEffect(() => setMounted(true), [])
+  /** photos that finished loading — a spinner shows until the open one is ready */
+  const [loaded, setLoaded] = useState<Record<string, boolean>>({})
 
   const go = useCallback(
     (step: 1 | -1) => {
@@ -79,11 +81,18 @@ export function GalleryLightbox({
     el?.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" })
   }, [index])
 
-  // preload neighbours
+  // preload the next/previous photo in the same resized version the viewer shows
+  // (not the full original file), so swiping is instant without downloading extra megabytes
   useEffect(() => {
+    if (count < 2) return
     for (const step of [1, -1]) {
+      const src = items[(index + step + count) % count]?.image
+      if (!src) continue
+      const { props } = getImageProps({ src, alt: "", fill: true, sizes: "100vw" })
       const img = new window.Image()
-      img.src = items[(index + step + count) % count]?.image ?? ""
+      img.sizes = "100vw"
+      if (props.srcSet) img.srcset = props.srcSet
+      img.src = props.src
     }
   }, [index, count, items])
 
@@ -163,6 +172,11 @@ export function GalleryLightbox({
               onDoubleClick={() => setZoomed((z) => !z)}
               style={{ cursor: zoomed ? "zoom-out" : "zoom-in" }}
             >
+              {!loaded[item.image] && (
+                <span className="absolute inset-0 flex items-center justify-center" aria-hidden>
+                  <Loader2 className="h-7 w-7 animate-spin text-white/50" />
+                </span>
+              )}
               <Image
                 src={item.image}
                 alt={item.text?.trim() || `Photo ${index + 1}`}
@@ -170,7 +184,8 @@ export function GalleryLightbox({
                 sizes="100vw"
                 priority
                 draggable={false}
-                className="select-none object-contain"
+                onLoad={() => setLoaded((l) => ({ ...l, [item.image]: true }))}
+                className={`select-none object-contain transition-opacity duration-300 ${loaded[item.image] ? "opacity-100" : "opacity-0"}`}
               />
             </motion.div>
           </motion.div>
@@ -227,6 +242,9 @@ export function GalleryLightbox({
               </button>
             ))}
           </div>
+        )}
+        {item.text?.trim() && (
+          <p className="mx-auto mb-1 max-w-xl px-6 text-center font-goudy-italic text-sm leading-snug text-white/85">{item.text.trim()}</p>
         )}
         <p className="mt-1 text-center text-[11px] tracking-wide text-white/40">Swipe · double-tap to zoom</p>
       </div>

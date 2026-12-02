@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react"
 import { ExternalLink, ListMusic, Pause, Play, SkipBack, SkipForward } from "lucide-react"
 import { Cinzel } from "next/font/google"
-import { useAudio } from "@/contexts/audio-context"
+import { useMediaSession } from "@/contexts/audio-context"
 import { loadYouTubeApi } from "@/lib/youtube-api"
 import { playableSongs, youTubeThumb } from "@/lib/playlist-content"
 
@@ -59,7 +59,14 @@ export function YouTubePlayer({ songs, playlistUrl }: { songs: Song[]; playlistU
   const [playing, setPlaying] = useState(false)
   const playingRef = useRef(false)
   const indexRef = useRef(0)
-  const { pauseMusic, resumeMusic } = useAudio()
+  // playing a song pauses the videos and the background music (and the other way round)
+  const media = useMediaSession(() => {
+    try {
+      playerRef.current?.pauseVideo?.()
+    } catch {
+      // player not ready
+    }
+  })
 
   const current = songs[Math.min(index, songs.length - 1)]
   indexRef.current = index
@@ -69,10 +76,10 @@ export function YouTubePlayer({ songs, playlistUrl }: { songs: Song[]; playlistU
       setPlaying(on)
       if (on === playingRef.current) return
       playingRef.current = on
-      if (on) pauseMusic()
-      else resumeMusic()
+      if (on) media.started()
+      else media.stopped()
     },
-    [pauseMusic, resumeMusic],
+    [media],
   )
 
   const play = useCallback(
@@ -122,10 +129,10 @@ export function YouTubePlayer({ songs, playlistUrl }: { songs: Song[]; playlistU
         playerRef.current?.destroy?.()
       } catch {}
       playerRef.current = null
-      if (playingRef.current) resumeMusic()
+      if (playingRef.current) media.stopped()
       playingRef.current = false
     }
-  }, [resumeMusic])
+  }, [media])
 
   // Songs edited/removed: keep the index in range
   useEffect(() => {
@@ -156,7 +163,7 @@ export function YouTubePlayer({ songs, playlistUrl }: { songs: Song[]; playlistU
           {!started && (
             <button type="button" onClick={() => play(index)} className="group absolute inset-0" aria-label={`Play ${current.title || "song"}`}>
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={youTubeThumb(current.video.id).replace("mqdefault", "hqdefault")} alt="" className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105" />
+              <img loading="lazy" decoding="async" src={youTubeThumb(current.video.id).replace("mqdefault", "hqdefault")} alt="" className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105" />
               <span className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/10 to-transparent" />
               <span
                 className="absolute left-1/2 top-1/2 flex h-14 w-14 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full shadow-xl transition-transform duration-300 group-hover:scale-110 sm:h-16 sm:w-16"

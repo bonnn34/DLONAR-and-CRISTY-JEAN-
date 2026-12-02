@@ -166,7 +166,7 @@ function Slideshow({ s, onReady }: { s: Backdrop["slideshow"]; onReady?: () => v
           alt=""
           fill
           sizes="100vw"
-          quality={85}
+          quality={80}
           priority={i === 0}
           className={`scene-backdrop__slide ${i === index ? "is-active" : ""}`}
           draggable={false}

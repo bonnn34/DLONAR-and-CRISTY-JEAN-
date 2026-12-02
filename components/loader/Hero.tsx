@@ -697,7 +697,7 @@ export const Hero: React.FC<HeroProps> = ({
                               : 'w-[min(100%,calc(var(--env-letter-w)*0.72))]'
                         }
                         textClassName="m-0 text-center text-[clamp(1.35rem,calc(var(--env-letter-w)*0.13),2rem)]"
-                        aspect={1018 / 622}
+                        aspect={1708 / 920}
                       />
                       {c.letter.message && <span className="env-invite-letter-message">{c.letter.message}</span>}
                       {c.letter.showVenue && (siteConfig.ceremony.location || siteConfig.wedding.venue) && (
