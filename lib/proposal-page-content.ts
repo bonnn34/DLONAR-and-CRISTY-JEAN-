@@ -108,10 +108,10 @@ export const DEFAULT_PROPOSAL_PAGE: ProposalPageContent = {
   decorations: {
     show: true,
     // same corner flowers as the invitation (lib/decorations.ts)
-    topLeft: "/decoration/deco/top-left.png",
-    topRight: "/decoration/deco/top-right.png",
-    bottomLeft: "/decoration/deco/left-bottom.png",
-    bottomRight: "/decoration/deco/right-bottom.png",
+    topLeft: "/decoration/deco/top-left.webp",
+    topRight: "/decoration/deco/top-right.webp",
+    bottomLeft: "/decoration/deco/left-bottom.webp",
+    bottomRight: "/decoration/deco/right-bottom.webp",
   },
   background: { showSilk: true, silkColor: "#FA9A84", showLoadingScreen: true },
 }

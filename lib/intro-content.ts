@@ -538,10 +538,10 @@ export const DEFAULT_OPENING_CARD: OpeningCardContent = {
   hintText: "Tap to open",
   ribbonY: 47.5,
   images: {
-    card: "/loading-deco/front-card.png",
-    bow: "/loading-deco/ribbon-whole.png",
-    band: "/loading-deco/ribbon-band.png",
-    knot: "/loading-deco/Knot.png",
+    card: "/loading-deco/front-card.webp",
+    bow: "/loading-deco/ribbon-whole.webp",
+    band: "/loading-deco/ribbon-band.webp",
+    knot: "/loading-deco/Knot.webp",
   },
 }
 

@@ -68,7 +68,9 @@ function FileMusic({ src }: { src: string }) {
       // Encoded so spaces/parentheses in file names work on mobile browsers
       src={src.startsWith("http") ? src : encodeURI(src)}
       loop
-      preload="auto"
+      // "auto" downloaded the whole song (≈5 MB) while the page was still loading; it starts on the
+      // guest's first tap anyway, so only fetch its details now and stream the rest when it plays
+      preload="metadata"
       playsInline
       style={{ display: "none" }}
     />

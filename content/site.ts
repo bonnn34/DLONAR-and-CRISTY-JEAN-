@@ -48,7 +48,7 @@ export const siteConfig = {
     brideNickname: "Joy",
     groom: "Sylvester",
     groomNickname: "Vester",
-    monogram: "/monogram/monogram.png",
+    monogram: "/monogram/monogram.webp",
     backgroundMusic:"/background_music/Mike Mains & The Branches - I Love You Always Forever (Lyric Video).mp3",
     // Link preview shown when the invitation link is shared (Messenger, Facebook, Viber, WhatsApp…).
     // Leave title/description empty to generate them from the names and date.

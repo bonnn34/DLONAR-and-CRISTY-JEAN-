@@ -16,10 +16,10 @@ export interface DecorationsContent {
 
 export const DEFAULT_DECORATIONS: DecorationsContent = {
   show: true,
-  topLeft: "/decoration/deco/top-left.png",
-  topRight: "/decoration/deco/top-right.png",
-  bottomLeft: "/decoration/deco/left-bottom.png",
-  bottomRight: "/decoration/deco/right-bottom.png",
+  topLeft: "/decoration/deco/top-left.webp",
+  topRight: "/decoration/deco/top-right.webp",
+  bottomLeft: "/decoration/deco/left-bottom.webp",
+  bottomRight: "/decoration/deco/right-bottom.webp",
 }
 
 const CORNERS: Corner[] = ["topLeft", "topRight", "bottomLeft", "bottomRight"]
