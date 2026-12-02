@@ -245,10 +245,50 @@
         "policyHash": "sha256:00b63b2f746eb8b9095bbd5e1dbae4ddd74fd92a6740b72f59f4069fbfda4737"
       },
       "hash": "sha256:216b77312225c0cd411fe6b85e8f0a7142fc27d64648af5fca6941fa4b4c74b8"
+    },
+    {
+      "payload": {
+        "receiptId": "sha256:4a745a3d2336ee67a02966580d956748ffcfa09303899985b86bed0d88405a64",
+        "previousReceiptHash": "sha256:216b77312225c0cd411fe6b85e8f0a7142fc27d64648af5fca6941fa4b4c74b8",
+        "sequence": 6,
+        "issuedAt": 1796220793267,
+        "request": {
+          "identity": {
+            "id": "legacy-cli",
+            "type": "legacy"
+          },
+          "action": {
+            "type": "mcp.tool.call",
+            "resource": "hooks_intelligence_verified-ingest",
+            "tool": "hooks_intelligence_verified-ingest",
+            "server": "ruflo",
+            "network": false,
+            "destructive": false
+          },
+          "context": {
+            "metadata": {
+              "inputDigest": "sha256:b72ed13cb525af2592de7b88e763277fa14592edc468666510c59a8cf02dd505"
+            },
+            "now": 1796220793267
+          },
+          "requestId": "5cb3eaea-b79a-427d-8fe0-2e717a496f18"
+        },
+        "decision": {
+          "requestId": "5cb3eaea-b79a-427d-8fe0-2e717a496f18",
+          "outcome": "allowed",
+          "enforcedOutcome": "allowed",
+          "mode": "legacy",
+          "reason": "legacy-default-allow",
+          "matchedRules": [],
+          "obligations": []
+        },
+        "policyHash": "sha256:00b63b2f746eb8b9095bbd5e1dbae4ddd74fd92a6740b72f59f4069fbfda4737"
+      },
+      "hash": "sha256:a8e07f6c2aea8d46e4cfc58ecfa7d1647f6b2b5ad10c8b97643add23df82e673"
     }
   ],
   "migratedAt": 1796106027809,
   "migratedFrom": "pre-ADR-324; capabilities=.swarm/memory.db",
-  "ledgerLength": 6,
-  "ledgerHead": "sha256:216b77312225c0cd411fe6b85e8f0a7142fc27d64648af5fca6941fa4b4c74b8"
+  "ledgerLength": 7,
+  "ledgerHead": "sha256:a8e07f6c2aea8d46e4cfc58ecfa7d1647f6b2b5ad10c8b97643add23df82e673"
 }

@@ -10,6 +10,7 @@ import { Hero as InvitationHero } from "@/components/loader/Hero"
 import { LoadingScreen } from "@/components/loader/LoadingScreen"
 import { OpeningCard } from "@/components/loader/OpeningCard"
 import { SectionBackground } from "@/components/section-background"
+import { SectionBoundary, retryImport } from "@/components/section-boundary"
 import { OPENING_CARD_MOBILE_MEDIA, normalizeOpeningCard } from "@/lib/intro-content"
 import { Navbar } from "@/components/navbar"
 import { AppState } from "@/components/types"
@@ -20,27 +21,27 @@ import {
   type SectionLayoutItem,
 } from "@/lib/section-layout"
 
-const Silk = dynamic(() => import("@/components/silk"), { ssr: false })
+const Silk = dynamic(() => retryImport(() => import("@/components/silk")), { ssr: false })
 // Each section is its own chunk, so the first download stays small (they all sit below the envelope)
-const Welcome = dynamic(() => import("@/components/sections/welcome").then((m) => ({ default: m.Welcome })))
-const Countdown = dynamic(() => import("@/components/sections/countdown").then((m) => ({ default: m.Countdown })))
-const WeddingTimeline = dynamic(() => import("@/components/sections/wedding-timeline").then((m) => ({ default: m.WeddingTimeline })))
-const Gallery = dynamic(() => import("@/components/sections/gallery").then((m) => ({ default: m.Gallery })))
-const Messages = dynamic(() => import("@/components/sections/messages").then((m) => ({ default: m.Messages })))
-const Details = dynamic(() => import("@/components/sections/details").then((m) => ({ default: m.Details })))
-const Entourage = dynamic(() => import("@/components/sections/entourage").then((m) => ({ default: m.Entourage })))
-const BookOfGuests = dynamic(() => import("@/components/sections/book-of-guests").then((m) => ({ default: m.BookOfGuests })))
-const Registry = dynamic(() => import("@/components/sections/registry").then((m) => ({ default: m.Registry })))
-const FAQ = dynamic(() => import("@/components/sections/faq").then((m) => ({ default: m.FAQ })))
-const Accommodation = dynamic(() => import("@/components/sections/accommodation").then((m) => ({ default: m.Accommodation })))
-const Footer = dynamic(() => import("@/components/sections/footer").then((m) => ({ default: m.Footer })))
-const LoveStory = dynamic(() => import("@/components/sections/love-story").then((m) => ({ default: m.LoveStory })))
-const WeddingPlaylist = dynamic(() => import("@/components/sections/wedding-playlist").then((m) => ({ default: m.WeddingPlaylist })))
-const SnapShare = dynamic(() => import("@/components/sections/snap-share").then((m) => ({ default: m.SnapShare })))
-const GuestPhotos = dynamic(() => import("@/components/sections/guest-photos").then((m) => ({ default: m.GuestPhotos })))
-const CoupleVideo = dynamic(() => import("@/components/sections/couple-video").then((m) => ({ default: m.CoupleVideo })))
-const PreweddingFilm = dynamic(() => import("@/components/sections/prewedding-film").then((m) => ({ default: m.PreweddingFilm })))
-const GuestList = dynamic(() => import("@/components/sections/guest-list").then(mod => ({ default: mod.GuestList })), { ssr: false })
+const Welcome = dynamic(() => retryImport(() => import("@/components/sections/welcome")).then((m) => ({ default: m.Welcome })))
+const Countdown = dynamic(() => retryImport(() => import("@/components/sections/countdown")).then((m) => ({ default: m.Countdown })))
+const WeddingTimeline = dynamic(() => retryImport(() => import("@/components/sections/wedding-timeline")).then((m) => ({ default: m.WeddingTimeline })))
+const Gallery = dynamic(() => retryImport(() => import("@/components/sections/gallery")).then((m) => ({ default: m.Gallery })))
+const Messages = dynamic(() => retryImport(() => import("@/components/sections/messages")).then((m) => ({ default: m.Messages })))
+const Details = dynamic(() => retryImport(() => import("@/components/sections/details")).then((m) => ({ default: m.Details })))
+const Entourage = dynamic(() => retryImport(() => import("@/components/sections/entourage")).then((m) => ({ default: m.Entourage })))
+const BookOfGuests = dynamic(() => retryImport(() => import("@/components/sections/book-of-guests")).then((m) => ({ default: m.BookOfGuests })))
+const Registry = dynamic(() => retryImport(() => import("@/components/sections/registry")).then((m) => ({ default: m.Registry })))
+const FAQ = dynamic(() => retryImport(() => import("@/components/sections/faq")).then((m) => ({ default: m.FAQ })))
+const Accommodation = dynamic(() => retryImport(() => import("@/components/sections/accommodation")).then((m) => ({ default: m.Accommodation })))
+const Footer = dynamic(() => retryImport(() => import("@/components/sections/footer")).then((m) => ({ default: m.Footer })))
+const LoveStory = dynamic(() => retryImport(() => import("@/components/sections/love-story")).then((m) => ({ default: m.LoveStory })))
+const WeddingPlaylist = dynamic(() => retryImport(() => import("@/components/sections/wedding-playlist")).then((m) => ({ default: m.WeddingPlaylist })))
+const SnapShare = dynamic(() => retryImport(() => import("@/components/sections/snap-share")).then((m) => ({ default: m.SnapShare })))
+const GuestPhotos = dynamic(() => retryImport(() => import("@/components/sections/guest-photos")).then((m) => ({ default: m.GuestPhotos })))
+const CoupleVideo = dynamic(() => retryImport(() => import("@/components/sections/couple-video")).then((m) => ({ default: m.CoupleVideo })))
+const PreweddingFilm = dynamic(() => retryImport(() => import("@/components/sections/prewedding-film")).then((m) => ({ default: m.PreweddingFilm })))
+const GuestList = dynamic(() => retryImport(() => import("@/components/sections/guest-list")).then(mod => ({ default: mod.GuestList })), { ssr: false })
 
 // Sections the dashboard can hide and reorder (loading screen, hero and footer stay fixed).
 const SECTION_COMPONENTS: Record<PageSectionId, ComponentType> = {
@@ -281,7 +282,9 @@ export default function Home() {
               >
                 <Suspense fallback={<div className="w-full h-full bg-gradient-to-b from-primary/10 to-secondary/5" />}>
                   {silk.enabled ? (
-                    <Silk speed={silk.speed} scale={silk.scale} color={silk.color} noiseIntensity={silk.noise} rotation={silk.rotation} />
+                    <SectionBoundary name="silk">
+                      <Silk speed={silk.speed} scale={silk.scale} color={silk.color} noiseIntensity={silk.noise} rotation={silk.rotation} />
+                    </SectionBoundary>
                   ) : (
                     <div className="h-full w-full" style={{ background: silk.color }} />
                   )}
@@ -321,12 +324,18 @@ export default function Home() {
                   const Section = SECTION_COMPONENTS[section.id]
                   return (
                     <SectionBackground key={section.id} id={section.id}>
-                      <Section />
+                      <SectionBoundary name={section.id}>
+                        <Section />
+                      </SectionBoundary>
                     </SectionBackground>
                   )
                 })}
 
-              {pageReady && <Footer />}
+              {pageReady && (
+                <SectionBoundary name="footer">
+                  <Footer />
+                </SectionBoundary>
+              )}
               </motion.div>
             </div>
           </motion.div>

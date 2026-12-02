@@ -68,9 +68,9 @@ function getFocusLiftPhase(phase: EnvelopePhase): 'idle' | 'opening' | 'photos' 
 }
 
 // photos pop out of the envelope: rise from inside the pocket, overshoot a touch, then settle and fan out
-const photoEmergenceEase: Transition = { duration: 2.1, ease: [0.2, 0.9, 0.3, 1], times: [0, 0.48, 0.78, 1] };
-const letterEmergenceEase: Transition = { duration: 2.85, ease: [0.08, 1, 0.2, 1] };
-const flapEase: Transition = { duration: 1.1, ease: [0.65, 0, 0.35, 1] };
+const photoEmergenceEase: Transition = { duration: 1.5, ease: [0.2, 0.9, 0.3, 1], times: [0, 0.48, 0.78, 1] };
+const letterEmergenceEase: Transition = { duration: 1.7, ease: [0.08, 1, 0.2, 1] };
+const flapEase: Transition = { duration: 0.75, ease: [0.65, 0, 0.35, 1] };
 const envelopeEase: Transition = { duration: 0.85, ease: [0.22, 1, 0.36, 1] };
 const inviteEnterEase: Transition = { duration: 1.15, ease: [0.22, 1, 0.36, 1], delay: 0.06 };
 /*
@@ -288,26 +288,26 @@ export const Hero: React.FC<HeroProps> = ({
 
     setLiveMessage('Pressing seal.');
     setPhase('seal-press');
-    await wait(160 * speed);
+    await wait(120 * speed);
 
     setLiveMessage('Breaking seal.');
     setPhase('seal-break');
-    await wait(280 * speed);
+    await wait(220 * speed);
 
     setLiveMessage('Opening envelope.');
     setPhase('flap-open');
-    await wait(1100 * speed);
+    await wait(300 * speed);
 
     setLiveMessage('Invitation rising.');
     setPhase('rising');
-    await wait(3000 * speed);
+    await wait(1300 * speed);
 
     setLiveMessage('Photos revealing.');
     setPhase('photos');
-    await wait(3600 * speed);
+    await wait(2100 * speed);
 
     setPhase('revealed');
-    await wait(650 * speed);
+    await wait(300 * speed);
 
     setPhase('cta');
     setLiveMessage('Invitation ready.');
@@ -738,7 +738,7 @@ export const Hero: React.FC<HeroProps> = ({
                           liftedPhoto={liftedPhoto}
                           onToggle={toggleLiftedPhoto}
                           interactive={photosInteractive}
-                          emergenceDelay={side === 'center' ? 0.15 : side === 'left' ? 0.65 : 1.05}
+                          emergenceDelay={side === 'center' ? 0.05 : side === 'left' ? 0.3 : 0.55}
                           reduceMotion={reduceMotion}
                           isExiting={isExiting}
                         />

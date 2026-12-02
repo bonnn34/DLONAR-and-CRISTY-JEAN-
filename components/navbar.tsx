@@ -3,7 +3,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import Link from "next/link"
 import { Cormorant_Garamond } from "next/font/google"
-import { AnimatePresence, motion } from "motion/react"
 import { useSiteConfig } from "@/hooks/use-site-config"
 import { goToSection } from "@/lib/nav-scroll"
 import { MonogramImage, NavMenu, type NavLink } from "@/components/nav-menu"
@@ -52,10 +51,7 @@ export function Navbar({ sections }: { sections?: SectionLayoutItem[] | null }) 
   const [overHero, setOverHero] = useState(true)
   const [activeSection, setActiveSection] = useState("#home")
   const [menuOpen, setMenuOpen] = useState(false)
-  /** Scrolling down past the hero: the top bar slides away and a floating pill rises at the bottom */
-  const [scrolledDown, setScrolledDown] = useState(false)
   const rafIdRef = useRef<number | null>(null)
-  const lastYRef = useRef(0)
 
   const links = useMemo(() => navLinksFor(sections), [sections])
   const rsvp = links.find((l) => l.href === "#guest-list")
@@ -75,13 +71,6 @@ export function Navbar({ sections }: { sections?: SectionLayoutItem[] | null }) 
         const hero = document.getElementById("home")
         const pastHero = hero ? hero.getBoundingClientRect().bottom <= 72 : window.scrollY >= 50
         setOverHero(!pastHero)
-        // direction: hide the top bar going down, bring it back going up (small moves ignored)
-        const y = window.scrollY
-        const dy = y - lastYRef.current
-        if (!pastHero || y < 80) setScrolledDown(false)
-        else if (dy > 8) setScrolledDown(true)
-        else if (dy < -8) setScrolledDown(false)
-        if (Math.abs(dy) > 8 || y < 80) lastYRef.current = y
       })
     }
 
@@ -155,16 +144,13 @@ export function Navbar({ sections }: { sections?: SectionLayoutItem[] | null }) 
   }
 
   const { couple, wedding, ceremony } = siteConfig
-  const topHidden = scrolledDown && !menuOpen
-  const currentLabel = links.find((l) => l.href === activeSection)?.label ?? ""
   const names = `${couple.groomNickname} & ${couple.brideNickname}`
 
   return (
     <>
       <nav
-        className={`fixed top-0 left-0 right-0 z-50 transition-[transform,background-color,box-shadow,border-color] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
-          topHidden ? "-translate-y-[110%]" : "translate-y-0"
-        } ${
+        // stays at the top while scrolling (no bar sliding away / popping up at the bottom)
+        className={`fixed top-0 left-0 right-0 z-50 transition-[background-color,box-shadow,border-color] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
           overHero
             ? "border-b border-transparent bg-transparent"
             : "border-b border-white/10 bg-motif-deep shadow-[0_6px_24px_rgba(0,0,0,0.22)]"
@@ -235,57 +221,6 @@ export function Navbar({ sections }: { sections?: SectionLayoutItem[] | null }) 
         footerDate={siteConfig.navMenu?.showVenue === false ? "" : wedding.date}
       />
 
-      {/* Floating pill at the bottom while scrolling down (the top bar has slid away) */}
-      <div
-        className="pointer-events-none fixed inset-x-0 z-50 flex justify-center px-4"
-        style={{ bottom: "max(1rem, calc(env(safe-area-inset-bottom) + 0.5rem))" }}
-      >
-        <AnimatePresence>
-          {topHidden && (
-            <motion.div
-              key="nav-pill"
-              initial={{ y: 90, opacity: 0, scale: 0.92 }}
-              animate={{ y: 0, opacity: 1, scale: 1 }}
-              exit={{ y: 90, opacity: 0, scale: 0.92 }}
-              transition={{ type: "spring", stiffness: 380, damping: 32, mass: 0.8 }}
-              className="pointer-events-auto flex items-center gap-1 rounded-full border border-white/15 bg-motif-deep/90 p-1 pl-1.5 text-white shadow-[0_12px_32px_rgba(0,0,0,0.28)] backdrop-blur-md"
-            >
-              <button
-                type="button"
-                onClick={() => navigate("#home")}
-                aria-label="Back to top"
-                className="relative h-9 w-9 shrink-0 rounded-full transition-colors hover:bg-white/10"
-              >
-                <MonogramImage src={couple.monogram} sizes="36px" className="object-contain p-1.5" style={{ filter: "brightness(0) invert(1)" }} />
-              </button>
-              {currentLabel && (
-                <span className={`${cormorant.className} max-w-[8.5rem] truncate px-1.5 text-[0.95rem] italic text-white/85`}>
-                  {currentLabel}
-                </span>
-              )}
-              {rsvp && (
-                <button
-                  type="button"
-                  onClick={() => navigate(rsvp.href)}
-                  className={`${cormorant.className} h-9 rounded-full bg-white px-4 text-[0.95rem] font-semibold italic tracking-[0.12em] text-motif-deep transition-transform active:scale-95`}
-                >
-                  RSVP
-                </button>
-              )}
-              <button
-                type="button"
-                onClick={() => setMenuOpen(true)}
-                aria-label="Open menu"
-                className="flex h-9 w-9 flex-col items-center justify-center gap-[5px] rounded-full transition-colors hover:bg-white/10"
-              >
-                <span className="h-[1.5px] w-5 rounded-full bg-white" />
-                <span className="h-[1.5px] w-3.5 rounded-full bg-white" />
-                <span className="h-[1.5px] w-5 rounded-full bg-white" />
-              </button>
-            </motion.div>
-          )}
-        </AnimatePresence>
-      </div>
     </>
   )
 }
