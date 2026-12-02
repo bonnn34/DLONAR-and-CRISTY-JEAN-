@@ -6,20 +6,6 @@ import { useSiteConfig, useSiteConfigState } from "@/hooks/use-site-config"
 import { normalizeTheme } from "@/lib/theme"
 import dynamic from "next/dynamic"
 import { Hero as MainHero } from "@/components/sections/hero"
-import { Welcome } from "@/components/sections/welcome"
-import { Countdown } from "@/components/sections/countdown"
-import { WeddingTimeline } from "@/components/sections/wedding-timeline"
-import { Gallery } from "@/components/sections/gallery"
-import { Messages } from "@/components/sections/messages"
-import { Details } from "@/components/sections/details"
-import { Entourage } from "@/components/sections/entourage"
-import { BookOfGuests } from "@/components/sections/book-of-guests"
-import { Registry } from "@/components/sections/registry"
-import { FAQ } from "@/components/sections/faq"
-import { Accommodation } from "@/components/sections/accommodation"
-import { Footer } from "@/components/sections/footer"
-import { LoveStory } from "@/components/sections/love-story"
-import { WeddingPlaylist } from "@/components/sections/wedding-playlist"
 import { Hero as InvitationHero } from "@/components/loader/Hero"
 import { LoadingScreen } from "@/components/loader/LoadingScreen"
 import { OpeningCard } from "@/components/loader/OpeningCard"
@@ -27,10 +13,6 @@ import { SectionBackground } from "@/components/section-background"
 import { OPENING_CARD_MOBILE_MEDIA, normalizeOpeningCard } from "@/lib/intro-content"
 import { Navbar } from "@/components/navbar"
 import { AppState } from "@/components/types"
-import { SnapShare } from "@/components/sections/snap-share"
-import { GuestPhotos } from "@/components/sections/guest-photos"
-import { CoupleVideo } from "@/components/sections/couple-video"
-import { PreweddingFilm } from "@/components/sections/prewedding-film"
 import {
   DEFAULT_SECTION_LAYOUT,
   normalizeSectionLayout,
@@ -39,6 +21,25 @@ import {
 } from "@/lib/section-layout"
 
 const Silk = dynamic(() => import("@/components/silk"), { ssr: false })
+// Each section is its own chunk, so the first download stays small (they all sit below the envelope)
+const Welcome = dynamic(() => import("@/components/sections/welcome").then((m) => ({ default: m.Welcome })))
+const Countdown = dynamic(() => import("@/components/sections/countdown").then((m) => ({ default: m.Countdown })))
+const WeddingTimeline = dynamic(() => import("@/components/sections/wedding-timeline").then((m) => ({ default: m.WeddingTimeline })))
+const Gallery = dynamic(() => import("@/components/sections/gallery").then((m) => ({ default: m.Gallery })))
+const Messages = dynamic(() => import("@/components/sections/messages").then((m) => ({ default: m.Messages })))
+const Details = dynamic(() => import("@/components/sections/details").then((m) => ({ default: m.Details })))
+const Entourage = dynamic(() => import("@/components/sections/entourage").then((m) => ({ default: m.Entourage })))
+const BookOfGuests = dynamic(() => import("@/components/sections/book-of-guests").then((m) => ({ default: m.BookOfGuests })))
+const Registry = dynamic(() => import("@/components/sections/registry").then((m) => ({ default: m.Registry })))
+const FAQ = dynamic(() => import("@/components/sections/faq").then((m) => ({ default: m.FAQ })))
+const Accommodation = dynamic(() => import("@/components/sections/accommodation").then((m) => ({ default: m.Accommodation })))
+const Footer = dynamic(() => import("@/components/sections/footer").then((m) => ({ default: m.Footer })))
+const LoveStory = dynamic(() => import("@/components/sections/love-story").then((m) => ({ default: m.LoveStory })))
+const WeddingPlaylist = dynamic(() => import("@/components/sections/wedding-playlist").then((m) => ({ default: m.WeddingPlaylist })))
+const SnapShare = dynamic(() => import("@/components/sections/snap-share").then((m) => ({ default: m.SnapShare })))
+const GuestPhotos = dynamic(() => import("@/components/sections/guest-photos").then((m) => ({ default: m.GuestPhotos })))
+const CoupleVideo = dynamic(() => import("@/components/sections/couple-video").then((m) => ({ default: m.CoupleVideo })))
+const PreweddingFilm = dynamic(() => import("@/components/sections/prewedding-film").then((m) => ({ default: m.PreweddingFilm })))
 const GuestList = dynamic(() => import("@/components/sections/guest-list").then(mod => ({ default: mod.GuestList })), { ssr: false })
 
 // Sections the dashboard can hide and reorder (loading screen, hero and footer stay fixed).
@@ -226,6 +227,10 @@ export default function Home() {
     window.scrollTo({ top: 0, behavior: "smooth" })
   }, [])
 
+  // The invitation (silk backdrop, hero, sections, footer) is built once the loading screen is done —
+  // building it behind the opening card/loader kept phones busy right when the page first loads.
+  // Guests are on the envelope by then, so it is ready before they open it.
+  const pageReady = appState !== AppState.LOADING
   const detailsVisible = appState === AppState.DETAILS
   const pageScrollLocked = appState !== AppState.DETAILS
   const cinematicEntry = enteringFromInvite && detailsVisible
@@ -266,7 +271,7 @@ export default function Home() {
           >
 
 
-            {enableDecor && (
+            {enableDecor && pageReady && (
               <motion.div
                 className="fixed inset-0 z-0 pointer-events-none"
                 variants={silkBackdropVariants}
@@ -302,7 +307,7 @@ export default function Home() {
                 animate={cinematicEntry ? "show" : detailsVisible ? "show" : "hidden"}
                 transition={cinematicEntry ? undefined : { duration: 0.01 }}
               >
-                <MainHero />
+                {pageReady && <MainHero />}
               </motion.div>
               <motion.div
                 variants={sectionsRevealVariants}
@@ -310,7 +315,7 @@ export default function Home() {
                 animate={cinematicEntry ? "show" : detailsVisible ? "show" : "hidden"}
                 transition={cinematicEntry ? undefined : { duration: 0.01 }}
               >
-              {sectionLayout
+              {pageReady && sectionLayout
                 ?.filter((section) => !section.hidden)
                 .map((section) => {
                   const Section = SECTION_COMPONENTS[section.id]
@@ -321,7 +326,7 @@ export default function Home() {
                   )
                 })}
 
-              <Footer />
+              {pageReady && <Footer />}
               </motion.div>
             </div>
           </motion.div>
