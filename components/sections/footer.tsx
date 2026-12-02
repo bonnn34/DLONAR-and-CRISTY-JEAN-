@@ -8,7 +8,6 @@ import { useSiteConfig } from "@/hooks/use-site-config"
 import { useCornerDecorations } from "@/hooks/use-corner-decorations"
 import { sectionType } from "@/lib/section-typography"
 import { Cinzel } from "next/font/google"
-import Image from "next/image"
 
 const cinzel = Cinzel({
   subsets: ["latin"],
@@ -282,16 +281,24 @@ export function Footer() {
             transition={{ duration: 0.8, ease: "easeOut" }}
             className="flex flex-col items-center"
           >
-            <div className="relative w-44 h-44 sm:w-56 sm:h-56 md:w-64 md:h-64 lg:w-72 lg:h-72">
-              <Image
-                src={siteConfig.couple.monogram}
-                alt={`${coupleDisplayName} monogram`}
-                fill
-                className="object-contain"
-                priority={false}
-                sizes="(max-width: 640px) 176px, (max-width: 1024px) 256px, 288px"
-              />
-            </div>
+            {/* The black monogram is used as a mask and filled with the motif's rose tones (deep → accent → deep) */}
+            <div
+              role="img"
+              aria-label={`${coupleDisplayName} monogram`}
+              className="relative w-44 h-44 sm:w-56 sm:h-56 md:w-64 md:h-64 lg:w-72 lg:h-72"
+              style={{
+                WebkitMaskImage: `url("${encodeURI(siteConfig.couple.monogram)}")`,
+                maskImage: `url("${encodeURI(siteConfig.couple.monogram)}")`,
+                WebkitMaskSize: "contain",
+                maskSize: "contain",
+                WebkitMaskRepeat: "no-repeat",
+                maskRepeat: "no-repeat",
+                WebkitMaskPosition: "center",
+                maskPosition: "center",
+                background:
+                  "linear-gradient(160deg, var(--color-motif-deep) 0%, var(--color-motif-accent) 48%, color-mix(in srgb, var(--color-motif-deep) 80%, #3a0e1d) 100%)",
+              }}
+            />
           </motion.div>
 
           <div className="mt-4 max-w-md text-center sm:mt-5 md:mt-6">
