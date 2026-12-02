@@ -8,7 +8,7 @@ import { useCornerDecorations } from "@/hooks/use-corner-decorations"
 import Image from "next/image"
 import { DEFAULT_DETAILS_SECTION, type DetailsSectionContent, type PaletteColor } from "@/lib/details-content"
 import localFont from "next/font/local"
-import { Cinzel } from "next/font/google"
+import { cinzel } from "@/lib/fonts"
 import {
   Shirt,
   Clock,
@@ -22,10 +22,6 @@ import {
   MapPin,
 } from "lucide-react"
 
-const cinzel = Cinzel({
-  subsets: ["latin"],
-  weight: ["400", "600", "700"],
-})
 
 const theSeasons = localFont({
   src: "../../Font/Fontspring-DEMO-theseasons-reg.otf",

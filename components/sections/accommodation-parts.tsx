@@ -2,7 +2,8 @@
 
 import type React from "react"
 import { motion } from "motion/react"
-import { Cinzel } from "next/font/google"
+import { cinzel } from "@/lib/fonts"
+export { cinzel }
 import localFont from "next/font/local"
 import { ExternalLink, MapPin, Phone, Tag } from "lucide-react"
 import { sectionType } from "@/lib/section-typography"
@@ -10,7 +11,6 @@ import { mapsHref, safeHref, type AccBlock, type AccHighlight, type AccPlace } f
 
 /** Building blocks of the Accommodation section (look only — content comes from the dashboard). */
 
-export const cinzel = Cinzel({ subsets: ["latin"], weight: ["400", "600", "700"] })
 
 export const theSeasons = localFont({
   src: "../../Font/Fontspring-DEMO-theseasons-reg.otf",

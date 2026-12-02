@@ -2,12 +2,11 @@
 
 import { useCallback, useEffect, useRef, useState } from "react"
 import { ExternalLink, ListMusic, Pause, Play, SkipBack, SkipForward } from "lucide-react"
-import { Cinzel } from "next/font/google"
+import { cinzel } from "@/lib/fonts"
 import { useMediaSession } from "@/contexts/audio-context"
 import { loadYouTubeApi } from "@/lib/youtube-api"
 import { playableSongs, youTubeThumb } from "@/lib/playlist-content"
 
-const cinzel = Cinzel({ subsets: ["latin"], weight: ["400", "600", "700"] })
 
 type Song = ReturnType<typeof playableSongs>[number]
 

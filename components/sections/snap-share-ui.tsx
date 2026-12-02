@@ -1,16 +1,13 @@
 "use client"
 
 import type { CSSProperties, ReactNode } from "react"
-import { Cinzel } from "next/font/google"
+import { cinzel } from "@/lib/fonts"
+export { cinzel }
 import localFont from "next/font/local"
 import { layeredSectionTitleSize, sectionType } from "@/lib/section-typography"
 
 /** Shared look for the Snap & Share and Guest Gallery sections. */
 
-export const cinzel = Cinzel({
-  subsets: ["latin"],
-  weight: ["400", "600", "700"],
-})
 
 export const theSeasons = localFont({
   src: "../../Font/Fontspring-DEMO-theseasons-reg.otf",

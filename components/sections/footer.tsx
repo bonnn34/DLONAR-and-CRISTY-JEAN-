@@ -7,12 +7,8 @@ import { Instagram, Twitter, Facebook, Music2 } from "lucide-react"
 import { useSiteConfig } from "@/hooks/use-site-config"
 import { useCornerDecorations } from "@/hooks/use-corner-decorations"
 import { sectionType } from "@/lib/section-typography"
-import { Cinzel } from "next/font/google"
+import { cinzel } from "@/lib/fonts"
 
-const cinzel = Cinzel({
-  subsets: ["latin"],
-  weight: ["400", "600", "700"],
-})
 
 const theSeasons = localFont({
   src: "../../Font/Fontspring-DEMO-theseasons-reg.otf",

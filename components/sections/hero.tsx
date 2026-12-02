@@ -1,7 +1,7 @@
 "use client"
 
 import { useCallback, useState, useMemo, type CSSProperties } from "react"
-import { Cinzel } from "next/font/google"
+import { cinzel } from "@/lib/fonts"
 import localFont from "next/font/local"
 import { useSiteConfig } from "@/hooks/use-site-config"
 import { parseWeddingDate } from "@/lib/wedding-date"
@@ -15,9 +15,6 @@ const HERO_TEXT_MUTED = "rgba(255, 246, 233, 0.9)"
 const HERO_TITLE_SHADOW = "0 2px 10px rgba(0, 0, 0, 0.65)"
 const COUPLE_NAME_ASPECT = 1708 / 920 // public/decoration/coupleNamenew — corrected from the image once loaded
 
-const cinzel = Cinzel({
-  subsets: ["latin"],
-})
 
 const theSeasons = localFont({
   src: "../../Font/Fontspring-DEMO-theseasons-reg.otf",

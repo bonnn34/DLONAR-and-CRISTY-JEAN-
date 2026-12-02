@@ -7,17 +7,13 @@ import Image from "next/image"
 import localFont from "next/font/local"
 import { Camera } from "lucide-react"
 import { GalleryLightbox } from "@/components/sections/gallery-lightbox"
-import { Cinzel } from "next/font/google"
+import { cinzel } from "@/lib/fonts"
 import { Section } from "@/components/section"
 import { useSiteConfig } from "@/hooks/use-site-config"
 import { useCornerDecorations } from "@/hooks/use-corner-decorations"
 import { sectionType, welcomeTitleSize } from "@/lib/section-typography"
 import { normalizeGallery } from "@/lib/gallery-content"
 
-const cinzel = Cinzel({
-  subsets: ["latin"],
-  weight: ["400", "600", "700"],
-})
 
 const theSeasons = localFont({
   src: "../../Font/Fontspring-DEMO-theseasons-reg.otf",

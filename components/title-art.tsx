@@ -2,7 +2,8 @@
 
 import { useEffect, useState, type CSSProperties } from "react"
 import localFont from "next/font/local"
-import { Cinzel, Cormorant_Garamond, Great_Vibes } from "next/font/google"
+import { Cormorant_Garamond, Great_Vibes } from "next/font/google"
+import { cinzel } from "@/lib/fonts"
 import type { TitleArt as TitleArtContent, TitleFont } from "@/lib/intro-content"
 
 /** A title drawn from an uploaded image (optionally tinted) or as text in one of the invitation fonts. */
@@ -16,7 +17,6 @@ const theSeasons = localFont({
   display: "swap",
 })
 const greatVibes = Great_Vibes({ subsets: ["latin"], weight: "400", display: "swap" })
-const cinzel = Cinzel({ subsets: ["latin"], weight: ["400", "600"], display: "swap" })
 const cormorant = Cormorant_Garamond({ subsets: ["latin"], weight: ["500"], style: ["italic"], display: "swap" })
 
 /** Font class + extra styling per choice (labels live in the dashboard). */

@@ -7,14 +7,10 @@ import { normalizeTimeline, type TimelineEvent } from "@/lib/timeline-content"
 import { TimelineIcon } from "@/components/timeline-icons"
 import { layeredSectionTitleSize, sectionType } from "@/lib/section-typography"
 import { motion, useReducedMotion, useScroll, useSpring, useTransform } from "motion/react"
-import { Cinzel } from "next/font/google"
+import { cinzel } from "@/lib/fonts"
 import localFont from "next/font/local"
 import Image from "next/image"
 
-const cinzel = Cinzel({
-  subsets: ["latin"],
-  weight: ["400", "600", "700"],
-})
 
 const theSeasons = localFont({
   src: "../../Font/Fontspring-DEMO-theseasons-reg.otf",

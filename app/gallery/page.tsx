@@ -5,13 +5,9 @@ import { normalizeGallery } from "@/lib/gallery-content"
 // Written by `pnpm images:webp` — bundled at build time (the photo files themselves aren't on the server)
 import library from "@/public/images/library.json"
 import localFont from "next/font/local"
-import { Cinzel } from "next/font/google"
+import { cinzel } from "@/lib/fonts"
 import { Camera } from "lucide-react"
 
-const cinzel = Cinzel({
-  subsets: ["latin"],
-  weight: ["400", "600", "700"],
-})
 
 const theSeasons = localFont({
   src: "../../Font/Fontspring-DEMO-theseasons-reg.otf",
