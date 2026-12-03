@@ -285,10 +285,50 @@
         "policyHash": "sha256:00b63b2f746eb8b9095bbd5e1dbae4ddd74fd92a6740b72f59f4069fbfda4737"
       },
       "hash": "sha256:a8e07f6c2aea8d46e4cfc58ecfa7d1647f6b2b5ad10c8b97643add23df82e673"
+    },
+    {
+      "payload": {
+        "receiptId": "sha256:10e7ed3983b2b1ec7dfed73ae8d569b2d0fc1ab30dc1c0c32cc430356788dad8",
+        "previousReceiptHash": "sha256:a8e07f6c2aea8d46e4cfc58ecfa7d1647f6b2b5ad10c8b97643add23df82e673",
+        "sequence": 7,
+        "issuedAt": 1796221370730,
+        "request": {
+          "identity": {
+            "id": "legacy-cli",
+            "type": "legacy"
+          },
+          "action": {
+            "type": "mcp.tool.call",
+            "resource": "hooks_intelligence_verified-ingest",
+            "tool": "hooks_intelligence_verified-ingest",
+            "server": "ruflo",
+            "network": false,
+            "destructive": false
+          },
+          "context": {
+            "metadata": {
+              "inputDigest": "sha256:b72ed13cb525af2592de7b88e763277fa14592edc468666510c59a8cf02dd505"
+            },
+            "now": 1796221370730
+          },
+          "requestId": "2659a678-1b76-4539-aaf7-b1989cf25d6b"
+        },
+        "decision": {
+          "requestId": "2659a678-1b76-4539-aaf7-b1989cf25d6b",
+          "outcome": "allowed",
+          "enforcedOutcome": "allowed",
+          "mode": "legacy",
+          "reason": "legacy-default-allow",
+          "matchedRules": [],
+          "obligations": []
+        },
+        "policyHash": "sha256:00b63b2f746eb8b9095bbd5e1dbae4ddd74fd92a6740b72f59f4069fbfda4737"
+      },
+      "hash": "sha256:5c791eaf29a23941f5555232ce11297f78952acf61bc38a45ad70707f511ad69"
     }
   ],
   "migratedAt": 1796106027809,
   "migratedFrom": "pre-ADR-324; capabilities=.swarm/memory.db",
-  "ledgerLength": 7,
-  "ledgerHead": "sha256:a8e07f6c2aea8d46e4cfc58ecfa7d1647f6b2b5ad10c8b97643add23df82e673"
+  "ledgerLength": 8,
+  "ledgerHead": "sha256:5c791eaf29a23941f5555232ce11297f78952acf61bc38a45ad70707f511ad69"
 }

@@ -82,7 +82,7 @@ export const siteConfig = {
   proposalPage: DEFAULT_PROPOSAL_PAGE,
   details: {
     rsvp: {
-      deadline: "August 30, 2026",
+      deadline: "December 9, 2026",
       coordinator: "{groomNickname} / {brideNickname}",
       phone: "+63 967 697 8754",
     },

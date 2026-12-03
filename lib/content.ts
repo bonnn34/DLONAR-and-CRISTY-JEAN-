@@ -17,7 +17,7 @@ export async function getSiteContent() {
 export const siteContent = {
   details: {
     rsvp: {
-      deadline: "September 30, 2026",
+      deadline: "December 9, 2026",
     },
   },
 }

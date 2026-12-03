@@ -2,3 +2,4 @@
 {"v":1,"endedAt":1796141731368,"reason":"other","totalUsd":55.242815,"byAgent":{"main":55.242815},"byTool":{"Bash":42.744014,"Write":6.613056,"(model)":4.549851,"Read":1.335894},"refusals":0,"budget":null}
 {"v":1,"endedAt":1796212675467,"reason":"other","totalUsd":12.045088,"byAgent":{"main":12.045088},"byTool":{"Bash":9.968948,"(model)":0.891316,"Edit":0.420059,"Write":0.328102,"Read":0.318048,"TaskStop":0.079076,"ToolSearch":0.039538},"refusals":0,"budget":null}
 {"v":1,"endedAt":1796220779174,"reason":"other","totalUsd":9.362594,"byAgent":{"main":9.362594},"byTool":{"Bash":8.282183,"Write":0.432685,"Read":0.33285,"(model)":0.229672,"Edit":0.085204},"refusals":0,"budget":null}
+{"v":1,"endedAt":1796221366991,"reason":"other","totalUsd":0.442988,"byAgent":{"main":0.442988},"byTool":{"Bash":0.442988},"refusals":0,"budget":null}

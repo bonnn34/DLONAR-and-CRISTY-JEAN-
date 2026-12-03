@@ -5,12 +5,12 @@
   "modVersion": "0.1.1",
   "mode": "notify",
   "guard": true,
-  "calls": 2,
+  "calls": 5,
   "blocked": 0,
-  "startedAt": 1796220819180,
-  "startedMs": 1796220819180,
-  "updatedAt": 1796221036985,
-  "updatedMs": 1796221036985,
+  "startedAt": 1796308979535,
+  "startedMs": 1796308979535,
+  "updatedAt": 1796309081916,
+  "updatedMs": 1796309081916,
   "summary": "Project Anatole · notify · 0 open alerts · 0 blocked · baseline mature",
   "alerts": {
     "open": 0,
@@ -23,8 +23,8 @@
   "baseline": {
     "state": "mature",
     "maturity": 100,
-    "events": 808,
-    "sessions": 5,
+    "events": 813,
+    "sessions": 6,
     "firstSeenAt": 1796114990964
   },
   "rules": {
