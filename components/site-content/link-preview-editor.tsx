@@ -24,9 +24,6 @@ const MAX_BYTES = 300 * 1024
 const TITLE_MAX = 60
 const DESC_MAX = 160
 
-const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || "https://gilbert-and-kameel.weddinginvitationrsvp.com").replace(/\/$/, "")
-const host = SITE_URL.replace(/^https?:\/\//, "")
-
 const inputClass =
   "block w-full min-w-0 rounded-lg border border-[#E5E7EB] bg-white px-3 py-2 text-sm text-[#111827] placeholder:text-[#9CA3AF] focus:border-transparent focus:outline-none focus:ring-2 focus:ring-[#A67C52]"
 
@@ -115,6 +112,11 @@ export function LinkPreviewEditor({
   autoDescription: string
 }) {
   const inputRef = useRef<HTMLInputElement>(null)
+  const [siteUrl, setSiteUrl] = useState((process.env.NEXT_PUBLIC_SITE_URL || "").replace(/\/$/, ""))
+  useEffect(() => {
+    if (!process.env.NEXT_PUBLIC_SITE_URL?.trim()) setSiteUrl(window.location.origin)
+  }, [])
+  const host = siteUrl.replace(/^https?:\/\//, "")
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const { info, failed } = useImageInfo(value.previewImage)
@@ -277,7 +279,7 @@ export function LinkPreviewEditor({
         <div>
           Messenger and Facebook remember old previews. After saving, open the{" "}
           <a
-            href={`https://developers.facebook.com/tools/debug/?q=${encodeURIComponent(SITE_URL)}`}
+            href={`https://developers.facebook.com/tools/debug/?q=${encodeURIComponent(siteUrl)}`}
             target="_blank"
             rel="noopener noreferrer"
             className="inline-flex items-center gap-0.5 font-semibold underline"

@@ -1,4 +1,5 @@
 import type { MetadataRoute } from "next"
+import { getSiteUrl } from "@/lib/site-url"
 
 export default function robots(): MetadataRoute.Robots {
   return {
@@ -13,6 +14,6 @@ export default function robots(): MetadataRoute.Robots {
         allow: "/",
       },
     ],
-    sitemap: "https://kath-and-jopert.weddinginvitationrsvp.com/sitemap.xml",
+    sitemap: `${getSiteUrl()}/sitemap.xml`,
   }
 }

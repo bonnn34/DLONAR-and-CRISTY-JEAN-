@@ -1,10 +1,8 @@
 import type { Metadata } from "next"
 import { siteConfig } from "@/content/site"
+import { getSiteUrl } from "@/lib/site-url"
 
-const siteUrl =
-  process.env.NEXT_PUBLIC_SITE_URL ??
-  "https://carlo-and-nina-wedding.weddinginvitationrsvp.com/"
-const canonicalBase = siteUrl.replace(/\/$/, "")
+const canonicalBase = getSiteUrl()
 
 export const PROPOSAL_OG_IMAGE_PATH = "/decoration/LinkPreview.png"
 export const PROPOSAL_OG_IMAGE_URL = `${canonicalBase}${PROPOSAL_OG_IMAGE_PATH}`

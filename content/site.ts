@@ -44,10 +44,10 @@ export const siteConfig = {
   // Flower corners on every section — edit in dashboard → Page Content → Corner Decorations
   decorations: DEFAULT_DECORATIONS,
   couple: {
-    bride: "Rosette Joy",
-    brideNickname: "Joy",
-    groom: "Sylvester",
-    groomNickname: "Vester",
+    bride: "ENGR. CRISTY JEAN CHARO J. ROXAS",
+    brideNickname: "CRISTY",
+    groom: "SGT. DLONAR BIMBO D. ABARA",
+    groomNickname: "DLONAR",
     monogram: "/monogram/monogram.webp",
     backgroundMusic:"/background_music/Mike Mains & The Branches - I Love You Always Forever (Lyric Video).mp3",
     // Link preview shown when the invitation link is shared (Messenger, Facebook, Viber, WhatsApp…).
@@ -202,7 +202,7 @@ export const siteConfig = {
   // Wedding Playlist (Spotify or YouTube songs) — edit in dashboard → Page Content → Playlist
   playlist: DEFAULT_PLAYLIST,
   // Snap & Share section (texts, steps, tips, sharing) — edit in dashboard → Page Content → Snap & Share
-  snapShare: { ...DEFAULT_SNAP_SHARE, hashtag: ["#JOYfinitelyTheOneForVESTER"] },
+  snapShare: DEFAULT_SNAP_SHARE,
   // Accommodation & Travel section (chapters, places, photos) — edit in dashboard → Page Content → Accommodation
   accommodation: DEFAULT_ACCOMMODATION,
 }

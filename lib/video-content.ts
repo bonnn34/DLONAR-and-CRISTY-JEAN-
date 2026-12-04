@@ -26,7 +26,7 @@ export const DEFAULT_COUPLE_VIDEO: VideoSectionContent = {
 }
 
 export const DEFAULT_PREWEDDING_FILM: VideoSectionContent = {
-  eyebrow: "Joy & Vester",
+  eyebrow: "{coupleNames}",
   title: "Prewedding Film",
   subtitle: "Thirteen Years in the Making",
   intro: "From May 2013 to forever — press play and spend a few minutes with us before the big day.",

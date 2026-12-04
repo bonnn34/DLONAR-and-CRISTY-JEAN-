@@ -1,6 +1,7 @@
 import type { MetadataRoute } from "next"
+import { getSiteUrl } from "@/lib/site-url"
 
-const BASE_URL = "https://gilbert-and-kameel.weddinginvitationrsvp.com"
+const BASE_URL = getSiteUrl()
 
 export default function sitemap(): MetadataRoute.Sitemap {
   return [
