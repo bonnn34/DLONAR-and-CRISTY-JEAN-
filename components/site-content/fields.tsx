@@ -1,9 +1,10 @@
 "use client"
 
-import { useRef, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import { ArrowDown, ArrowUp, ChevronDown, Eye, EyeOff, ImageIcon, Loader2, Music, Plus, Trash2, Upload } from "lucide-react"
 import { cn } from "@/lib/utils"
-import { blobToBase64, compressImage } from "@/lib/image-compress"
+import { uploadSiteAsset } from "@/lib/site-asset-upload"
+import { siteAssetUrl } from "@/lib/site-asset-url"
 import { MusicSourceField } from "@/components/site-content/music-field"
 import { PhotoLibraryButton, libraryTabFor, type LibraryTab } from "@/components/site-content/photo-library"
 import { InfoTip } from "@/components/site-content/info-tip"
@@ -74,7 +75,7 @@ function kindOf(key: string, value: Json): Kind {
   if (/time$/i.test(key) && (!v || TIME_RE.test(v.trim()))) return "time"
   // video fields take YouTube links, files and video links
   if (VIDEO_RE.test(v) || /video$/i.test(key)) return "video"
-  if (IMAGE_RE.test(v) || v.startsWith("https://lh3.googleusercontent.com/") || (IMAGE_KEYS.test(key) && (!v || v.startsWith("/")))) return "image"
+  if (IMAGE_RE.test(v) || v.startsWith("https://lh3.googleusercontent.com/") || v.startsWith("/api/site-assets/") || (IMAGE_KEYS.test(key) && (!v || v.startsWith("/")))) return "image"
   if (AUDIO_RE.test(v) || (AUDIO_KEYS.test(key) && (!v || v.startsWith("/")))) return "audio"
   if (/^https?:\/\//.test(v)) return "url"
   if (v.length > 70 || v.includes("\n") || /(description|story|note|text|message|answer|closing|instructions|bio|about)$/i.test(key)) return "longtext"
@@ -121,27 +122,6 @@ function itemTitle(item: Json, index: number): string {
 
 /* ---------- uploads ---------- */
 
-async function uploadFile(file: File, kind: "image" | "audio"): Promise<string> {
-  let payload: { data: string; mimeType: string }
-  if (kind === "image") {
-    payload =
-      file.type === "image/gif" && file.size < 3_000_000
-        ? { data: await blobToBase64(file), mimeType: file.type } // keep GIF animation
-        : await compressImage(file, { maxDimension: 2400, maxBase64: 4_400_000 })
-  } else {
-    if (file.size > 3_300_000) throw new Error("Audio must be under about 3 MB.")
-    payload = { data: await blobToBase64(file), mimeType: file.type === "audio/mp3" ? "audio/mpeg" : file.type || "audio/mpeg" }
-  }
-  const res = await fetch("/api/site-assets", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ name: file.name, ...payload }),
-  })
-  const data = await res.json().catch(() => ({}))
-  if (!res.ok) throw new Error(data?.error || "Upload failed")
-  return data.url as string
-}
-
 export function AssetField({
   value,
   onChange,
@@ -161,6 +141,7 @@ export function AssetField({
   const [dragging, setDragging] = useState(false)
   const [showLink, setShowLink] = useState(false)
   const isImage = kind === "image"
+  useEffect(() => setBroken(false), [value])
 
   const pick = async (file: File | undefined) => {
     if (!file) return
@@ -171,7 +152,7 @@ export function AssetField({
     setBusy(true)
     setError(null)
     try {
-      onChange(await uploadFile(file, kind))
+      onChange(await uploadSiteAsset(file, kind))
       setBroken(false)
     } catch (e) {
       setError(e instanceof Error ? e.message : "Upload failed")
@@ -214,7 +195,7 @@ export function AssetField({
       >
         {isImage && value && !broken ? (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={value} alt="" className="h-full w-full object-contain" onError={() => setBroken(true)} onLoad={() => setBroken(false)} />
+          <img src={siteAssetUrl(value)} alt="" className="h-full w-full object-contain" onError={() => setBroken(true)} onLoad={() => setBroken(false)} />
         ) : kind === "audio" ? (
           <Music className="h-6 w-6 text-[#9CA3AF]" />
         ) : (
@@ -294,7 +275,7 @@ export function AssetField({
           </button>
         )}
 
-        {kind === "audio" && value && <audio src={value} controls preload="none" className="h-8 w-full" />}
+        {kind === "audio" && value && <audio src={siteAssetUrl(value)} controls preload="none" className="h-8 w-full" />}
         {error && <p className="text-xs text-red-600">{error}</p>}
         {broken && isImage && value && (
           <p className="text-xs text-amber-600">This image can&apos;t be found — upload a new one, choose from the library, or check the link.</p>

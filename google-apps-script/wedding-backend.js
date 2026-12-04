@@ -9,13 +9,11 @@
  * 2. Create a file (e.g. "Backend.gs"), paste this whole file, Save.
  * 3. Choose the function `setup` in the toolbar → Run → approve the permissions.
  *    It creates every missing tab, a "Wedding Photos" Drive folder, and an admin secret.
- *    Open the Execution log and copy the ADMIN SECRET it prints.
  * 4. Deploy → New deployment → type "Web app" → Execute as: Me, Who has access: Anyone → Deploy.
- *    Copy the Web app URL.
- * 5. In the website's environment variables (Vercel → Settings → Environment Variables, or .env.local):
- *      APPS_SCRIPT_URL    = the Web app URL
- *      APPS_SCRIPT_SECRET = the admin secret from step 3
- *    Redeploy the website.
+ * 5. Back in the editor, choose `showWebsiteConfig` → Run.
+ *    Copy the APPS_SCRIPT_URL and APPS_SCRIPT_SECRET lines from the Execution log
+ *    into .env.local (or Vercel → Settings → Environment Variables).
+ *    Restart the local website, or redeploy it on Vercel.
  *
  * After editing this file later: Deploy → Manage deployments → ✎ edit → Version: New version → Deploy
  * (the URL stays the same).
@@ -80,6 +78,19 @@ function setup() {
 /** Prints the secret again if you lose it. */
 function showSecret() {
   Logger.log('ADMIN SECRET: ' + PropertiesService.getScriptProperties().getProperty('ADMIN_SECRET'));
+}
+
+/** Run from the editor after deployment to print the website's environment settings. */
+function showWebsiteConfig() {
+  const secret = PropertiesService.getScriptProperties().getProperty('ADMIN_SECRET');
+  if (!secret) {
+    throw new Error('Run setup() first to generate the admin secret.');
+  }
+  const url = ScriptApp.getService().getUrl();
+  if (!url || !url.endsWith('/exec')) {
+    throw new Error('Deploy this script as a Web app first, then run showWebsiteConfig() from the editor.');
+  }
+  Logger.log('APPS_SCRIPT_URL=' + url + '\nAPPS_SCRIPT_SECRET=' + secret);
 }
 
 /** Makes a new secret (then update APPS_SCRIPT_SECRET on the website). */

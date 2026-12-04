@@ -1,5 +1,6 @@
 import { siteConfig as baseSiteConfig } from "@/content/site"
 import { readContentBlob } from "@/lib/content-store"
+import { normalizeSiteAssetUrls } from "@/lib/site-asset-url"
 
 /**
  * Page content edited in the dashboard ("Page Content" tab).
@@ -92,7 +93,7 @@ export async function getSiteOverrides(): Promise<Overrides> {
   try {
     const blob = await readContentBlob()
     const value = blob[SITE_CONTENT_KEY]
-    return isPlainObject(value) ? value : {}
+    return isPlainObject(value) ? normalizeSiteAssetUrls(value) : {}
   } catch (error) {
     console.error("Couldn't load page content overrides:", error)
     return {}

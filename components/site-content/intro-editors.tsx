@@ -238,6 +238,9 @@ export function EnvelopeEditor({ value, onChange, monogram }: { value: Json; onC
                   style={{ background: col.hex }}
                 />
               ))}
+              <div className="ml-1 w-64 max-w-full [&_input]:min-w-0">
+                <ColorField label="Custom colour" value={c.liner.base} onChange={(base) => liner({ base })} allowEmpty />
+              </div>
             </div>
           </div>
           <div>
@@ -285,7 +288,6 @@ export function EnvelopeEditor({ value, onChange, monogram }: { value: Json; onC
           )}
           {c.liner.pattern === "monogram" && !monogram && <p className="text-[11px] text-amber-600">Add a monogram in the Couple tab to use this pattern.</p>}
           <div className="grid gap-2.5 sm:grid-cols-2">
-            <ColorField label="Inside colour — custom" value={c.liner.base} onChange={(base) => liner({ base })} allowEmpty />
             {c.liner.pattern !== "image" && c.liner.pattern !== "none" && (
               <ColorField label="Pattern colour" value={c.liner.color} onChange={(color) => liner({ color })} />
             )}

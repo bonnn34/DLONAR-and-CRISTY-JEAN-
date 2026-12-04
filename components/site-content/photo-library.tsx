@@ -4,43 +4,43 @@ import { useEffect, useRef, useState } from "react"
 import Image from "next/image"
 import { Check, Images, Loader2, Music, Pause, Play, X } from "lucide-react"
 import { cn } from "@/lib/utils"
+import { siteAssetUrl } from "@/lib/site-asset-url"
 
 /**
  * Media library: pick a photo, decoration or song that is already on the site (public/…)
  * instead of uploading a new one. Each field opens on the fitting tab — music fields only show
- * songs, phone images open on Portrait, link previews on Landscape, corners/icons on Decorations.
- * The list comes from public/images/library.json, written by `pnpm images:webp`.
+ * songs, phone photos open on Portrait, desktop photos on Landscape, and corners/icons on Decorations.
+ * Bundled files come from public/images/library.json, written by `pnpm images:webp`.
+ * The picker shows current photo folders; old template photos and Drive uploads are not listed here.
  */
 
-export type LibraryTab = "portrait" | "landscape" | "details" | "decorations" | "defaults" | "music"
+export type LibraryTab = "portrait" | "landscape" | "details" | "decorations" | "music"
 
-type Library = Record<"mobile" | "desktop" | "details" | "decorations" | "defaults" | "music", string[]> & {
+type Library = Record<"mobile" | "desktop" | "details" | "decorations" | "music", string[]> & {
   sizes?: Record<string, [number, number]>
+  versions?: Record<string, string>
 }
 
-const TABS: { key: LibraryTab; list: keyof Omit<Library, "sizes">; label: string; hint: string }[] = [
+const TABS: { key: LibraryTab; list: keyof Omit<Library, "sizes" | "versions">; label: string; hint: string }[] = [
   { key: "portrait", list: "mobile", label: "Portrait", hint: "Tall photos — best for phones, love story, envelope and gallery" },
   { key: "landscape", list: "desktop", label: "Landscape", hint: "Wide photos — best for desktop backgrounds, banners and link previews" },
   { key: "details", list: "details", label: "Venues", hint: "Ceremony, reception and other extra photos" },
   { key: "decorations", list: "decorations", label: "Decorations", hint: "Corner flowers, name artwork, icons, ribbons, monogram, QR codes" },
-  { key: "defaults", list: "defaults", label: "In use", hint: "Photos the invitation uses by default" },
   { key: "music", list: "music", label: "Music", hint: "Songs in public/background_music" },
 ]
 
-const EMPTY: Library = { mobile: [], desktop: [], details: [], decorations: [], defaults: [], music: [] }
-let cache: Promise<Library> | null = null
+const EMPTY: Library = { mobile: [], desktop: [], details: [], decorations: [], music: [] }
 const loadLibrary = (): Promise<Library> =>
-  (cache ??= fetch("/images/library.json", { cache: "no-store" })
+  fetch("/images/library.json", { cache: "no-store" })
     .then((r): Promise<Library> | Library => (r.ok ? r.json() : EMPTY))
     .then((lib) => ({ ...EMPTY, ...lib }))
-    .catch(() => {
-      cache = null
-      return EMPTY
-    }))
+    .catch(() => EMPTY)
 
 /** URL-safe src (file names contain spaces, brackets and "&"). */
-const encode = (src: string) => src.split("/").map((p, i) => (i === 0 ? p : encodeURIComponent(p))).join("/")
-const same = (a: string, b: string) => a === b || encode(a) === b
+const encode = (src: string) => /^https?:\/\//i.test(src)
+  ? src
+  : src.split("/").map((p, i) => (i === 0 ? p : encodeURIComponent(p))).join("/")
+const same = (a: string, b: string) => siteAssetUrl(a) === siteAssetUrl(b) || encode(a) === b
 const fileName = (src: string) => decodeURIComponent(src.split("/").pop() ?? src).replace(/\.[^.]+$/, "")
 
 /** Best tab for a field, from its name (e.g. "mobileImages" → portrait, "topLeft" → decorations). */
@@ -65,7 +65,7 @@ export function PhotoLibraryButton({
   value: string
   onChoose: (src: string) => void
   kind?: "image" | "audio"
-  /** Tab to open on (otherwise: the tab holding the current value, else Portrait) */
+  /** Open on the appropriate photo, venue, or decoration tab. */
   prefer?: LibraryTab
   label?: string
 }) {
@@ -111,18 +111,15 @@ function MediaLibrary({
 }) {
   const tabs = kind === "audio" ? TABS.filter((t) => t.key === "music") : TABS.filter((t) => t.key !== "music")
   const [library, setLibrary] = useState<Library | null>(null)
-  const [tab, setTab] = useState<LibraryTab>(kind === "audio" ? "music" : prefer ?? "portrait")
+  const [tab, setTab] = useState<LibraryTab>(kind === "audio" ? "music" : prefer ?? (siteAssetUrl(value).startsWith("/desktop-background/") ? "landscape" : "portrait"))
 
   useEffect(() => {
+    let cancelled = false
     void loadLibrary().then((lib) => {
-      setLibrary(lib)
-      if (kind === "audio") return
-      // open on the tab holding the current file; otherwise the field's preferred tab
-      const holding = tabs.find((t) => lib[t.list].some((s) => same(s, value)))
-      if (holding) setTab(holding.key)
+      if (!cancelled) setLibrary(lib)
     })
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [value, kind])
+    return () => { cancelled = true }
+  }, [])
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose()
@@ -148,7 +145,7 @@ function MediaLibrary({
             <p className="mt-0.5 text-xs leading-relaxed text-[#6B7280]">
               {kind === "audio"
                 ? "Press play to listen, then tap Use. To add your own song, close this and press Upload."
-                : "Tap an item to use it here. Anything can be reused in many places — or close this and press Upload to add your own."}
+                : "Choose one of your wedding photos to use here."}
             </p>
           </div>
           <button type="button" onClick={onClose} aria-label="Close" className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-[#6B7280] hover:bg-gray-100">
@@ -180,7 +177,7 @@ function MediaLibrary({
 
         <div className="min-h-[200px] overflow-y-auto overscroll-contain px-4 pb-4">
           {!library ? (
-            <div className="flex h-40 items-center justify-center text-[#9CA3AF]">
+            <div className="flex h-40 items-center justify-center text-[#9CA3AF]" role="status" aria-label="Loading photos">
               <Loader2 className="h-5 w-5 animate-spin" />
             </div>
           ) : items.length === 0 ? (
@@ -188,7 +185,7 @@ function MediaLibrary({
           ) : current.key === "music" ? (
             <MusicList items={items} value={value} onChoose={onChoose} />
           ) : (
-            <ImageGrid items={items} value={value} onChoose={onChoose} tab={current.key} sizes={library.sizes} />
+            <ImageGrid items={items} value={value} onChoose={onChoose} tab={current.key} sizes={library?.sizes} versions={library?.versions} />
           )}
         </div>
       </div>
@@ -202,12 +199,14 @@ function ImageGrid({
   onChoose,
   tab,
   sizes,
+  versions,
 }: {
   items: string[]
   value: string
   onChoose: (src: string) => void
   tab: LibraryTab
   sizes?: Record<string, [number, number]>
+  versions?: Record<string, string>
 }) {
   const deco = tab === "decorations"
   return (
@@ -215,6 +214,7 @@ function ImageGrid({
       {items.map((src) => {
         const selected = same(src, value)
         const [w, h] = sizes?.[src] ?? [0, 0]
+        const preview = versions?.[src] ? `${encode(src)}?v=${versions[src]}` : encode(src)
         return (
           <button
             key={src}
@@ -229,7 +229,7 @@ function ImageGrid({
               selected ? "border-[#A67C52]" : "border-transparent hover:border-[#EADCCB]",
             )}
           >
-            <Image src={encode(src)} alt="" fill sizes="(max-width: 640px) 33vw, 160px" className={deco ? "object-contain p-2" : "object-cover"} />
+            <Image src={preview} alt="" fill sizes="(max-width: 640px) 33vw, 160px" className={deco ? "object-contain p-2" : "object-cover"} />
             {deco && (
               <span className="absolute inset-x-0 bottom-0 truncate bg-white/85 px-1 py-0.5 text-[9px] font-medium text-[#4B5563]">
                 {fileName(src)}

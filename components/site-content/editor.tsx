@@ -58,10 +58,12 @@ export function SiteContentEditor() {
   const [notice, setNotice] = useState<{ type: "ok" | "error"; text: string } | null>(null)
 
   useEffect(() => {
+    const controller = new AbortController()
     ;(async () => {
       try {
-        const res = await fetch("/api/site-content", { cache: "no-store" })
+        const res = await fetch("/api/site-content", { cache: "no-store", signal: controller.signal })
         const data = await res.json()
+        if (controller.signal.aborted) return
         if (!res.ok) throw new Error(data?.error || "Couldn't load content")
         setDefaults(data.defaults ?? {})
         setOverrides(data.overrides ?? {})
@@ -69,11 +71,12 @@ export function SiteContentEditor() {
         setConfigured(data.configured !== false)
         setActive("couple" in (data.defaults ?? {}) ? "couple" : Object.keys(data.defaults ?? {})[0] ?? "")
       } catch (e) {
-        setNotice({ type: "error", text: e instanceof Error ? e.message : "Couldn't load content" })
+        if (!controller.signal.aborted) setNotice({ type: "error", text: e instanceof Error ? e.message : "Couldn't load content" })
       } finally {
-        setIsLoading(false)
+        if (!controller.signal.aborted) setIsLoading(false)
       }
     })()
+    return () => controller.abort()
   }, [])
 
   const groupKeys = useMemo(() => {

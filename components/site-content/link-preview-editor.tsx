@@ -149,7 +149,7 @@ export function LinkPreviewEditor({
   const pickLibraryPhoto = async (src: string) => {
     setError(null)
     try {
-      const path = src.split("/").map((p, i) => (i === 0 ? p : encodeURIComponent(p))).join("/")
+      const path = /^https?:\/\//i.test(src) ? src : src.split("/").map((p, i) => (i === 0 ? p : encodeURIComponent(p))).join("/")
       const blob = await fetch(path).then((r) => {
         if (!r.ok) throw new Error("Couldn't load that photo")
         return r.blob()

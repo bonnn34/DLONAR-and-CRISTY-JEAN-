@@ -120,7 +120,7 @@ export const DEFAULT_DETAILS_SECTION: DetailsSectionContent = {
     title: "Gentle Reminders",
     intro: "A few thoughtful notes to help everyone enjoy our celebration.",
     // placeholders — replace in dashboard → Page Content → Details
-    images: ["/mobile-background/couples (22).webp", "/mobile-background/couples (23).webp", "/mobile-background/couples (24).webp", "/mobile-background/couples (25).webp"],
+    images: ["/mobile-background/couple (22).webp", "/mobile-background/couple (23).webp", "/mobile-background/couple (24).webp", "/mobile-background/couple (25).webp"],
     items: [
       {
         title: "Adults-Only Celebration",

@@ -25,7 +25,7 @@ export interface GalleryContent {
   }
 }
 
-const photo = (n: number): GalleryPhoto => ({ image: `/mobile-background/couples (${n}).webp`, caption: "" })
+const photo = (n: number): GalleryPhoto => ({ image: `/mobile-background/couple (${n}).webp`, caption: "" })
 
 export const DEFAULT_GALLERY: GalleryContent = {
   title: "Gallery",

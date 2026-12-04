@@ -1,6 +1,6 @@
 "use client"
 
-import type { CSSProperties, ReactNode } from "react"
+import { useState, type CSSProperties, type ReactNode } from "react"
 import { ImageIcon, Plus, Trash2, Type } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { AssetField, EyeToggle } from "@/components/site-content/fields"
@@ -188,26 +188,37 @@ export function ImageList({
   /** Media-library tab to open on */
   prefer?: LibraryTab
 }) {
+  // Parent normalizers remove empty image paths. Keep a new slot local until a photo is chosen.
+  const [adding, setAdding] = useState(false)
+  const images = adding && value.length < max ? [...value, ""] : value
   return (
     <div>
       <span className={labelClass}>{label}</span>
       <div className="space-y-1.5">
-        {value.map((src, i) => (
+        {images.map((src, i) => (
           <div key={i} className="flex items-start gap-1.5">
             <span className="mt-2 w-5 shrink-0 text-center text-[11px] font-semibold text-[#9CA3AF]">{i + 1}</span>
             <div className="min-w-0 flex-1">
-              <AssetField value={src} onChange={(v) => onChange(value.map((x, j) => (j === i ? v : x)))} kind="image" prefer={prefer} />
+              <AssetField value={src} onChange={(v) => {
+                if (i === value.length) {
+                  if (!v.trim()) return
+                  onChange([...value, v])
+                  setAdding(false)
+                } else {
+                  onChange(value.map((x, j) => (j === i ? v : x)))
+                }
+              }} kind="image" prefer={prefer} />
             </div>
-            <button type="button" onClick={() => onChange(value.filter((_, j) => j !== i))} className="mt-1.5 rounded p-1 text-[#9CA3AF] hover:bg-red-50 hover:text-red-600" aria-label="Remove">
+            <button type="button" onClick={() => i === value.length ? setAdding(false) : onChange(value.filter((_, j) => j !== i))} className="mt-1.5 rounded p-1 text-[#9CA3AF] hover:bg-red-50 hover:text-red-600" aria-label="Remove">
               <Trash2 className="h-3.5 w-3.5" />
             </button>
           </div>
         ))}
       </div>
-      {value.length < max && (
+      {value.length < max && !adding && (
         <button
           type="button"
-          onClick={() => onChange([...value, ""])}
+          onClick={() => setAdding(true)}
           className="mt-1.5 inline-flex items-center gap-1 rounded-lg border border-dashed border-[#D1D5DB] px-3 py-1.5 text-xs font-semibold text-[#A67C52] hover:border-[#A67C52] hover:bg-[#FFF8F0]"
         >
           <Plus className="h-3.5 w-3.5" /> Add photo

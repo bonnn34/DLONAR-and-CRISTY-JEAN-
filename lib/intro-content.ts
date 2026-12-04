@@ -357,7 +357,7 @@ export function linerBackground(l: EnvelopeContent["liner"], envelope = DEFAULT_
     ? "linear-gradient(115deg, rgba(255,255,255,0) 30%, rgba(255,250,235,0.28) 46%, rgba(255,255,255,0) 62%), "
     : ""
   const grain = svgUrl(
-    "<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' seed='4'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 0.08 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>",
+    "<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' seed='4'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 0.08 0'/></filter><rect width='100%' height='100%' filter='url(#n)'/></svg>",
   )
   return `${sheen}${pattern ? `${pattern}, ` : ""}${grain} 0 0 / 160px 160px, ${base}`
 }
@@ -444,7 +444,7 @@ export function linerPattern(p: LinerPattern, c: string, o: number, image: strin
     case "marble":
       // soft marble veins
       return `${svgUrl(
-        `<svg xmlns='http://www.w3.org/2000/svg' width='300' height='300'><filter id='m'><feTurbulence type='fractalNoise' baseFrequency='0.008 0.03' numOctaves='4' seed='11'/><feColorMatrix type='luminanceToAlpha'/><feComponentTransfer><feFuncA type='table' tableValues='0 0 0 ${o} 0 0 ${o * 0.6} 0'/></feComponentTransfer></filter><rect width='100%' height='100%' fill='${c}' filter='url(%23m)'/></svg>`,
+        `<svg xmlns='http://www.w3.org/2000/svg' width='300' height='300'><filter id='m'><feTurbulence type='fractalNoise' baseFrequency='0.008 0.03' numOctaves='4' seed='11'/><feColorMatrix type='luminanceToAlpha'/><feComponentTransfer><feFuncA type='table' tableValues='0 0 0 ${o} 0 0 ${o * 0.6} 0'/></feComponentTransfer></filter><rect width='100%' height='100%' fill='${c}' filter='url(#m)'/></svg>`,
       )} 0 0 / 300px 300px`
     case "herringbone":
       return svg(24, 24, `<g ${stroke(1.4)}><path d='M0 6l6 6-6 6M12 0l-6 6M12 24l-6-6M12 6l6 6-6 6M24 0l-6 6M24 24l-6-6'/></g>`)
@@ -459,7 +459,7 @@ export function linerPattern(p: LinerPattern, c: string, o: number, image: strin
       return svg(
         32,
         16,
-        `<g ${stroke(1)}><path d='M0 16a16 16 0 0 1 32 0'/><path d='M-16 8a16 16 0 0 1 32 0M16 8a16 16 0 0 1 32 0'/></g><path ${fill2} fill-opacity='${o * 0.35}' d='M4 16a12 12 0 0 1 24 0z'/>`,
+        `<g ${stroke(1)}><path d='M0 16a16 16 0 0 1 32 0'/><path d='M-16 8a16 16 0 0 1 32 0M16 8a16 16 0 0 1 32 0'/></g><path fill='${c2}' fill-opacity='${o * 0.35}' d='M4 16a12 12 0 0 1 24 0z'/>`,
       )
     case "chevron":
       return svg(28, 14, `<path ${stroke(1.6)} d='M0 2l7 7 7-7 7 7 7-7M0 9l7 7 7-7 7 7 7-7' stroke-linejoin='round'/>`)
@@ -483,7 +483,7 @@ export function linerPattern(p: LinerPattern, c: string, o: number, image: strin
       return svg(
         40,
         40,
-        `<path ${fill2} fill-opacity='${o * 0.55}' d='M20 0l20 20-20 20L0 20z'/><path ${stroke(0.7)} d='M0 0l40 40M40 0L0 40' stroke-dasharray='3 3'/>`,
+        `<path fill='${c2}' fill-opacity='${o * 0.55}' d='M20 0l20 20-20 20L0 20z'/><path ${stroke(0.7)} d='M0 0l40 40M40 0L0 40' stroke-dasharray='3 3'/>`,
       )
     case "terrazzo":
       // scattered stone flecks in both colours
