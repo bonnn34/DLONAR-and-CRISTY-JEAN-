@@ -20,7 +20,7 @@ const HAIRLINE = "color-mix(in srgb, var(--color-motif-deep) 14%, transparent)"
 const BG = "var(--color-welcome-bg)"
 
 /** Bundled monogram used if the saved one (e.g. an uploaded Google image) fails to load. */
-const FALLBACK_MONOGRAM = "/monogram/monogram.webp"
+const FALLBACK_MONOGRAM = "/monogram/dlonar-cristy.svg"
 
 /**
  * Monogram through next/image (served from our own domain, so hosts that block direct

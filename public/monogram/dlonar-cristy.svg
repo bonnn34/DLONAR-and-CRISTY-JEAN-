@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img" aria-labelledby="title">
+  <title id="title">Dlonar and Cristy monogram</title>
+  <g fill="none" stroke="#8D5C34">
+    <ellipse cx="100" cy="100" rx="72" ry="86" stroke-width="1.5"/>
+    <ellipse cx="100" cy="100" rx="66" ry="80" stroke-width="0.6"/>
+  </g>
+  <g fill="#8D5C34" font-family="Georgia, 'Times New Roman', serif" text-anchor="middle">
+    <text x="76" y="119" font-size="67">D</text>
+    <text x="125" y="119" font-size="67">C</text>
+    <text x="100" y="151" font-size="24" font-style="italic">&amp;</text>
+  </g>
+</svg>

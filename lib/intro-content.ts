@@ -150,7 +150,7 @@ export const DEFAULT_LOADING_SCREEN: LoadingScreenContent = {
   backdrop: DEFAULT_LOADER_BACKDROP,
   showMonogram: true,
   saveTheDate: { show: true, ...art({ image: "/decoration/saveTheDate.png", text: "Save the Date" }) },
-  names: { show: true, ...art({ image: "/decoration/coupleNamenew.webp", text: "{groomNickname} & {brideNickname}" }) },
+  names: { show: true, ...art({ mode: "text", text: "{groomNickname} & {brideNickname}", font: "seasons" }) },
   showVenue: true,
   venueLabel: "Venue",
   showGhostDate: true,
@@ -176,7 +176,7 @@ export const DEFAULT_ENVELOPE: EnvelopeContent = {
     showDate: true,
     dateStyle: "numeric",
     invited: "You are Invited",
-    names: art({ image: "/decoration/coupleNamenew.webp", text: "{groomNickname} & {brideNickname}" }),
+    names: art({ mode: "text", text: "{groomNickname} & {brideNickname}", font: "seasons" }),
     message: "",
     showVenue: false,
     footer: "",
@@ -200,7 +200,7 @@ export const DEFAULT_HERO: HeroContent = {
   overlay: "medium",
   showTagline: true,
   tagline: "Together with our families, we joyfully invite you to witness our union.",
-  names: art({ image: "/decoration/coupleNamenew.webp", text: "{groomNickname} & {brideNickname}" }),
+  names: art({ mode: "text", text: "{groomNickname} & {brideNickname}", font: "seasons" }),
   showDate: true,
   showVenue: true,
   showClosing: true,
@@ -228,6 +228,13 @@ function fill<T>(defaults: T, raw: unknown): T {
 
 const oneOf = <T extends string>(v: string, list: readonly T[], d: T): T => ((list as readonly string[]).includes(v) ? (v as T) : d)
 const fixArt = (a: TitleArt): TitleArt => ({ ...a, mode: a.mode === "text" ? "text" : "image", font: oneOf(a.font, TITLE_FONTS, "script") })
+/** The cloned name image contains Joy & Vester; use the current names for older saved settings too. */
+function fixNamesArt(a: TitleArt): TitleArt {
+  const fixed = fixArt(a)
+  return fixed.mode === "image" && /^\/decoration\/coupleNamenew\.(?:webp|png)(?:[?#].*)?$/.test(fixed.image)
+    ? { ...fixed, mode: "text", image: "", font: "seasons" }
+    : fixed
+}
 const clamp = (n: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, Number.isFinite(n) ? n : lo))
 
 /** Older saves had a single `background` colour: keep it as "My colours". */
@@ -246,7 +253,7 @@ export function normalizeLoadingScreen(raw: unknown): LoadingScreenContent {
     backdrop: backdropFrom(raw, DEFAULT_LOADER_BACKDROP),
     seconds: clamp(c.seconds, 2, 30),
     saveTheDate: { ...c.saveTheDate, ...fixArt(c.saveTheDate) },
-    names: { ...c.names, ...fixArt(c.names) },
+    names: { ...c.names, ...fixNamesArt(c.names) },
     messages: c.messages.filter((m) => m.trim()),
   }
 }
@@ -275,7 +282,7 @@ export function normalizeEnvelope(raw: unknown): EnvelopeContent {
     look: c.look === "classic" ? "classic" : "realistic",
     seal: { ...c.seal, style: c.seal.style === "image" ? "image" : "css" },
     liner: { ...c.liner, pattern: linerPatternFrom(raw), opacity: clamp(c.liner.opacity, 0, 1) },
-    letter: { ...c.letter, names: fixArt(c.letter.names), dateStyle: c.letter.dateStyle === "long" ? "long" : "numeric" },
+    letter: { ...c.letter, names: fixNamesArt(c.letter.names), dateStyle: c.letter.dateStyle === "long" ? "long" : "numeric" },
     photos: { layout: photoLayoutFrom(raw, c.photos.layout), images: c.photos.images.filter(Boolean).slice(0, 3) },
   }
 }
@@ -301,7 +308,7 @@ export function normalizeHero(raw: unknown): HeroContent {
     ...c,
     backdrop,
     overlay: oneOf(c.overlay, ["light", "medium", "dark"] as const, "medium"),
-    names: fixArt(c.names),
+    names: fixNamesArt(c.names),
   }
 }
 

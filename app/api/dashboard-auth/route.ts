@@ -10,7 +10,11 @@ import {
 export async function POST(request: NextRequest) {
   if (!isDashboardPasswordConfigured()) {
     return NextResponse.json(
-      { error: "Dashboard password isn't set. Add DASHBOARD_PASSWORD to .env.local." },
+      {
+        error: process.env.VERCEL
+          ? "Dashboard password isn't set. Add DASHBOARD_PASSWORD in Vercel > Project Settings > Environment Variables, then redeploy."
+          : "Dashboard password isn't set. Add DASHBOARD_PASSWORD to .env.local and restart the development server.",
+      },
       { status: 503 },
     )
   }

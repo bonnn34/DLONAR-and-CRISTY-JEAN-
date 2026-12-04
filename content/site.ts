@@ -48,7 +48,7 @@ export const siteConfig = {
     brideNickname: "CRISTY",
     groom: "SGT. DLONAR BIMBO D. ABARA",
     groomNickname: "DLONAR",
-    monogram: "/monogram/monogram.webp",
+    monogram: "/monogram/dlonar-cristy.svg",
     backgroundMusic:"/background_music/Mike Mains & The Branches - I Love You Always Forever (Lyric Video).mp3",
     // Link preview shown when the invitation link is shared (Messenger, Facebook, Viber, WhatsApp…).
     // Leave title/description empty to generate them from the names and date.
@@ -64,7 +64,7 @@ export const siteConfig = {
   // Link to that backend's spreadsheet, shown as "Open Spreadsheet" in the dashboard (leave "" to hide).
   spreadsheetUrl: "",
   wedding: {
-    date: "January 20, 2027",
+    date: "January 11, 2027",
     time: "1:30 PM",
     venue: "Mary Mediatrix of All Grace Parish of Ichon",
     tagline: "are getting married!",
@@ -122,8 +122,8 @@ export const siteConfig = {
     location: "Mary Mediatrix of All Grace Parish of Ichon",
     venue: "Ichon, Macrohon, Southern Leyte",
     map: "https://maps.app.goo.gl/8UU26yCDYDTEFMhx6",
-    date: "January 20, 2027",
-    day: "Wednesday",
+    date: "January 11, 2027",
+    day: "Monday",
     time: "1:30 PM",
     entourageTime: "12:30 PM",
     guestsTime: "1:00 PM",
@@ -136,8 +136,8 @@ export const siteConfig = {
     location: "Coastal Gatherings by Villa Romana",
     venue: "Ruperto K. Kangleon St, Brgy. Isagani, Maasin, Southern Leyte",
     map: "https://maps.app.goo.gl/HvjnFtrLKFF8Hy3B7",
-    date: "January 20, 2027",
-    day: "Wednesday",
+    date: "January 11, 2027",
+    day: "Monday",
     time: "To follow",
     // made from public/Details/reception (1).jpg, (1).png, (2).png by `pnpm images:webp`
     image: ["/images/reception1-d.webp", "/images/reception2-d.webp", "/images/reception3-d.webp"],

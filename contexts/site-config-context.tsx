@@ -19,8 +19,8 @@ interface SiteConfigContextValue {
 
 const SiteConfigContext = createContext<SiteConfigContextValue | null>(null)
 
-export function SiteConfigProvider({ children }: { children: ReactNode }) {
-  const [siteConfig, setSiteConfig] = useState<SiteConfig>(() => fillPlaceholders(defaultSiteConfig))
+export function SiteConfigProvider({ children, initialConfig }: { children: ReactNode; initialConfig?: SiteConfig }) {
+  const [siteConfig, setSiteConfig] = useState<SiteConfig>(() => fillPlaceholders(initialConfig ?? defaultSiteConfig))
   const [isLoading, setIsLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
 

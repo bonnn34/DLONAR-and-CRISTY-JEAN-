@@ -187,7 +187,7 @@ export default async function RootLayout({
       <body
         className={`${inter.variable} ${greatVibes.variable} font-inter antialiased text-foreground`}
       >
-        <ClientLayout>
+        <ClientLayout initialConfig={siteConfig}>
           {children}
         </ClientLayout>
         <Analytics />
