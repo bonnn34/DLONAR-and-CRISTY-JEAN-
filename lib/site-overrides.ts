@@ -29,7 +29,7 @@ export const GROUP_INFO: Record<string, { label: string; hint?: string }> = {
   timeline: { label: "Wedding Timeline", hint: "Moments, times, icons, closing words" },
   sectionBackgrounds: { label: "Section Backgrounds", hint: "Colour, pattern, texture or photo per section" },
   navMenu: { label: "Navigation Menu", hint: "Menu photo and text lines" },
-  decorations: { label: "Corner Decorations", hint: "Show/hide or upload the flower corners" },
+  decorations: { label: "Corner Decorations", hint: "Images, opacity, size and position" },
   ceremony: { label: "Ceremony", hint: "Location, time, map and photos" },
   detailsSection: { label: "Details section", hint: "Layout, attire guide and reminders" },
   reception: { label: "Reception", hint: "Location, time, map and photos" },

@@ -90,7 +90,7 @@ export const CONTENT_USAGE: Record<string, Usage> = {
   "navMenu.showVenue": { places: ["Navigation menu"], note: "Venue, date and time at the bottom of the menu." },
 
   // Corner decorations
-  decorations: { places: ["Loading screen", "Invitation envelope", "Details", "Love Story", "Couple Video", "Gallery", "Entourage", "FAQ", "Book of Guests", "Footer"], note: "Flower images in the corners of the sections. Switch “Show” off to hide them everywhere; upload an image to replace one corner, or clear it to hide only that corner." },
+  decorations: { places: ["Loading screen", "Invitation envelope", "Details", "Love Story", "Couple Video", "Gallery", "Entourage", "FAQ", "Book of Guests", "Footer"], note: "Flower images and their opacity, size and position throughout the invitation. Switch Show off to hide them everywhere; replace or clear a corner image individually. Size scales each section's original responsive size; positive horizontal offsets move right and positive vertical offsets move down." },
   "decorations.show": { places: ["All sections"], note: "Off hides every corner flower on the invitation (Details and Love Story included)." },
 
   // Love Story

@@ -4,6 +4,7 @@ import React, { useEffect, useMemo, useRef, useState, type CSSProperties } from 
 import { motion, useReducedMotion } from 'motion/react';
 import { useSiteConfig } from '@/hooks/use-site-config';
 import { useCornerDecorations } from '@/hooks/use-corner-decorations';
+import { CornerDecoration } from "@/components/corner-decoration"
 import { parseWeddingDate } from '@/lib/wedding-date';
 import { splitVenueLines } from '@/lib/utils';
 import { InviteParticles } from '@/components/loader/InviteParticles';
@@ -169,19 +170,19 @@ export const LoadingScreen: React.FC<LoadingScreenProps> = ({ onComplete, onFade
 
       <div className="loading-screen__corner loading-screen__corner--tl pointer-events-none" aria-hidden="true">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        {corners.topLeft && <img src={corners.topLeft} alt="" className={CORNER_DECO_CLASS} />}
+        {corners.topLeft && <CornerDecoration corner="topLeft" src={corners.topLeft} alt="" className={CORNER_DECO_CLASS} />}
       </div>
       <div className="loading-screen__corner loading-screen__corner--tr pointer-events-none" aria-hidden="true">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        {corners.topRight && <img src={corners.topRight} alt="" className={CORNER_DECO_CLASS} />}
+        {corners.topRight && <CornerDecoration corner="topRight" src={corners.topRight} alt="" className={CORNER_DECO_CLASS} />}
       </div>
       <div className="loading-screen__corner loading-screen__corner--bl pointer-events-none" aria-hidden="true">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        {corners.bottomLeft && <img src={corners.bottomLeft} alt="" className={CORNER_DECO_CLASS} />}
+        {corners.bottomLeft && <CornerDecoration corner="bottomLeft" src={corners.bottomLeft} alt="" className={CORNER_DECO_CLASS} />}
       </div>
       <div className="loading-screen__corner loading-screen__corner--br pointer-events-none" aria-hidden="true">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        {corners.bottomRight && <img src={corners.bottomRight} alt="" className={CORNER_DECO_CLASS} />}
+        {corners.bottomRight && <CornerDecoration corner="bottomRight" src={corners.bottomRight} alt="" className={CORNER_DECO_CLASS} />}
       </div>
 
       {c.showGhostDate && (

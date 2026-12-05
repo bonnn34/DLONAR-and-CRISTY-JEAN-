@@ -22,6 +22,7 @@ import { MobileSectionPicker } from "@/components/site-content/section-picker"
 import { SectionBackgroundsEditor } from "@/components/site-content/section-backgrounds-editor"
 import { TimelineEditor } from "@/components/site-content/timeline-editor"
 import { EntourageEditor } from "@/components/site-content/entourage-editor"
+import { DecorationsEditor } from "@/components/site-content/decorations-editor"
 
 type Groups = Record<string, { label: string; hint?: string }>
 
@@ -254,6 +255,8 @@ export function SiteContentEditor() {
               <RsvpEditor values={current} onChange={setGroup} />
             ) : active === "detailsTab" ? (
               <DetailsEditor values={current} onChange={setGroup} />
+            ) : active === "decorations" ? (
+              <DecorationsEditor value={current.decorations} onChange={(v) => setGroup("decorations", v)} />
             ) : active === "registry" ? (
               <RegistryEditor value={current.registry} onChange={(v) => setGroup("registry", v)} />
             ) : active === "entourage" ? (

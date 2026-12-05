@@ -5,6 +5,7 @@ import { useState, useEffect, type ReactNode } from "react"
 import { QRCodeSVG } from "qrcode.react"
 import { useSiteConfig } from "@/hooks/use-site-config"
 import { useCornerDecorations } from "@/hooks/use-corner-decorations"
+import { CornerDecoration } from "@/components/corner-decoration"
 import Image from "next/image"
 import { DEFAULT_DETAILS_SECTION, type DetailsSectionContent, type PaletteColor } from "@/lib/details-content"
 import localFont from "next/font/local"
@@ -819,7 +820,7 @@ export function Details() {
         {/* Corner decorations */}
         <div className="pointer-events-none absolute left-0 top-0 z-10">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          {corners.topLeft && <img
+          {corners.topLeft && <CornerDecoration corner="topLeft"
             loading="lazy"
             decoding="async"
             src={corners.topLeft}
@@ -829,7 +830,7 @@ export function Details() {
         </div>
         <div className="pointer-events-none absolute right-0 top-0 z-10">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          {corners.topRight && <img
+          {corners.topRight && <CornerDecoration corner="topRight"
             loading="lazy"
             decoding="async"
             src={corners.topRight}
@@ -839,7 +840,7 @@ export function Details() {
         </div>
         <div className="pointer-events-none absolute bottom-0 left-0 z-10">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          {corners.bottomLeft && <img
+          {corners.bottomLeft && <CornerDecoration corner="bottomLeft"
             loading="lazy"
             decoding="async"
             src={corners.bottomLeft}
@@ -849,7 +850,7 @@ export function Details() {
         </div>
         <div className="pointer-events-none absolute bottom-0 right-0 z-10">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          {corners.bottomRight && <img
+          {corners.bottomRight && <CornerDecoration corner="bottomRight"
             loading="lazy"
             decoding="async"
             src={corners.bottomRight}

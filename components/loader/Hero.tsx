@@ -14,6 +14,7 @@ import {
 } from 'motion/react';
 import { useSiteConfig } from '@/hooks/use-site-config';
 import { useCornerDecorations } from '@/hooks/use-corner-decorations';
+import { CornerDecoration } from "@/components/corner-decoration"
 import { parseWeddingDate } from '@/lib/wedding-date';
 import { InviteParticles } from '@/components/loader/InviteParticles';
 import { TitleArt } from '@/components/title-art';
@@ -561,19 +562,19 @@ export const Hero: React.FC<HeroProps> = ({
 
       <div className="env-invite-corner env-invite-corner--tl pointer-events-none" aria-hidden="true">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        {corners.topLeft && <img src={corners.topLeft} alt="" className={CORNER_DECO_CLASS} />}
+        {corners.topLeft && <CornerDecoration corner="topLeft" src={corners.topLeft} alt="" className={CORNER_DECO_CLASS} />}
       </div>
       <div className="env-invite-corner env-invite-corner--tr pointer-events-none" aria-hidden="true">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        {corners.topRight && <img src={corners.topRight} alt="" className={CORNER_DECO_CLASS} />}
+        {corners.topRight && <CornerDecoration corner="topRight" src={corners.topRight} alt="" className={CORNER_DECO_CLASS} />}
       </div>
       <div className="env-invite-corner env-invite-corner--bl pointer-events-none" aria-hidden="true">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        {corners.bottomLeft && <img src={corners.bottomLeft} alt="" className={CORNER_DECO_CLASS} />}
+        {corners.bottomLeft && <CornerDecoration corner="bottomLeft" src={corners.bottomLeft} alt="" className={CORNER_DECO_CLASS} />}
       </div>
       <div className="env-invite-corner env-invite-corner--br pointer-events-none" aria-hidden="true">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        {corners.bottomRight && <img src={corners.bottomRight} alt="" className={CORNER_DECO_CLASS} />}
+        {corners.bottomRight && <CornerDecoration corner="bottomRight" src={corners.bottomRight} alt="" className={CORNER_DECO_CLASS} />}
       </div>
 
       {c.showGhostDate && (
@@ -687,7 +688,7 @@ export const Hero: React.FC<HeroProps> = ({
                       {c.letter.invited && <span className="env-invite-letter-invited">{c.letter.invited}</span>}
                       <TitleArt
                         art={c.letter.names}
-                        color="var(--env-ui-brand)"
+                        color="var(--env-letter-ink)"
                         label={coupleNames}
                         className={
                           c.letter.names.mode === 'text'

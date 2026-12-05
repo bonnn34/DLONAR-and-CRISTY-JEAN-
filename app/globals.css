@@ -807,7 +807,7 @@ body {
 @media (max-width: 640px) {
   /* nothing wider than the screen: every flex/grid child may shrink */
   .content-editor {
-    overflow-x: hidden;
+    overflow-x: clip;
   }
   .content-editor .flex > *,
   .content-editor .grid > * {

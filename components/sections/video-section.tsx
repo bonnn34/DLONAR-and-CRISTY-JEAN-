@@ -5,6 +5,8 @@ import localFont from "next/font/local"
 import { motion } from "motion/react"
 import { useSiteConfig } from "@/hooks/use-site-config"
 import { useCornerDecorations } from "@/hooks/use-corner-decorations"
+import type { Corner as DecorationCorner } from "@/lib/decorations"
+import { CornerDecoration } from "@/components/corner-decoration"
 import { layeredSectionTitleSize, sectionType } from "@/lib/section-typography"
 import { VideoPlayer } from "@/components/video-player"
 import type { VideoSectionContent } from "@/lib/video-content"
@@ -43,12 +45,12 @@ function OrnamentalDivider() {
   )
 }
 
-function Corner({ src, className }: { src: string; className: string }) {
+function Corner({ src, className, corner }: { src: string; className: string; corner: DecorationCorner }) {
   if (!src) return null
   return (
     <div className={`pointer-events-none absolute ${className}`}>
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img loading="lazy" decoding="async" src={src} alt="" className={CORNER_DECO_CLASS} />
+      <CornerDecoration corner={corner} loading="lazy" decoding="async" src={src} alt="" className={CORNER_DECO_CLASS} />
     </div>
   )
 }
@@ -80,10 +82,10 @@ export function VideoSection({
       className={`${theSeasons.variable} ${aboveTheBeyond.variable} relative overflow-hidden px-4 pb-12 pt-10 sm:pb-14 sm:pt-12 md:pb-20 md:pt-16`}
       style={{ background: "var(--color-welcome-bg)" }}
     >
-      <Corner src={corners.topLeft} className="left-0 top-0 z-10" />
-      <Corner src={corners.topRight} className="right-0 top-0 z-10" />
-      {bottomCorners && <Corner src={corners.bottomLeft} className="bottom-0 left-0 z-10" />}
-      {bottomCorners && <Corner src={corners.bottomRight} className="bottom-0 right-0 z-10" />}
+      <Corner corner="topLeft" src={corners.topLeft} className="left-0 top-0 z-10" />
+      <Corner corner="topRight" src={corners.topRight} className="right-0 top-0 z-10" />
+      {bottomCorners && <Corner corner="bottomLeft" src={corners.bottomLeft} className="bottom-0 left-0 z-10" />}
+      {bottomCorners && <Corner corner="bottomRight" src={corners.bottomRight} className="bottom-0 right-0 z-10" />}
 
       <div className="relative z-20 mx-auto max-w-5xl">
         {/* Header */}

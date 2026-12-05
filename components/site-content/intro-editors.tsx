@@ -221,7 +221,9 @@ export function EnvelopeEditor({ value, onChange, monogram }: { value: Json; onC
         <div className="mt-2.5 grid gap-2.5 sm:grid-cols-2">
           <ColorField label="Envelope" value={c.envelopeColor} onChange={(envelopeColor) => save({ envelopeColor })} />
           <ColorField label="Letter paper" value={c.letter.paperColor} onChange={(paperColor) => letter({ paperColor })} allowEmpty />
+          <ColorField label="Letter text" value={c.letter.textColor} onChange={(textColor) => letter({ textColor })} allowEmpty />
         </div>
+        <p className="mt-2 text-[11px] text-[#9CA3AF]">Letter text colours the names and writing on the paper. Leave empty to use the theme's body text colour.</p>
       </Panel>
 
       <Panel icon={ImageIcon} title="Background" info="envelope" hint="Moving photos, plain or slideshow">

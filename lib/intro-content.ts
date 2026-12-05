@@ -106,6 +106,8 @@ export interface EnvelopeContent {
   }
   letter: {
     paperColor: string
+    /** Empty uses the theme's body text colour, independently of borders and tints. */
+    textColor: string
     showMonogram: boolean
     label: string
     showDate: boolean
@@ -184,6 +186,7 @@ export const DEFAULT_ENVELOPE: EnvelopeContent = {
   liner: { pattern: "none", base: "", color: "#D9B66F", color2: "", image: "", opacity: 0.55, foil: true },
   letter: {
     paperColor: "",
+    textColor: "",
     showMonogram: false,
     label: "Save the Date",
     showDate: true,
@@ -386,6 +389,7 @@ export function envelopeCssVars(c: EnvelopeContent, monogram = ""): Record<strin
     "--env-seal-shadow": `color-mix(in srgb, ${wax} 48%, #2a1a04)`,
     "--env-liner": linerBackground(c.liner, env, monogram),
     "--env-liner-opacity": c.liner.pattern === "none" && !HEX.test(c.liner.base.trim()) ? "0" : "1",
+    "--env-letter-ink": safeColor(c.letter.textColor, "var(--color-welcome-text)"),
   }
   if (HEX.test(c.letter.paperColor.trim())) vars["--env-paper"] = c.letter.paperColor.trim()
   return vars

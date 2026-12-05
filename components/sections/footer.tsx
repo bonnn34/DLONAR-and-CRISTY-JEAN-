@@ -6,6 +6,7 @@ import localFont from "next/font/local"
 import { Instagram, Twitter, Facebook, Music2 } from "lucide-react"
 import { useSiteConfig } from "@/hooks/use-site-config"
 import { useCornerDecorations } from "@/hooks/use-corner-decorations"
+import { CornerDecoration } from "@/components/corner-decoration"
 import { sectionType } from "@/lib/section-typography"
 import { cinzel } from "@/lib/fonts"
 
@@ -230,7 +231,7 @@ export function Footer() {
         {/* Corner decorations */}
         <div className="pointer-events-none absolute left-0 top-0 z-10">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          {corners.topLeft && <img
+          {corners.topLeft && <CornerDecoration corner="topLeft"
             loading="lazy"
             decoding="async"
             src={corners.topLeft}
@@ -240,7 +241,7 @@ export function Footer() {
         </div>
         <div className="pointer-events-none absolute right-0 top-0 z-10">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          {corners.topRight && <img
+          {corners.topRight && <CornerDecoration corner="topRight"
             loading="lazy"
             decoding="async"
             src={corners.topRight}
@@ -250,7 +251,7 @@ export function Footer() {
         </div>
         <div className="pointer-events-none absolute bottom-0 left-0 z-10">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          {corners.bottomLeft && <img
+          {corners.bottomLeft && <CornerDecoration corner="bottomLeft"
             loading="lazy"
             decoding="async"
             src={corners.bottomLeft}
@@ -260,7 +261,7 @@ export function Footer() {
         </div>
         <div className="pointer-events-none absolute bottom-0 right-0 z-10">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          {corners.bottomRight && <img
+          {corners.bottomRight && <CornerDecoration corner="bottomRight"
             loading="lazy"
             decoding="async"
             src={corners.bottomRight}

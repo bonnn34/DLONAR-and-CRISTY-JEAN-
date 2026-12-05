@@ -6,6 +6,8 @@ import { motion } from "motion/react"
 import { StorySection } from "@/components/StorySection"
 import { useSiteConfig } from "@/hooks/use-site-config"
 import { useCornerDecorations } from "@/hooks/use-corner-decorations"
+import type { Corner as DecorationCorner } from "@/lib/decorations"
+import { CornerDecoration } from "@/components/corner-decoration"
 import { DEFAULT_LOVE_STORY, imageSide, storyPhotoAspect, type LoveStoryContent, type StoryChapter } from "@/lib/love-story-content"
 import { layeredSectionTitleSize, sectionType } from "@/lib/section-typography"
 
@@ -85,12 +87,12 @@ function LoveStoryTitle({ title, subtitle }: { title: string; subtitle: string }
   )
 }
 
-function Corner({ src, className }: { src: string; className: string }) {
+function Corner({ src, className, corner }: { src: string; className: string; corner: DecorationCorner }) {
   if (!src) return null
   return (
     <div className={`pointer-events-none absolute ${className}`}>
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img loading="lazy" decoding="async" src={src} alt="" className={CORNER_DECO_CLASS} />
+      <CornerDecoration corner={corner} loading="lazy" decoding="async" src={src} alt="" className={CORNER_DECO_CLASS} />
     </div>
   )
 }
@@ -115,8 +117,8 @@ export function LoveStory() {
         className="relative px-4 pb-2 pt-8 text-center sm:pt-10 md:pt-12"
         style={{ background: "var(--color-welcome-bg)" }}
       >
-        <Corner src={deco.topRight} className="right-0 top-0 z-10" />
-        <Corner src={deco.topLeft} className="left-0 top-0 z-10" />
+        <Corner corner="topRight" src={deco.topRight} className="right-0 top-0 z-10" />
+        <Corner corner="topLeft" src={deco.topLeft} className="left-0 top-0 z-10" />
         <motion.div
           className="relative z-20 mx-auto max-w-5xl @container/love-story"
           initial={{ opacity: 0, y: 24 }}
@@ -167,8 +169,8 @@ export function LoveStory() {
         className="relative px-4 pb-16 pt-8 text-center sm:pb-20 sm:pt-10 md:pb-24 md:pt-12"
         style={{ background: "var(--color-welcome-bg)" }}
       >
-        <Corner src={deco.bottomLeft} className="bottom-0 left-0 z-20" />
-        <Corner src={deco.bottomRight} className="bottom-0 right-0 z-20" />
+        <Corner corner="bottomLeft" src={deco.bottomLeft} className="bottom-0 left-0 z-20" />
+        <Corner corner="bottomRight" src={deco.bottomRight} className="bottom-0 right-0 z-20" />
         <motion.div
           className="relative z-20"
           initial={{ opacity: 0, y: 20 }}

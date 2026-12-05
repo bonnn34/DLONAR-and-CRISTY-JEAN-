@@ -302,7 +302,7 @@ export function EnvelopePreview({ c, monogram }: { c: EnvelopeContent; monogram:
             className="absolute left-1/2 top-[-22%] flex h-[78%] w-[58%] -translate-x-1/2 items-start justify-center rounded-sm pt-[6%] shadow"
             style={{ background: "var(--env-paper, #FFF8EE)", backgroundColor: /^#[0-9a-f]{6}$/i.test(c.letter.paperColor) ? c.letter.paperColor : "#FFF8EE" }}
           >
-            <span className="text-[8px] uppercase tracking-[0.2em] text-[#7A6555]">{c.letter.label || "Save the Date"}</span>
+            <span className="text-[8px] uppercase tracking-[0.2em]" style={{ color: "var(--env-letter-ink)" }}>{c.letter.label || "Save the Date"}</span>
           </div>
           {/* front pocket */}
           <div className="absolute inset-0 rounded-[3px]" style={{ background: "var(--env-base)", clipPath: "polygon(0 30%, 50% 62%, 100% 30%, 100% 100%, 0 100%)" }} />
@@ -359,7 +359,7 @@ function RealisticPreview({ c, monogram }: { c: EnvelopeContent; monogram: strin
             className="absolute left-1/2 top-[-24%] flex h-[80%] w-[56%] -translate-x-1/2 justify-center rounded-sm pt-[6%] shadow"
             style={{ background: /^#[0-9a-f]{6}$/i.test(c.letter.paperColor) ? c.letter.paperColor : "#FFF8EE" }}
           >
-            <span className="text-[8px] uppercase tracking-[0.2em] text-[#7A6555]">{c.letter.label || "Save the Date"}</span>
+            <span className="text-[8px] uppercase tracking-[0.2em]" style={{ color: "var(--env-letter-ink)" }}>{c.letter.label || "Save the Date"}</span>
           </div>
           <div className="absolute inset-0"><EnvelopeFront p={p} /></div>
         </div>

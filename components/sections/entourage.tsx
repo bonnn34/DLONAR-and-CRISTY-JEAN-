@@ -7,6 +7,7 @@ import { catKey, normalizeEntourage, type EntourageBlock } from "@/lib/entourage
 import localFont from "next/font/local"
 import { useSiteConfig } from "@/hooks/use-site-config"
 import { useCornerDecorations } from "@/hooks/use-corner-decorations"
+import { CornerDecoration } from "@/components/corner-decoration"
 import { layeredSectionTitleSize, sectionType } from "@/lib/section-typography"
 import { cinzel } from "@/lib/fonts"
 
@@ -417,7 +418,7 @@ export function Entourage() {
               className={`pointer-events-none absolute z-10 ${k.startsWith("top") ? "top-0" : "bottom-0"} ${k.endsWith("Left") ? "left-0" : "right-0"}`}
             >
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img loading="lazy" decoding="async" src={corners[k]} alt="" className={CORNER_DECO_CLASS} />
+              <CornerDecoration corner={k} loading="lazy" decoding="async" src={corners[k]} alt="" className={CORNER_DECO_CLASS} />
             </div>
           ) : null,
         )}
