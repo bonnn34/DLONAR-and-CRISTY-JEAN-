@@ -61,6 +61,7 @@ export const CONTENT_USAGE: Record<string, Usage> = {
   // Opening
   openingCard: { places: ["Opening card"], note: "Layer 1 (optional): a card tied with a ribbon. Guests tap it, the bow unties and the card opens like two doors onto the loading screen." },
   loadingScreen: { places: ["Loading screen"], note: "The first screen guests see while the invitation loads." },
+  "loadingScreen.colors": { places: ["Loading screen"], note: "Text, monogram, progress bar, background, glow and particles for the loading screen only. Older saves start with the current site theme; saving this section stores its own colours." },
   envelope: { places: ["Invitation envelope"], note: "The envelope guests open by tapping the seal. The preview at the top shows your colours, seal and pattern." },
   hero: { places: ["Hero"], note: "The big photo section at the top of the invitation." },
 

@@ -2,11 +2,13 @@
   --loading-accent: var(--color-motif-deep);
   --loading-highlight: var(--color-welcome-green);
   --loading-soft: var(--color-motif-accent);
-  background: var(--color-motif-cream);
+  --loading-monogram: var(--loading-accent);
+  --loading-background: var(--color-motif-cream);
+  background: var(--loading-background);
 }
 
 .loading-screen__brand-mask {
-  background-color: var(--loading-accent);
+  background-color: var(--loading-monogram);
   -webkit-mask-image: var(--brand-mask-image);
   mask-image: var(--brand-mask-image);
   -webkit-mask-repeat: no-repeat;
@@ -19,10 +21,6 @@
 
 .loading-screen__particles {
   z-index: 0;
-  --particle-1: var(--color-motif-deep);
-  --particle-2: var(--color-motif-accent);
-  --particle-3: var(--color-welcome-green);
-  --particle-4: var(--color-motif-medium);
 }
 
 .loading-screen__corner {
@@ -300,7 +298,7 @@
     90deg,
     color-mix(in srgb, var(--loading-highlight) 88%, white) 0%,
     var(--loading-highlight) 45%,
-    color-mix(in srgb, var(--loading-highlight) 72%, var(--color-motif-cream)) 100%
+    color-mix(in srgb, var(--loading-highlight) 72%, var(--loading-background)) 100%
   );
   box-shadow: 0 0 12px color-mix(in srgb, var(--loading-highlight) 45%, transparent);
   transition: width 0.28s ease-out;

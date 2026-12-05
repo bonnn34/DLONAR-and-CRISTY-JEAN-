@@ -272,7 +272,7 @@ export function SiteContentEditor() {
             ) : active === "openingCard" ? (
               <OpeningCardEditor value={current.openingCard} onChange={(v) => setGroup("openingCard", v)} />
             ) : active === "loadingScreen" ? (
-              <LoadingScreenEditor value={current.loadingScreen} onChange={(v) => setGroup("loadingScreen", v)} />
+              <LoadingScreenEditor value={current.loadingScreen} theme={merge(defaults.theme, overrides.theme)} onChange={(v) => setGroup("loadingScreen", v)} />
             ) : active === "envelope" ? (
               <EnvelopeEditor
                 value={current.envelope}

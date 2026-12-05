@@ -9,7 +9,7 @@ import { splitVenueLines } from '@/lib/utils';
 import { InviteParticles } from '@/components/loader/InviteParticles';
 import { TitleArt } from '@/components/title-art';
 import { SceneBackdrop } from '@/components/scene-backdrop';
-import { normalizeLoadingScreen } from '@/lib/intro-content';
+import { loadingScreenCssVars, normalizeLoadingScreen } from '@/lib/intro-content';
 import './loading-screen.css';
 
 interface LoadingScreenProps {
@@ -37,7 +37,8 @@ function brandMaskStyle(src: string): CSSProperties {
 
 export const LoadingScreen: React.FC<LoadingScreenProps> = ({ onComplete, onFadeStart }) => {
   const siteConfig = useSiteConfig();
-  const c = useMemo(() => normalizeLoadingScreen(siteConfig.loadingScreen), [siteConfig.loadingScreen]);
+  const c = useMemo(() => normalizeLoadingScreen(siteConfig.loadingScreen, siteConfig.theme), [siteConfig.loadingScreen, siteConfig.theme]);
+  const colorVars = loadingScreenCssVars(c, siteConfig.theme);
   const TOTAL_DURATION_MS = c.seconds * 1000;
   const messages = c.showMessages && c.messages.length > 0 ? c.messages : [];
   const MESSAGE_HOLD_MS = TOTAL_DURATION_MS / Math.max(1, messages.length);
@@ -148,14 +149,19 @@ export const LoadingScreen: React.FC<LoadingScreenProps> = ({ onComplete, onFade
         duration: reduceMotion ? 0.2 : FADE_OUT_MS / 1000,
         ease: entryEase,
       }}
-      style={{ pointerEvents: fadeOut ? 'none' : 'auto' }}
+      style={{ ...colorVars, pointerEvents: fadeOut ? 'none' : 'auto' } as CSSProperties}
     >
       {/* Background: marquee photos, plain colours or a slideshow (dashboard → Loading Screen) */}
       <SceneBackdrop bg={c.backdrop} />
 
       {!reduceMotion && c.showParticles && (
         <div className="loading-screen__particles absolute inset-0 pointer-events-none">
-          <InviteParticles count={28} />
+          <InviteParticles count={28} palette={[
+            colorVars['--loading-accent'],
+            colorVars['--loading-soft'],
+            colorVars['--loading-highlight'],
+            colorVars['--loading-particles'],
+          ]} />
         </div>
       )}
 

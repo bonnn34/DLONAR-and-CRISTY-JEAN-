@@ -5,6 +5,7 @@ import { cn } from "@/lib/utils"
 import { ValueField, type Json } from "@/components/site-content/fields"
 import { Panel } from "@/components/site-content/details-editor"
 import { BackdropEditor } from "@/components/site-content/backdrop-editor"
+import { SceneBackdrop } from "@/components/scene-backdrop"
 import {
   Choice,
   ColorField,
@@ -22,6 +23,8 @@ import {
   normalizeHero,
   normalizeLoadingScreen,
   normalizeOpeningCard,
+  loadingScreenColorDefaults,
+  loadingScreenCssVars,
   linerBackground,
   TWO_TONE_PATTERNS,
   type OpeningCardContent,
@@ -35,12 +38,52 @@ import {
 
 /* ---------- Loading Screen ---------- */
 
-export function LoadingScreenEditor({ value, onChange }: { value: Json; onChange: (v: Json) => void }) {
-  const c = normalizeLoadingScreen(value)
+export function LoadingScreenEditor({ value, onChange, theme }: { value: Json; onChange: (v: Json) => void; theme?: Json }) {
+  const c = normalizeLoadingScreen(value, theme)
+  const vars = loadingScreenCssVars(c, theme)
   const save = (p: Partial<LoadingScreenContent>) => onChange({ ...c, ...p } as unknown as Json)
   return (
     <div className="space-y-2">
       <Toggle label="Show the loading screen" hint="Off = guests go straight to the envelope" on={c.show} onChange={(show) => save({ show })} />
+
+      <Panel icon={Palette} title="Colours" info="loadingScreen.colors" hint="Only the loading screen" defaultOpen>
+        <div className="space-y-3">
+          <p className="text-xs text-[#6B7280]">These colours apply only to the loading screen. Save this section to keep them separate from Theme &amp; Colours.</p>
+          <div className="relative isolate flex h-48 items-center justify-center overflow-hidden rounded-lg border border-[#EADCCB]" style={{ background: vars["--loading-background"] }} aria-label="Loading screen colour preview">
+            <SceneBackdrop bg={c.backdrop} />
+            <div className="pointer-events-none absolute inset-0" style={{ background: `radial-gradient(ellipse at center, color-mix(in srgb, ${vars["--loading-soft"]} 16%, transparent), transparent 70%)` }} />
+            <div className="relative z-10 space-y-3 px-4 text-center" style={{ color: vars["--loading-accent"] }}>
+              <p className="font-serif text-3xl italic">Save the Date</p>
+              <p className="text-[10px] uppercase tracking-[0.2em]">Gathering your memories</p>
+              <div className="mx-auto h-1 w-36 overflow-hidden rounded-full" style={{ background: `color-mix(in srgb, ${vars["--loading-accent"]} 14%, transparent)` }}>
+                <div className="h-full w-2/3 rounded-full" style={{ background: vars["--loading-highlight"] }} />
+              </div>
+            </div>
+          </div>
+          <div className="grid gap-2.5 sm:grid-cols-2">
+            {([
+              ["text", "Titles, names & text"],
+              ["monogram", "Monogram"],
+              ["progress", "Progress bar"],
+              ["background", "Screen background & photo gaps"],
+              ["glow", "Soft glow"],
+              ["particles", "Particle accent"],
+            ] as const).map(([key, label]) => (
+              <ColorField key={key} label={label} value={c.colors[key]} onChange={(color) => save({ colors: { ...c.colors, [key]: color } })} />
+            ))}
+          </div>
+          <p className="text-[11px] text-[#9CA3AF]">Screen background is used for the plain background's “Loading screen colour” template and between photos. Uploaded title images use the text colour when recolouring is enabled; flower images keep their own colours.</p>
+          {c.backdrop.type !== "plain" && (
+            <Group title="Tint over the photos">
+              <div className="grid gap-2.5 sm:grid-cols-2">
+                <ColorField label="Photo tint colour" value={c.backdrop.overlay.color} onChange={(color) => save({ backdrop: { ...c.backdrop, overlay: { ...c.backdrop.overlay, color } } })} />
+                <Slider label="Photo tint strength" value={c.backdrop.overlay.strength} min={0} max={100} unit="%" onChange={(strength) => save({ backdrop: { ...c.backdrop, overlay: { ...c.backdrop.overlay, strength } } })} />
+              </div>
+            </Group>
+          )}
+          <button type="button" className="text-xs font-semibold text-[#8B6542] hover:underline" onClick={() => save({ colors: loadingScreenColorDefaults(theme) })}>Copy current theme colours</button>
+        </div>
+      </Panel>
 
       <Panel icon={Clock} title="Timing & background" info="loadingScreen" hint="Moving photos, plain or slideshow" defaultOpen>
         <div className="space-y-3">
@@ -48,8 +91,10 @@ export function LoadingScreenEditor({ value, onChange }: { value: Json; onChange
           <BackdropEditor
             value={c.backdrop}
             onChange={(backdrop) => save({ backdrop })}
-            themeBackground="#FAF5EC"
-            previewContent={<span className="font-serif text-lg italic text-[#5B4636] drop-shadow-sm">Save the Date</span>}
+            themeBackground={vars["--loading-background"]}
+            themeLabel="Loading screen colour"
+            showOverlay={false}
+            previewContent={<span className="font-serif text-lg italic drop-shadow-sm" style={{ color: vars["--loading-accent"] }}>Save the Date</span>}
           />
         </div>
       </Panel>

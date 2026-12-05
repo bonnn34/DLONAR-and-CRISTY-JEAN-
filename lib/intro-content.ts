@@ -10,6 +10,7 @@ export const TITLE_FONTS = ["script", "greatVibes", "seasons", "cinzel", "cormor
 export type TitleFont = (typeof TITLE_FONTS)[number]
 
 import { DEFAULT_HERO_BACKDROP, DEFAULT_LOADER_BACKDROP, normalizeBackdrop, type Backdrop } from "@/lib/backdrop"
+import { normalizeTheme } from "@/lib/theme"
 
 /** A title shown either as an uploaded image (e.g. calligraphy) or as text in a chosen font. */
 export interface TitleArt {
@@ -21,12 +22,22 @@ export interface TitleArt {
   font: TitleFont
 }
 
+export interface LoadingScreenColors {
+  background: string
+  text: string
+  monogram: string
+  progress: string
+  glow: string
+  particles: string
+}
+
 export interface LoadingScreenContent {
   show: boolean
   /** How long the loading screen stays, in seconds */
   seconds: number
   /** Marquee photos, plain colours with an effect, or a slideshow */
   backdrop: Backdrop
+  colors: LoadingScreenColors
   showMonogram: boolean
   saveTheDate: TitleArt & { show: boolean }
   names: TitleArt & { show: boolean }
@@ -148,6 +159,8 @@ export const DEFAULT_LOADING_SCREEN: LoadingScreenContent = {
   show: true,
   seconds: 9,
   backdrop: DEFAULT_LOADER_BACKDROP,
+  // Empty values preserve the palette of older saves until this section is saved.
+  colors: { background: "", text: "", monogram: "", progress: "", glow: "", particles: "" },
   showMonogram: true,
   saveTheDate: { show: true, ...art({ image: "/decoration/saveTheDate.png", text: "Save the Date" }) },
   names: { show: true, ...art({ mode: "text", text: "{groomNickname} & {brideNickname}", font: "seasons" }) },
@@ -246,10 +259,26 @@ function backdropFrom(raw: unknown, d: Backdrop): Backdrop {
   return { ...d, type: "plain", plain: { ...d.plain, template: "custom", color1: r.background, color2: r.background } }
 }
 
-export function normalizeLoadingScreen(raw: unknown): LoadingScreenContent {
+/** Seed older saves from their current theme; saving the loader stores its own palette. */
+export function loadingScreenColorDefaults(theme?: unknown): LoadingScreenColors {
+  const { colors } = normalizeTheme(theme)
+  const expand = (v: string) => v.length === 4 ? `#${v.slice(1).split("").map((x) => x + x).join("")}` : v
+  return {
+    background: expand(colors.card),
+    text: expand(colors.border),
+    monogram: expand(colors.border),
+    progress: expand(colors.accent),
+    glow: expand(colors.script),
+    particles: "#E8899A",
+  }
+}
+
+export function normalizeLoadingScreen(raw: unknown, theme?: unknown): LoadingScreenContent {
   const c = fill(DEFAULT_LOADING_SCREEN, raw)
+  const defaults = loadingScreenColorDefaults(theme)
   return {
     ...c,
+    colors: Object.fromEntries(Object.entries(defaults).map(([key, fallback]) => [key, c.colors[key as keyof LoadingScreenColors] || fallback])) as unknown as LoadingScreenColors,
     backdrop: backdropFrom(raw, DEFAULT_LOADER_BACKDROP),
     seconds: clamp(c.seconds, 2, 30),
     saveTheDate: { ...c.saveTheDate, ...fixArt(c.saveTheDate) },
@@ -324,6 +353,20 @@ export function mixHex(a: string, b: string, t: number): string {
 }
 
 export const safeColor = (v: string, d: string) => (HEX.test(v.trim()) ? v.trim() : d)
+
+/** Scoped to the loader so its colour controls never recolour the invitation. */
+export function loadingScreenCssVars(c: LoadingScreenContent, theme?: unknown): Record<string, string> {
+  const defaults = loadingScreenColorDefaults(theme)
+  const color = (key: keyof LoadingScreenColors) => safeColor(c.colors[key], defaults[key])
+  return {
+    "--loading-background": color("background"),
+    "--loading-accent": color("text"),
+    "--loading-monogram": color("monogram"),
+    "--loading-highlight": color("progress"),
+    "--loading-soft": color("glow"),
+    "--loading-particles": color("particles"),
+  }
+}
 
 /** CSS variables that recolour the envelope, seal and liner (see envelope-invite.css). */
 export function envelopeCssVars(c: EnvelopeContent, monogram = ""): Record<string, string> {

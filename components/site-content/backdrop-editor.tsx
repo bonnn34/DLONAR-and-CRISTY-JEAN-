@@ -30,6 +30,7 @@ export function BackdropEditor({
   onChange,
   previewContent,
   themeBackground = "#F5EFE5",
+  themeLabel = "Site theme",
   showOverlay = true,
 }: {
   value: Backdrop
@@ -38,6 +39,7 @@ export function BackdropEditor({
   previewContent?: React.ReactNode
   /** What "Site theme" looks like in the preview */
   themeBackground?: string
+  themeLabel?: string
   showOverlay?: boolean
 }) {
   const set = (p: Partial<Backdrop>) => onChange({ ...value, ...p })
@@ -91,7 +93,7 @@ export function BackdropEditor({
                       className="block h-8"
                       style={{ background: t === "theme" ? `repeating-linear-gradient(45deg, ${themeBackground} 0 6px, #fff 6px 12px)` : `linear-gradient(135deg, ${a || "#fff"}, ${b || a || "#fff"})` }}
                     />
-                    <span className="block truncate px-1.5 py-1 text-[10.5px] font-semibold text-[#4B5563]">{PLAIN_TEMPLATES[t].label}</span>
+                    <span className="block truncate px-1.5 py-1 text-[10.5px] font-semibold text-[#4B5563]">{t === "theme" ? themeLabel : PLAIN_TEMPLATES[t].label}</span>
                   </button>
                 )
               })}

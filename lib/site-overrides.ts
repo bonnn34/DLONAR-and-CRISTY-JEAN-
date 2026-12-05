@@ -22,7 +22,7 @@ export const GROUP_INFO: Record<string, { label: string; hint?: string }> = {
   wedding: { label: "Wedding", hint: "Date, time, venue and motif" },
   theme: { label: "Theme & Colours", hint: "Colours, silk background, text size" },
   openingCard: { label: "1 · Opening Card", hint: "Optional ribbon-tied card (phones)" },
-  loadingScreen: { label: "2 · Loading Screen", hint: "Titles, fonts or images, duration" },
+  loadingScreen: { label: "2 · Loading Screen", hint: "Colours, titles, photos, duration" },
   envelope: { label: "3 · Envelope", hint: "Colours, seal, pattern, letter, photos" },
   hero: { label: "Hero", hint: "Photos, names, tagline, button" },
   entourage: { label: "Entourage", hint: "Order, titles, one or two columns" },

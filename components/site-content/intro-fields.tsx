@@ -141,7 +141,7 @@ export function TitleArtField({ label, value, onChange, sampleBg = "#FFFCF8", sa
             <span className={cn(labelClass, "flex items-center gap-1")}><ImageIcon className="h-3 w-3" /> Image (PNG with transparent background works best)</span>
             <AssetField value={value.image} onChange={(image) => set({ image })} kind="image" prefer="decorations" />
           </div>
-          <Toggle label="Colour it to match the theme" hint="Off = show the image's own colours" on={value.tint} onChange={(tint) => set({ tint })} />
+          <Toggle label="Use the selected text colour" hint="Off = show the image's own colours" on={value.tint} onChange={(tint) => set({ tint })} />
         </>
       ) : (
         <>
