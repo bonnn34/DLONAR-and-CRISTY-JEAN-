@@ -1,6 +1,6 @@
 "use client"
 
-import { useState, useEffect } from "react"
+import { useState, useEffect, useCallback, useRef } from "react"
 import { Button } from "@/components/ui/button"
 import {
   Lock,
@@ -78,13 +78,13 @@ export default function DashboardPage() {
   // Guest messages state (from Messages Google Sheet via /api/messages)
   const [messages, setMessages] = useState<Message[]>([])
   const [isMessagesLoading, setIsMessagesLoading] = useState(false)
+  const guestFetchVersion = useRef(0)
 
   // Check if already authenticated
   useEffect(() => {
     const authStatus = sessionStorage.getItem("dashboardAuth")
     if (authStatus === "true") {
       setIsAuthenticated(true)
-      fetchGuests()
       fetchGuestRequests()
       fetchEntourage()
       fetchPrincipalSponsors()
@@ -92,10 +92,11 @@ export default function DashboardPage() {
     }
   }, [])
 
-  const fetchGuests = async () => {
-    setIsLoading(true)
+  const fetchGuests = useCallback(async (showLoading = true) => {
+    const version = ++guestFetchVersion.current
+    if (showLoading) setIsLoading(true)
     try {
-      const response = await fetch("/api/guests")
+      const response = await fetch("/api/guests", { cache: "no-store" })
       if (!response.ok) {
         throw new Error("Failed to fetch guests")
       }
@@ -105,16 +106,38 @@ export default function DashboardPage() {
       if (data.error) {
         throw new Error(data.error)
       }
+      if (!Array.isArray(data)) throw new Error("Unexpected guest-list response")
+      if (version !== guestFetchVersion.current) return
       
       setGuests(Array.isArray(data) ? data : [])
       setFilteredGuests(Array.isArray(data) ? data : [])
+      setError((current) => current === "Failed to load guest list" ? null : current)
     } catch (error) {
       console.error("Error fetching guests:", error)
-      setError("Failed to load guest list")
+      if (version === guestFetchVersion.current) setError("Failed to load guest list")
     } finally {
-      setIsLoading(false)
+      if (showLoading) setIsLoading(false)
     }
-  }
+  }, [])
+
+  // RSVPs can arrive in another browser/tab while this dashboard stays open.
+  useEffect(() => {
+    if (!isAuthenticated || (activeTab !== "dashboard" && activeTab !== "guests")) return
+    const refresh = () => {
+      if (document.visibilityState !== "hidden") void fetchGuests(false)
+    }
+    refresh()
+    const interval = window.setInterval(refresh, 30_000)
+    window.addEventListener("focus", refresh)
+    document.addEventListener("visibilitychange", refresh)
+    window.addEventListener("rsvpUpdated", refresh)
+    return () => {
+      window.clearInterval(interval)
+      window.removeEventListener("focus", refresh)
+      document.removeEventListener("visibilitychange", refresh)
+      window.removeEventListener("rsvpUpdated", refresh)
+    }
+  }, [isAuthenticated, activeTab, fetchGuests])
 
   const fetchMessages = async () => {
     setIsMessagesLoading(true)
@@ -231,7 +254,6 @@ export default function DashboardPage() {
       setIsAuthenticated(true)
       setError(null)
       sessionStorage.setItem("dashboardAuth", "true")
-      fetchGuests()
       fetchGuestRequests()
       fetchEntourage()
       fetchPrincipalSponsors()
@@ -243,6 +265,7 @@ export default function DashboardPage() {
   }
 
   const handleLogout = () => {
+    guestFetchVersion.current += 1
     fetch("/api/dashboard-auth", { method: "DELETE" }).catch(() => {})
     setIsAuthenticated(false)
     sessionStorage.removeItem("dashboardAuth")

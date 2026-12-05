@@ -68,7 +68,10 @@ export async function GET() {
       updatedAt: guest.updatedAt || new Date().toISOString(),
     })) : []
 
-    return NextResponse.json(normalizedData, { status: 200 })
+    return NextResponse.json(normalizedData, {
+      status: 200,
+      headers: { "Cache-Control": "no-store, max-age=0" },
+    })
   } catch (error) {
     console.error('Error fetching guests:', error)
     return NextResponse.json(
