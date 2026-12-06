@@ -30,7 +30,7 @@ function Switch({ label, hint, on, onChange }: { label: string; hint: string; on
 const asJson = (v: unknown) => v as Record<string, Json>
 
 export function SnapShareEditor({ value, onChange }: { value: Json; onChange: (v: Json) => void }) {
-  const c = normalizeSnapShare(value)
+  const c = normalizeSnapShare(value, { preserveEmpty: true })
   const save = (patch: Partial<SnapShareContent>) => onChange({ ...c, ...patch } as unknown as Json)
   const { show: _hs, ...hashtagCard } = c.hashtagCard
   const { show: _ss, ...steps } = c.steps

@@ -88,15 +88,15 @@ const isObject = (v: unknown): v is Record<string, unknown> => !!v && typeof v =
 const str = (v: unknown, d: string) => (typeof v === "string" ? v : d)
 const bool = (v: unknown, d: boolean) => (typeof v === "boolean" ? v : d)
 
-/** Fill in anything missing (older saved content only had `hashtag`). */
-export function normalizeSnapShare(raw: unknown): SnapShareContent {
+/** Fill in missing content; keep blank list entries while editing so newly added fields remain editable. */
+export function normalizeSnapShare(raw: unknown, options: { preserveEmpty?: boolean } = {}): SnapShareContent {
   const r = isObject(raw) ? raw : {}
   const d = DEFAULT_SNAP_SHARE
   const part = <K extends keyof SnapShareContent>(k: K) => (isObject(r[k]) ? (r[k] as Record<string, unknown>) : {})
   const h = part("header"), u = part("upload"), hc = part("hashtagCard"), s = part("steps"), t = part("tips"), i = part("invite"), c = part("closing")
 
   return {
-    hashtag: Array.isArray(r.hashtag) ? r.hashtag.filter((x): x is string => typeof x === "string" && x.trim() !== "") : d.hashtag,
+    hashtag: Array.isArray(r.hashtag) ? r.hashtag.filter((x): x is string => typeof x === "string" && (options.preserveEmpty || x.trim() !== "")) : d.hashtag,
     header: { title: str(h.title, d.header.title), script: str(h.script, d.header.script), intro: str(h.intro, d.header.intro) },
     upload: {
       title: str(u.title, d.upload.title),
@@ -109,7 +109,7 @@ export function normalizeSnapShare(raw: unknown): SnapShareContent {
     steps: {
       show: bool(s.show, true),
       title: str(s.title, d.steps.title),
-      items: Array.isArray(s.items) ? s.items.filter((x): x is string => typeof x === "string" && x.trim() !== "") : d.steps.items,
+      items: Array.isArray(s.items) ? s.items.filter((x): x is string => typeof x === "string" && (options.preserveEmpty || x.trim() !== "")) : d.steps.items,
     },
     tips: {
       show: bool(t.show, true),
@@ -118,7 +118,7 @@ export function normalizeSnapShare(raw: unknown): SnapShareContent {
         ? t.items.filter(isObject).map((x) => ({
             icon: (TIP_ICONS as readonly string[]).includes(x.icon as string) ? (x.icon as TipIcon) : "heart",
             text: str(x.text, ""),
-          })).filter((x) => x.text.trim())
+          })).filter((x) => options.preserveEmpty || x.text.trim())
         : d.tips.items,
     },
     invite: {
