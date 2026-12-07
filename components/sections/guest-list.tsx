@@ -111,7 +111,13 @@ interface Guest {
   Message: string
   Status: string
   AllowedGuests: number
+  TableNumber: string
   Companions?: Array<{ name: string; relationship: string }>
+}
+
+function tableAssignment(tableNumber: string) {
+  if (!tableNumber) return "Table assignment pending"
+  return /^table\b/i.test(tableNumber) ? tableNumber : `Table ${tableNumber}`
 }
 
 
@@ -290,6 +296,7 @@ export function GuestList() {
           Message: guest.message || "",
           Status: guest.status || "pending",
           AllowedGuests: guest.allowedGuests || 1,
+          TableNumber: guest.tableNumber == null ? "" : String(guest.tableNumber).trim(),
           Companions: Array.isArray(guest.companions) ? guest.companions : [],
         }))
       
@@ -353,6 +360,7 @@ export function GuestList() {
       Message: "",
       Status: "pending",
       AllowedGuests: t.openMaxGuests,
+      TableNumber: "",
       Companions: [],
     })
   }
@@ -684,6 +692,11 @@ export function GuestList() {
                           <div className="font-semibold text-xs sm:text-sm text-motif-deep group-hover:text-motif-deep transition-colors duration-200 truncate">
                             {guest.Name}
                           </div>
+                          {guest.RSVP !== "No" && (
+                            <div className="mt-0.5 break-words text-xs font-medium sm:text-sm" style={{ color: palette.heading }}>
+                              {tableAssignment(guest.TableNumber)}
+                            </div>
+                          )}
                           {guest.Email && guest.Email !== "Pending" && (
                             <div className={`${sectionType.label} text-motif-medium/80 truncate mt-0.5`}>
                               {guest.Email}
@@ -809,6 +822,15 @@ export function GuestList() {
                     )}
                   </div>
 
+                  {selectedGuest?.RSVP === "Yes" && (
+                    <dl className="mt-3 border-t pt-3" style={{ borderColor: innerSurfaceStyle.borderColor }}>
+                      <dt className="text-[0.8125rem]" style={{ color: palette.body }}>Your table</dt>
+                      <dd className="mt-1 break-words text-lg font-semibold leading-snug" style={{ color: palette.heading }}>
+                        {tableAssignment(selectedGuest.TableNumber)}
+                      </dd>
+                    </dl>
+                  )}
+
                   {selectedGuest?.RSVP === "Yes" && (selectedGuest.Companions ?? []).some((c) => c.name?.trim()) && (
                     <div className="mt-2 flex flex-wrap gap-1">
                       {(selectedGuest.Companions ?? [])
@@ -903,6 +925,11 @@ export function GuestList() {
                   {reservedSeats > 1 ? "for you and your loved ones." : "just for you."}
                 </p>
               </div>
+              )}
+              {!isNewGuest && selectedGuest && (
+                <p className="mt-2 break-words text-[0.8125rem] font-semibold" style={{ color: palette.heading }}>
+                  {tableAssignment(selectedGuest.TableNumber)}
+                </p>
               )}
             </div>
 
@@ -1284,6 +1311,11 @@ export function GuestList() {
                     ? t.thankYou.declineText
                     : "Thank you for your response!"}
               </p>
+              {formData.RSVP === "Yes" && selectedGuest && (
+                <p className="mt-3 break-words text-lg font-semibold leading-snug" style={{ color: palette.heading }}>
+                  {tableAssignment(selectedGuest.TableNumber)}
+                </p>
+              )}
 
               {t.thankYou.showMessageButton && (
               <>
