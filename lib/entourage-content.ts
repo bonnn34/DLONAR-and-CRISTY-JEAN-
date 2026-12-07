@@ -117,4 +117,8 @@ export function normalizeEntourage(raw: unknown): EntourageContent {
 }
 
 /** Category key for matching ("Flower Girls" and "flower girls" are the same) */
-export const catKey = (s: string) => s.trim().toLowerCase().replace(/\s+/g, " ")
+export const catKey = (s: string) => {
+  const key = s.trim().toLowerCase().replace(/\s+/g, " ")
+  // Older saved blocks used this spelling; match the list without rewriting saved data.
+  return key === "viel sponsors" ? "veil sponsors" : key
+}
